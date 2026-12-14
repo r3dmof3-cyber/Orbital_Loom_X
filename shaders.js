@@ -27,54 +27,122 @@ void main(){ vec2 p = vec2(float((gl_VertexID << 1) & 2), float(gl_VertexID & 2)
 
 // ── nebula equirect generator (run once) ──
 const FS_NEBGEN = H + NOISE + `
-in vec2 vUv; out vec4 o;
+// The deep sky, baked once into two equirectangular HDR layers (tile by tile, so no frame stalls):
+//  0: nebulae and distant galaxies, painted on the tangent plane of each object and composited far to near
+//     (dust dims what is behind it, then adds its own light: L = L * T + E, the rule worldsmith's sky uses)
+//  1: the unresolved Milky Way band of our own galaxy (rgb) and its dust transmittance (a), kept apart so the
+//     engine can fade it out when the camera leaves the disc
+layout(location=0) out vec4 oSky; layout(location=1) out vec4 oBand;
+uniform vec2 uSize; uniform vec4 uNebD[7]; uniform vec4 uNebP[7]; uniform vec4 uNebC[7]; uniform vec4 uGalD[4]; uniform vec4 uGalP[4];
+uniform vec3 uCore;
+vec3 dirOf(vec2 uv){ float phi = (uv.x - 0.5) * TAU, th = uv.y * PI; return vec3(sin(th) * cos(phi), cos(th), sin(th) * sin(phi)); }
+vec2 tang(vec3 d, vec3 c){
+  vec3 t1 = normalize(cross(abs(c.y) < 0.95 ? vec3(0.0, 1.0, 0.0) : vec3(1.0, 0.0, 0.0), c)), t2 = cross(c, t1);
+  return vec2(dot(d, t1), dot(d, t2)) / max(dot(d, c), 0.05);
+}
+float f2(vec2 p, float s){ return fbm(vec3(p, s)); }
+vec2 rot(vec2 p, float a){ float c = cos(a), s = sin(a); return vec2(c * p.x - s * p.y, s * p.x + c * p.y); }
 void main(){
-  float phi = (vUv.x - 0.5) * TAU; float th = vUv.y * PI;
-  vec3 d = vec3(sin(th)*cos(phi), cos(th), sin(th)*sin(phi));
-  vec3 q = d * 2.2;
-  float w = fbm(q * 1.3);
-  vec3 q2 = q + vec3(w*1.8, w*0.9, -w*1.2);
-  float n1 = fbm(q2 * 1.1 + 11.0);
-  float n2 = fbm(q2 * 2.6 + 5.0);
-  float n3 = fbm(q2 * 5.0 - 3.0);
-  float neb = pow(smoothstep(0.42, 0.86, n1), 2.2);
-  vec3 c = mix(vec3(0.22, 0.10, 0.48), vec3(0.04, 0.30, 0.52), smoothstep(0.3, 0.7, n2)) * neb * 0.11;
-  c += vec3(0.65, 0.22, 0.30) * pow(smoothstep(0.55, 0.92, n2 * n1 * 1.7), 3.0) * 0.07;
-  c *= 0.55 + 0.9 * n3;
-  float dust = smoothstep(0.55, 0.75, fbm(q2 * 3.0 + 20.0));
-  c *= 1.0 - dust * 0.6;
-  c += vec3(0.010, 0.012, 0.022);
-  o = vec4(c, 1.0);
+  vec2 uv = gl_FragCoord.xy / uSize;
+  vec3 d = dirOf(uv);
+  vec3 L = vec3(0.00035, 0.0004, 0.0007);                         // the dark floor of deep space
+  // distant galaxies: small spirals and ellipticals, inclined, with a dust lane
+  for (int i = 0; i < 4; i++) {
+    vec3 c = uGalD[i].xyz;
+    if (dot(d, c) < cos(uGalD[i].w * 3.0)) continue;
+    vec2 q = rot(tang(d, c) / uGalD[i].w, uGalP[i].x); q.y /= uGalP[i].y;
+    float r = length(q), ang = atan(q.y, q.x);
+    float arms = 0.5 + 0.5 * cos(2.0 * (ang - log(r + 0.04) * 2.4));
+    float disk = exp(-r * 3.4) * mix(1.0, 0.35 + 0.9 * arms * smoothstep(0.05, 0.35, r), uGalP[i].w);
+    float core = exp(-r * r * 90.0) * 0.8;
+    vec3 col = mix(vec3(1.0, 0.8, 0.58), vec3(0.62, 0.76, 1.0), smoothstep(0.08, 0.6, r) * uGalP[i].w);
+    float lane = exp(-pow(q.y * 7.0, 2.0)) * smoothstep(0.08, 0.3, r) * (1.0 - uGalP[i].y) * uGalP[i].w;
+    L = L * (1.0 - 0.6 * lane) + col * (disk + core) * uGalP[i].z * (1.0 - 0.65 * lane);
+  }
+  // faint wisps of gas and dust over the whole sky
+  float wv = fbm(d * 2.6 + 30.0), wc = fbm(d * 1.6 + 7.0);
+  L += mix(vec3(0.030, 0.008, 0.030), vec3(0.004, 0.020, 0.036), wc) * pow(smoothstep(0.50, 0.90, wv), 1.5) * 0.30;
+  // nebulae: glowing sheets and threads of ionised gas in emission-line colours, dust silhouettes in front
+  for (int i = 0; i < 7; i++) {
+    vec3 c = uNebD[i].xyz; float sz = uNebD[i].w;
+    if (dot(d, c) < cos(sz * 2.4)) continue;
+    float sd = uNebP[i].x;
+    vec2 q = rot(tang(d, c) / sz, uNebP[i].y);
+    q.y *= 1.0 + 0.8 * uNebC[i].w;                                               // some are long clouds, some round
+    // large, slow distortions give each cloud an irregular outline with lobes and bays
+    vec2 qw = q + 1.1 * (vec2(f2(q * 0.8, sd), f2(q * 0.8 + 7.3, sd + 1.0)) - 0.5);
+    float lobes = smoothstep(0.30, 0.70, f2(qw * 1.3, sd + 3.0));
+    float env = smoothstep(1.15, 0.05, length(qw)) * (0.25 + 0.75 * lobes);
+    if (env <= 0.002) continue;
+    vec2 w = qw * 1.4 + 0.5 * vec2(f2(qw * 2.0, sd + 4.0), f2(qw * 2.0 + 4.1, sd + 2.0));
+    float gas = f2(w * 1.7, sd + 7.0);
+    float body = smoothstep(0.38, 0.75, gas) * env;                              // smooth glowing gas
+    float ridge = pow(1.0 - abs(f2(w * 3.2 + 3.0, sd + 9.0) * 2.0 - 1.0), 6.0);  // soft threads along the shock fronts
+    float fil = ridge * smoothstep(0.30, 0.6, gas) * env;
+    float r = length(qw);
+    float m = f2(w * 1.1, sd + 11.0);
+    vec3 em = mix(uNebC[i].rgb, mix(vec3(0.10, 0.70, 0.82), vec3(1.0, 0.60, 0.22), uNebP[i].w), smoothstep(0.38, 0.70, m) * uNebP[i].z);
+    vec3 E = em * (body * 0.75 + fil * 0.9 + env * env * 0.12);
+    E += vec3(0.75, 0.86, 1.0) * exp(-r * r * 40.0) * 0.45 * env;                // the young cluster that lights it
+    float dust = smoothstep(0.52, 0.76, f2(w * 2.2 + 20.0, sd + 13.0)) * smoothstep(1.0, 0.2, r);
+    vec3 T = exp(-dust * vec3(1.4, 1.8, 2.3));
+    E += em * 0.5 * dust * (1.0 - dust) * env;                                   // dust rims lit by the cluster
+    L = L * T + E * 0.12;
+  }
+  oSky = vec4(L, 1.0);
+  // the Milky Way: a warm bulge toward the centre, star clouds along the band, a dark lane down its middle
+  float lat = d.y, kc = max(dot(d, uCore), 0.0);
+  float bw = 0.13 + 0.05 * fbm(d * 2.2 + 3.0);
+  float band = exp(-pow(lat / bw, 2.0));
+  float clouds = fbm(d * 6.5) * 0.55 + fbm(d * 17.0 + 4.0) * 0.45;
+  vec3 bandE = mix(vec3(0.55, 0.64, 0.9), vec3(1.0, 0.8, 0.55), pow(kc, 3.0)) * band * (0.25 + 1.1 * clouds * clouds) * (0.3 + 1.7 * pow(kc, 5.0));
+  bandE += vec3(1.0, 0.78, 0.5) * exp(-pow(acos(min(dot(d, uCore), 1.0)) / 0.22, 2.0)) * 1.3;
+  float lane = exp(-pow((lat + 0.025 * (fbm(d * 4.0) - 0.5)) / 0.034, 2.0)) * smoothstep(0.25, 0.65, fbm(d * 7.0 + 3.0) + 0.28);
+  vec3 Tb = exp(-lane * vec3(2.2, 2.8, 3.6));
+  oBand = vec4(bandE * 0.05 * Tb, dot(Tb, vec3(1.0 / 3.0)));
 }`;
 
 const FS_SKY = H + `
 in vec2 vUv; out vec4 o;
-uniform sampler2D uNeb; uniform vec3 uFwd, uRight, uUp; uniform vec2 uTan; uniform float uGain;
+uniform sampler2D uNeb, uBandT; uniform vec3 uFwd, uRight, uUp; uniform vec2 uTan; uniform float uGain, uBand;
 void main(){
   vec2 n = vUv * 2.0 - 1.0;
   vec3 d = normalize(uFwd + n.x * uTan.x * uRight + n.y * uTan.y * uUp);
   vec2 uv = vec2(atan(d.z, d.x) / TAU + 0.5, acos(clamp(d.y, -1.0, 1.0)) / PI);
-  o = vec4(texture(uNeb, uv).rgb * uGain, 1.0);
+  // derivatives that do not jump at the seam of the map (otherwise the mip level shows a line there)
+  vec2 u2 = vec2(fract(uv.x + 0.5), uv.y), dx = dFdx(uv), dy = dFdy(uv), dx2 = dFdx(u2), dy2 = dFdy(u2);
+  if (abs(dx2.x) + abs(dy2.x) < abs(dx.x) + abs(dy.x)) { dx.x = dx2.x; dy.x = dy2.x; }
+  vec3 s = textureGrad(uNeb, uv, dx, dy).rgb;
+  vec4 bnd = textureGrad(uBandT, uv, dx, dy);
+  o = vec4((s * mix(1.0, bnd.a, uBand) + bnd.rgb * uBand) * uGain, 1.0);
 }`;
 
-// ── background star sphere ──
+// ── background star sphere: spectral colours, flux-conserving point spread, diffraction spikes on the brightest ──
 const VS_SKYSTARS = H + `
-layout(location=0) in vec3 aDir; layout(location=1) in vec3 aCol; layout(location=2) in vec2 aPar;
+layout(location=0) in vec3 aDir; layout(location=1) in vec3 aCol; layout(location=2) in vec3 aPar;
 uniform mat4 uView, uProj; uniform float uTime, uScale;
-out vec3 vCol; out float vA;
+out vec3 vCol; out float vSpike; out float vSize;
 void main(){
   vec3 v = mat3(uView) * aDir;
   gl_Position = uProj * vec4(v * 100.0, 1.0);
   gl_Position.z = gl_Position.w * 0.99999;
-  float tw = 0.7 + 0.3 * sin(uTime * (0.6 + aPar.y * 2.5) + aPar.y * 60.0);
-  gl_PointSize = aPar.x * uScale;
-  vCol = aCol; vA = tw;
+  float tw = 0.94 + 0.06 * sin(uTime * (0.4 + aPar.y * 1.6) + aPar.y * 60.0);   // space hardly twinkles
+  float sz = max(aPar.x * uScale * (1.0 + aPar.z * 4.0), 2.0);                // never under 2 px: no flicker in motion
+  gl_PointSize = sz;
+  vCol = aCol * tw * (aPar.x * uScale) * (aPar.x * uScale) / (sz * sz) * 1.6;  // energy kept when the sprite grows
+  vSpike = aPar.z; vSize = sz;
 }`;
 const FS_POINT = H + `
-in vec3 vCol; in float vA; out vec4 o;
-void main(){ vec2 d = gl_PointCoord*2.0-1.0; float r2 = dot(d,d); if (r2 > 1.0) discard;
-  float f = exp(-r2 * 6.0) + 0.12 * exp(-r2 * 1.5);
-  o = vec4(vCol * f * vA, f * vA); }`;
+in vec3 vCol; in float vSpike; in float vSize; out vec4 o;
+void main(){ vec2 d = gl_PointCoord * 2.0 - 1.0; float r2 = dot(d, d); if (r2 > 1.0) discard;
+  float k = vSpike > 0.0 ? 1.0 + vSpike * 4.0 : 1.0;
+  float f = exp(-r2 * 7.0 * k * k) + 0.06 * exp(-r2 * 2.0 * k);
+  if (vSpike > 0.0) {
+    float w = 2.2 / vSize;
+    float sp = exp(-abs(d.x) / w) * exp(-abs(d.y) * 3.5) + exp(-abs(d.y) / w) * exp(-abs(d.x) * 3.5);
+    f += sp * 0.55 * vSpike * (1.0 - r2);
+  }
+  o = vec4(vCol * f, 0.0); }`;
 
 // ── galaxy particles ──
 const VS_GALAXY = H + `
@@ -215,6 +283,48 @@ float ringDensity(float r){
 }
 
 uniform float uLod, uUseMap; uniform sampler2D uMap, uMap2; uniform vec3 uMoonTint;
+// ── atmosphere: single scattering through a thin exponential shell (after Bruneton / Hillaire, as used by worldsmith,
+//    reduced to a few samples and an analytic optical depth toward the star so it stays cheap enough for a wallpaper)
+// uAtm: x = thickness (planet radii), y = scale height (share of the thickness), z = strength, w = aerosol phase g
+// uAtmBeta / uAtmMie: optical depth straight up from the ground (molecules / aerosols), per colour
+uniform vec4 uAtm; uniform vec3 uAtmBeta, uAtmMie;
+#ifdef LITE
+#define ATM_STEPS 4
+#else
+#define ATM_STEPS 7
+#endif
+float atmShadow(vec3 p, vec3 L) {             // the planet's own shadow on its air, soft at the edge
+  float b = dot(p, L);
+  if (b >= 0.0) return 1.0;
+  return smoothstep(0.93, 1.03, sqrt(max(dot(p, p) - b * b, 0.0)));
+}
+// ro, rd: ray in planet radii around the centre; [t0, t1] the stretch inside the air; Lin: light scattered toward the eye
+// (for unit sun irradiance), Tv: what is left of the light from behind
+void atmMarch(vec3 ro, vec3 rd, float t0, float t1, vec3 L, out vec3 Lin, out vec3 Tv) {
+  float Hs = max(uAtm.x * uAtm.y, 1e-4);
+  vec3 kExt = (uAtmBeta + uAtmMie * 1.1) / Hs;            // extinction per unit density per radius
+  float ch0 = sqrt(PI * 0.5 / Hs);                        // optical depth factor of a ray grazing the ground
+  float mu = dot(rd, L), g = uAtm.w;
+  float phR = 0.0596831 * (1.0 + mu * mu);
+  float phM = 0.0795775 * (1.0 - g * g) / pow(max(1.0 + g * g - 2.0 * g * mu, 1e-4), 1.5);
+  float dt = (t1 - t0) / float(ATM_STEPS);
+  float od = 0.0; vec3 acc = vec3(0.0);
+  for (int i = 0; i < ATM_STEPS; i++) {
+    vec3 p = ro + rd * (t0 + (float(i) + 0.5) * dt);
+    float r = length(p), rho = exp(-max(r - 1.0, 0.0) / Hs);
+    float muS = dot(p, L) / r;
+    float odS = rho * Hs / (max(muS, 0.0) + 1.0 / ch0);   // Chapman-style estimate toward the star
+    od += rho * dt;
+    acc += rho * dt * exp(-kExt * (od + odS)) * atmShadow(p, L);
+  }
+  Lin = acc * (uAtmBeta * phR + uAtmMie * phM) / Hs * uAtm.z;
+  Tv = exp(-kExt * od);
+}
+// sunlight left after crossing the air down to the ground (reddens toward the terminator)
+vec3 atmGroundSun(float ndl) {
+  float Hs = max(uAtm.x * uAtm.y, 1e-4), ch0 = sqrt(PI * 0.5 / Hs);
+  return exp(-(uAtmBeta + uAtmMie * 1.1) / (max(ndl, 0.0) + 1.0 / ch0) * 0.9);
+}
 // equirectangular lookup; uv and its seam-free derivatives are computed once in main(), outside any branch
 vec2 gUV, gDx, gDy;
 vec3 mapAt(sampler2D t, vec3 p){ return textureGrad(t, gUV, gDx, gDy).rgb; }
@@ -283,7 +393,7 @@ vec3 surface(vec3 p, float lat, out float spec, out vec3 night, out vec3 atm, ou
     cl *= 0.75 + 0.5 * fbm(cp * 14.0 + uTime * 0.01);
     c = mix(c, vec3(1.0), clamp(cl, 0.0, 1.0) * 0.92);
     spec = (1.0 - land) * (1.0 - cl) * (1.0 - ice);
-    night = vec3(1.0, 0.62, 0.25) * land * (1.0 - cl) * (1.0 - ice) * smoothstep(0.60, 0.78, vnoise(p * 55.0) * (0.6 + 0.8 * fbm(p * 9.0))) * 1.6;
+    night = vec3(1.0, 0.66, 0.32) * land * (1.0 - cl) * (1.0 - ice) * smoothstep(0.55, 0.75, fbm(p * 3.0 + 9.0)) * pow(smoothstep(0.62, 0.86, vnoise(p * 70.0) * (0.6 + 0.8 * fbm(p * 11.0))), 2.0) * 0.9;   // cities cluster in populated regions
     atm = vec3(0.30, 0.58, 1.0); atmK = 1.5;
     return c;
   } else if (uType == 3) {
@@ -345,12 +455,26 @@ void main(){
   float pw = b / uFocal;
   float edge = uR - sqrt(max(c2, 0.0));
   float aEdge = clamp(edge / pw + 0.5, 0.0, 1.0);
-  if (aEdge <= 0.0) discard;
+  bool airy = uAtm.x > 0.0 && uStyle == 0;
+  float Rt = uR * (1.0 + uAtm.x);
+  if (aEdge <= 0.0 && (!airy || c2 >= Rt * Rt)) discard;
   vec3 hit, N;
   if (c2 >= R2) { N = normalize(rd * b - c); hit = c + N * uR; }
   else { float t = b - sqrt(R2 - c2); hit = rd * t; N = (hit - c) / uR; }
   vec4 clip = uProj * vec4(hit, 1.0);
-  gl_FragDepth = clamp(clip.z / clip.w * 0.5 + 0.5, 0.0, 1.0);
+  // pixels that see only the air write the far plane, so they never hide what lies behind them
+  gl_FragDepth = aEdge > 0.0 ? clamp(clip.z / clip.w * 0.5 + 0.5, 0.0, 1.0) : 1.0;
+  vec3 aLin = vec3(0.0), aTv = vec3(1.0);
+  if (airy) {
+    vec3 ro = -c / uR, Lc = normalize(uSunV - c);
+    float bb = dot(ro, rd), cc = dot(ro, ro) - (1.0 + uAtm.x) * (1.0 + uAtm.x), disc = bb * bb - cc;
+    if (disc > 0.0) {
+      float sq = sqrt(disc), t0 = max(-bb - sq, 0.0), t1 = -bb + sq;
+      if (c2 < R2) t1 = min(t1, length(hit) / uR);
+      atmMarch(ro, rd, t0, t1, Lc, aLin, aTv);
+    }
+    if (aEdge <= 0.0) { o = vec4(aLin, 0.0); return; }
+  }
 
   vec3 V = -rd;
   float mu = max(dot(N, V), 0.0);
@@ -405,6 +529,7 @@ void main(){
 #endif
   float ndl = dot(N, L);
   float diff = clamp(dot(Nb, L) * 1.05 + 0.04, 0.0, 1.0) * smoothstep(-0.12, 0.10, ndl);
+  vec3 sunT = airy ? atmGroundSun(ndl) : vec3(1.0);
   float rim = pow(1.0 - mu, 3.0);
   float shadow = 1.0;
   if (uType == 5) {
@@ -434,12 +559,26 @@ void main(){
       } else alb = t * (uType == 1 ? 0.95 : 1.12);
     }
     if (uMoonTint.x + uMoonTint.y + uMoonTint.z > 0.0) alb *= uMoonTint;
-    col = alb * diff * shadow * 1.28 + alb * 0.05;
+#ifndef LITE
+    if (uType == 2) {                                        // cloud shadows: the clouds, looked up a little toward the star
+      vec3 Lo = transpose(uBasis) * (transpose(mat3(uView)) * L);
+      Lo = vec3(cs * Lo.x - sn * Lo.y, sn * Lo.x + cs * Lo.y, Lo.z);
+      vec3 ps = normalize(p + Lo * 0.018), cps = ps + 0.06 * vec3(fbm(ps * 5.0 + 2.0), fbm(ps * 5.0 + 6.0), 0.0);
+      float cls = smoothstep(0.52, 0.78, fbm(cps * 3.2 + vec3(uTime * 0.012, 0.0, uTime * 0.006)));
+      shadow *= 1.0 - 0.45 * cls * smoothstep(0.0, 0.2, ndl);
+    }
+#endif
+    col = alb * diff * shadow * 1.28 * sunT + alb * 0.05;
     col += alb * pow(1.0 - mu, 2.0) * 0.18 * clamp(ndl + 0.5, 0.0, 1.0);
     vec3 H2 = normalize(L + V);
-    col += vec3(1.0, 0.95, 0.85) * (pow(max(dot(N, H2), 0.0), 90.0) * 1.4 + pow(max(dot(N, H2), 0.0), 12.0) * 0.12) * spec * step(0.0, ndl);
+    {  // GGX glint on water, Schlick Fresnel
+      float nh = max(dot(N, H2), 0.0), a2 = 0.0009 + 0.006 * (1.0 - uLod);
+      float dd = nh * nh * (a2 - 1.0) + 1.0, D = a2 / (PI * dd * dd);
+      float F = 0.02 + 0.98 * pow(1.0 - max(dot(V, H2), 0.0), 5.0);
+      col += sunT * vec3(1.0, 0.96, 0.9) * (D * F * 0.25 * max(ndl, 0.0) + pow(nh, 12.0) * 0.05) * spec * step(0.0, ndl);
+    }
     col += night * smoothstep(0.1, -0.15, ndl);
-    col += atm * atmK * (rim * 1.3 + pow(1.0 - mu, 1.4) * 0.10) * clamp(ndl + 0.45, 0.0, 1.0);
+    if (!airy) col += atm * atmK * (rim * 1.3 + pow(1.0 - mu, 1.4) * 0.10) * clamp(ndl + 0.45, 0.0, 1.0);
   } else if (uStyle == 1) {
     col = uColor * (0.18 + diff * 0.7) + uColor * pow(rim + 0.05, 1.3) * 3.2;
     col += vec3(1.0) * pow(max(ndl,0.0), 12.0) * 0.4;
@@ -452,7 +591,7 @@ void main(){
     col = uColor * (ln * 2.2 + rim * 2.0 + 0.1) * (0.5 + 0.5 * diff);
     alpha *= k;
   }
-  o = vec4(col * alpha, alpha);
+  o = vec4(col * aTv * alpha + aLin, alpha);
 }`;
 
 const FS_CORONA = H + NOISE + `
@@ -776,9 +915,33 @@ void main(){ vec2 h = uTexel;
   o = vec4(s / 12.0 * uW, 1.0); }`;
 const FS_COMP = H + `
 in vec2 vUv; out vec4 o;
-uniform sampler2D uScene, uBloom; uniform float uBloomStr, uExposure, uTime, uGrain, uVig, uCA; uniform vec2 uRes;
+uniform sampler2D uScene, uBloom; uniform float uBloomStr, uExposure, uTime, uGrain, uVig, uCA, uTone; uniform vec2 uRes;
 float hash(vec2 p){ vec3 p3 = fract(vec3(p.xyx)*0.1031); p3 += dot(p3, p3.yzx + 33.33); return fract((p3.x + p3.y) * p3.z); }
 vec3 aces(vec3 x){ return clamp((x*(2.51*x+0.03))/(x*(2.43*x+0.59)+0.14), 0.0, 1.0); }
+// AgX (after T. Sobotka): inset matrix, log2 encoding, sigmoid, a gentle look, outset matrix; returns linear
+const mat3 AGX_IN = mat3(0.842479062253094, 0.0423282422610123, 0.0423756549057051,
+                         0.0784335999999992, 0.878468636469772, 0.0784336,
+                         0.0792237451477643, 0.0791661274605434, 0.879142973793104);
+const mat3 AGX_OUT = mat3(1.19687900512017, -0.0528968517574562, -0.0529716355144438,
+                          -0.0980208811401368, 1.15190312639708, -0.0980434501171241,
+                          -0.0990297440797205, -0.0989611768448433, 1.15107367264116);
+vec3 agxSigmoid(vec3 x) {
+  vec3 toe = step(x, vec3(0.60315));
+  vec3 s = mix(vec3(0.554311), vec3(-0.506641), toe), p = mix(vec3(3.11931), vec3(2.98110), toe);
+  vec3 t = max(1.99032 * (x - 0.60315) / s, vec3(0.0));
+  return s * t * pow(1.0 + pow(t, p), -1.0 / p) + 0.49428;
+}
+vec3 agx(vec3 c) {
+  c = AGX_IN * c;
+  c = clamp(log2(max(c, vec3(1e-10))), -12.47393, 4.026069);
+  c = agxSigmoid((c + 12.47393) / 16.5);
+  vec3 lo = 0.49428 * pow(max(c, vec3(0.0)) / 0.49428, vec3(1.14));
+  vec3 hi = 1.0 - 0.50572 * pow(max(1.0 - c, vec3(0.0)) / 0.50572, vec3(1.14));
+  c = mix(lo, hi, step(vec3(0.49428), c));
+  float l = dot(c, vec3(0.2126, 0.7152, 0.0722));
+  c = l + 1.16 * (c - l);
+  return pow(clamp(AGX_OUT * c, 0.0, 1.0), vec3(2.2));
+}
 void main(){
   vec2 dc = vUv - 0.5; float r2 = dot(dc, dc);
   vec3 col;
@@ -787,11 +950,14 @@ void main(){
   col = (col.r >= 0.0 && col.r < 6.0e4 && col.g >= 0.0 && col.g < 6.0e4 && col.b >= 0.0 && col.b < 6.0e4) ? col : vec3(0.0);
   col += texture(uBloom, vUv).rgb * uBloomStr;
   col *= uExposure;
-  col = aces(col);
+  col = uTone > 0.5 ? aces(col) : agx(col * 1.35);
   col *= mix(1.0, smoothstep(0.75, 0.12, r2), uVig);
   col = pow(col, vec3(1.0 / 2.2));
+  // film grain, plus interleaved gradient noise dither so smooth gradients (nebulae, glows) never band
   float n = hash(vUv * uRes + fract(uTime * 7.13) * 311.0) - 0.5;
-  col += n * (uGrain * 0.035 + 1.5 / 255.0);
+  vec2 fc = vUv * uRes + vec2(fract(uTime * 3.7) * 61.0);
+  float ign = fract(52.9829189 * fract(0.06711056 * fc.x + 0.00583715 * fc.y)) - 0.5;
+  col += n * uGrain * 0.035 + ign * (1.6 / 255.0);
   o = vec4(col, 1.0);
 }`;
 

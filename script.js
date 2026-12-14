@@ -14,14 +14,15 @@ const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const lerp = (a, b, t) => a + (b - a) * t;
 const wrapPI = (a) => { a = (a + Math.PI) % TAU; if (a < 0) a += TAU; return a - Math.PI; };
 const URLP = new URLSearchParams(location.search);
+const DESK = !!window.OLX_DESKTOP;   // the Lively wallpaper build: lighter defaults (set by tools/build.py)
 
 /* ───────────────────────── settings (mirrors LivelyProperties.json) ───────────────────────── */
 const S = {
   language: 2, viewMode: 0, directorInterval: 30, timeSpeed: 1, sunVelocity: 10, trailLength: 1,
   trailStyle: 0, trailColor: 0, orbitModel: 0, planetStyle: 0, planetScale: 1, waveAmplitude: 40, waveCount: 4,
-  background: 0, quality: 1, renderScale: 1, fpsLimit: 1, bloom: 1, exposure: 1, cinematicFx: true,
+  background: 0, quality: 1, renderScale: 1, fpsLimit: DESK ? 0 : 1, bloom: 1, exposure: 1, cinematicFx: true,
   showLabels: true, showDropLines: true, showExtinctions: true, showGalaxyGrid: true, heliosphere: 0,
-  hudLayout: 0, hudOpacity: 0.9, showClock: true, accent: '#F5B94A', audioReactive: true, mouseParallax: true, directorStories: true, autoPerf: true, resolution: 0, photoMaps: true, showMoons: true,
+  hudLayout: 0, hudOpacity: 0.9, showClock: true, accent: '#F5B94A', audioReactive: true, mouseParallax: true, directorStories: true, autoPerf: true, resolution: 0, photoMaps: true, showMoons: true, atmospheres: true, toneMap: 0,
 };
 
 /* ───────────────────────── world constants ───────────────────────── */
@@ -71,8 +72,9 @@ const SHOTS = [
   { id: 'ton618',   story: 'ton618',   tc: 1, frame: 'w', yaw: 1.5708, pitch: 0.10, dist: 560, rate: 0.3, trail: 7, gain: 0, drift: 0.10, still: 1, helio: 0, fabric: 0, grid: 0, ext: 0 },
   { id: 'symphony', story: 'symphony', tc: 1, frame: 'w', yaw: 0.35, pitch: 0.40, dist: 230, rate: 0.3, trail: 7, gain: 0, drift: 0.30, helio: 0, fabric: 0, grid: 0, ext: 0 },
   { id: 'sizes',    story: 'sizes',    tc: 1, frame: 'w', yaw: 1.5708, pitch: 0.06, dist: 1,  rate: 0.3, trail: 7, gain: 0, drift: 0.05, still: 1, helio: 0, fabric: 0, grid: 0, ext: 0 },
+  { id: 'skies',    story: 'skies',    tc: 1, frame: 'w', yaw: 0.9, pitch: 0.12, dist: 44, rate: 0.3, trail: 7, gain: 0, drift: 0.04, still: 1, helio: 0, fabric: 0, grid: 0, ext: 0 },
 ];
-const DIRECTOR_SOLAR = [1, 2, 5, 3, 4, 3, 6], DIRECTOR_ALL = [1, 2, 8, 5, 3, 9, 4, 10, 6, 12, 3, 11, 14, 13];
+const DIRECTOR_SOLAR = [1, 2, 5, 3, 4, 3, 6], DIRECTOR_ALL = [1, 2, 8, 5, 3, 9, 4, 15, 10, 6, 12, 3, 11, 14, 13];
 let DIRECTOR_ORDER = DIRECTOR_ALL;
 const storyOf = (i) => (SHOTS[i] && SHOTS[i].story) || null;
 
@@ -80,7 +82,7 @@ const storyOf = (i) => (SHOTS[i] && SHOTS[i].story) || null;
 const T = {
   ar: {
     subtitle: 'رحلة المجموعة الشمسية عبر مجرة درب التبانة',
-    modes: ['المخرج السينمائي', 'الدوامة الحلزونية', 'المنظور الجانبي', 'الرحلة المجرية', 'الثقب الأسود A*', 'الغلاف الشمسي', 'نسيج الزمكان', 'كاميرا حرة', 'النجم الطارق (النابض)', 'ترابيست-1', 'كيلونوفا', 'ثلاثة ثقوب سوداء', 'العملاق TON 618', 'السيمفونية الكونية', 'موكب الأحجام'],
+    modes: ['المخرج السينمائي', 'الدوامة الحلزونية', 'المنظور الجانبي', 'الرحلة المجرية', 'الثقب الأسود A*', 'الغلاف الشمسي', 'نسيج الزمكان', 'كاميرا حرة', 'النجم الطارق (النابض)', 'ترابيست-1', 'كيلونوفا', 'ثلاثة ثقوب سوداء', 'العملاق TON 618', 'السيمفونية الكونية', 'موكب الأحجام', 'سماوات العوالم'],
     tabs: ['الرحلة', 'قصص كونية'],
     shots: {
       vortex: ['الدوامة الحلزونية', 'الشمس لا تقف ساكنة؛ إنها تندفع بنحو 230 كم/ث حول مركز المجرة، فترسم الكواكب حولها لوالب ممتدة بدلاً من دوائر مغلقة.'],
@@ -96,6 +98,7 @@ const T = {
       threebody: ['ثلاثة ثقوب سوداء — مسألة الأجسام الثلاثة', 'جسمان يرقصان في مدار منتظم، لكن بإضافة جسم ثالث تصير الحركة فوضوية لا يمكن التنبؤ بها على المدى البعيد، وكثيراً ما تنتهي بقذف أحد الثلاثة بعيداً.'],
       ton618: ['TON 618 — عملاق الثقوب السوداء', 'ثقب أسود كتلته نحو 66 مليار شمس. أفق حدثه يتسع لمجموعتنا الشمسية أكثر من أربعين مرة؛ مدار نبتون كله يبدو نقطة صغيرة أمامه.'],
       symphony: ['السيمفونية الكونية', 'كل قوى الكون في مشهد واحد: ثقب أسود يلوي الضوء في القلب، ونجم طارق يكنس الفضاء بحزمتيه، ونجمان نيوترونيان يقتربان حتى يندمجا فيرسلان أمواج الجاذبية عبر نسيج الزمكان، وعوالم تدور على حافة هذا كله.'],
+      skies: ['سماوات العوالم', 'أربعة أغلفة جوية عن قرب، نراقب كلاً منها والشمس تغيب خلفه: هواء الأرض الأزرق، وغبار المريخ الرقيق، وغطاء الزهرة الحارق، ورياح نبتون الزرقاء.'],
       sizes: ['موكب الأحجام', 'الأحجام الحقيقية جنباً إلى جنب: من عطارد الصغير إلى المشتري الذي يتسع لأكثر من 1300 أرض، ثم الشمس التي تتسع لمليون وثلاثمئة ألف أرض.'],
       follow: ['تتبّع', 'تتبع الكاميرا الآن هذا الكوكب في مساره اللولبي — انقر في الفراغ أو اضغط Esc للعودة.'],
     },
@@ -110,7 +113,7 @@ const T = {
   },
   en: {
     subtitle: 'The Solar System’s voyage through the Milky Way',
-    modes: ['Cinematic Director', 'Helical Vortex', 'Side Profile', 'Galactic Voyage', 'Black Hole A*', 'Heliosphere', 'Spacetime Fabric', 'Free Camera', 'Pulsar (Al-Tariq)', 'TRAPPIST-1', 'Kilonova', 'Three Black Holes', 'Giant TON 618', 'Cosmic Symphony', 'Parade of Sizes'],
+    modes: ['Cinematic Director', 'Helical Vortex', 'Side Profile', 'Galactic Voyage', 'Black Hole A*', 'Heliosphere', 'Spacetime Fabric', 'Free Camera', 'Pulsar (Al-Tariq)', 'TRAPPIST-1', 'Kilonova', 'Three Black Holes', 'Giant TON 618', 'Cosmic Symphony', 'Parade of Sizes', 'Skies of Other Worlds'],
     tabs: ['Voyage', 'Cosmic stories'],
     shots: {
       vortex: ['Helical Vortex', 'The Sun is never still: racing ~230 km/s around the galactic centre, it drags every planet into a stretched helix instead of a closed loop.'],
@@ -126,6 +129,7 @@ const T = {
       threebody: ['Three black holes — the three-body problem', 'Two bodies waltz in a regular orbit. Add a third and the motion turns chaotic and unpredictable in the long run, often ending with one of the three flung away.'],
       ton618: ['TON 618 — the giant', 'A black hole of about 66 billion Suns. Its event horizon could hold our Solar System more than forty times over; Neptune’s whole orbit is a small dot in front of it.'],
       symphony: ['Cosmic Symphony', 'Every force in one scene: a black hole bending light at the centre, a pulsar sweeping space with its beams, two neutron stars spiralling into a merger that ripples spacetime with gravitational waves, and worlds circling at the edge of it all.'],
+      skies: ['Skies of Other Worlds', 'Four atmospheres up close, each watched as its sun sinks behind it: Earth’s blue air, Mars’s thin dust, Venus’s scorching blanket and Neptune’s methane-blue winds.'],
       sizes: ['Parade of Sizes', 'True sizes side by side: from little Mercury to Jupiter, which could hold more than 1,300 Earths, and then the Sun, which could hold 1.3 million.'],
       follow: ['Following', 'The camera now rides this planet along its helix — click empty space or press Esc to return.'],
     },
@@ -261,20 +265,35 @@ function makeVAO(attribs) {
   return vao;
 }
 
-/* ── background stars ── */
+/* ── background stars: a power-law of brightness, blackbody colours, more of them along the band ── */
+function blackbody(T) {    // approximate sRGB-ish colour of a blackbody, normalised to its brightest channel
+  const t = T / 100;
+  let r = t <= 66 ? 255 : 329.7 * Math.pow(t - 60, -0.1332);
+  let g = t <= 66 ? 99.47 * Math.log(t) - 161.12 : 288.12 * Math.pow(t - 60, -0.0755);
+  let b = t >= 66 ? 255 : t <= 19 ? 0 : 138.52 * Math.log(t - 10) - 305.04;
+  r = clamp(r, 0, 255); g = clamp(g, 0, 255); b = clamp(b, 0, 255);
+  const m = Math.max(r, g, b);
+  return [Math.pow(r / m, 2.2), Math.pow(g / m, 2.2), Math.pow(b / m, 2.2)];
+}
 const sky = (() => {
-  const N = 7500, rnd = mulberry32(77);
-  const dir = new Float32Array(N * 3), col = new Float32Array(N * 3), par = new Float32Array(N * 2);
+  const N = DESK ? 9000 : 15000, rnd = mulberry32(77);
+  const dir = new Float32Array(N * 3), col = new Float32Array(N * 3), par = new Float32Array(N * 3);
   for (let i = 0; i < N; i++) {
-    const z = rnd() * 2 - 1, a = rnd() * TAU, r = Math.sqrt(1 - z * z);
+    let z;
+    if (rnd() < 0.42) { let u = 0; while (!u) u = rnd(); z = clamp(Math.sqrt(-2 * Math.log(u)) * Math.cos(TAU * rnd()) * 0.16, -1, 1); }
+    else z = rnd() * 2 - 1;                                   // 42 % of the stars crowd the band of the galaxy
+    const a = rnd() * TAU, r = Math.sqrt(1 - z * z);
     dir.set([r * Math.cos(a), z, r * Math.sin(a)], i * 3);
-    const t = rnd(), mag = Math.pow(rnd(), 5.0);
-    const c = t < 0.25 ? [0.65, 0.78, 1.0] : t < 0.7 ? [1.0, 0.97, 0.92] : t < 0.9 ? [1.0, 0.85, 0.62] : [1.0, 0.65, 0.48];
-    const br = 0.12 + mag * 1.6;
+    const u = rnd();
+    const T = u < 0.45 ? 3000 + rnd() * 1800 : u < 0.78 ? 4800 + rnd() * 1400 : u < 0.93 ? 6200 + rnd() * 2500 : 9000 + rnd() * 16000;
+    const c = blackbody(T);
+    const mag = Math.pow(rnd(), 7.0);                         // many faint, a few bright
+    const br = (0.10 + mag * 2.4) * (T > 9000 ? 1.25 : 1);
     col.set([c[0] * br, c[1] * br, c[2] * br], i * 3);
-    par.set([1.4 + mag * 3.2, rnd()], i * 2);
+    const spike = mag > 0.55 ? clamp((mag - 0.55) / 0.45, 0, 1) : 0;
+    par.set([1.25 + mag * 2.6, rnd(), spike], i * 3);
   }
-  return { vao: makeVAO([[0, dir, 3], [1, col, 3], [2, par, 2]]), count: N };
+  return { vao: makeVAO([[0, dir, 3], [1, col, 3], [2, par, 3]]), count: N };
 })();
 
 /* ── the Milky Way ── */
@@ -415,13 +434,69 @@ function makeTarget(w, h, depth) {
 function freeTarget(t) { if (!t) return; gl.deleteTexture(t.tex); gl.deleteFramebuffer(t.fbo); if (t.rb) gl.deleteRenderbuffer(t.rb); }
 
 /* nebula equirect texture, generated once on the GPU */
+/* ── the deep sky: baked tile by tile into two HDR layers (nebulae + galaxies, Milky Way band) ── */
 const nebula = (() => {
-  const t = makeTarget(1536, 768, false);
-  gl.bindFramebuffer(gl.FRAMEBUFFER, t.fbo); gl.viewport(0, 0, t.w, t.h);
-  gl.disable(gl.DEPTH_TEST); gl.disable(gl.BLEND);
-  gl.bindVertexArray(emptyVAO); use(P.nebgen, {}); gl.drawArrays(gl.TRIANGLES, 0, 3);
-  gl.bindFramebuffer(gl.FRAMEBUFFER, null);
-  return t;
+  const rnd = mulberry32(2026);
+  const unit = () => { const z = rnd() * 2 - 1, a = rnd() * TAU, r = Math.sqrt(1 - z * z); return [r * Math.cos(a), z, r * Math.sin(a)]; };
+  const PAL = [[1.0, 0.24, 0.36], [0.25, 0.75, 0.95], [1.0, 0.42, 0.22], [0.45, 0.5, 1.0], [0.95, 0.3, 0.7], [0.3, 0.9, 0.75], [1.0, 0.3, 0.3]];
+  const nebD = [], nebP = [], nebC = [];
+  for (let i = 0; i < 7; i++) {
+    const d = unit(); d[1] *= 0.55;                            // keep them nearer the band, where nebulae live
+    const l = Math.hypot(d[0], d[1], d[2]); nebD.push(d[0] / l, d[1] / l, d[2] / l, i < 2 ? 0.42 + rnd() * 0.14 : 0.20 + rnd() * 0.18);
+    nebP.push(rnd() * 50, rnd() * TAU, 0.4 + rnd() * 0.6, rnd());
+    const c = PAL[i % PAL.length]; nebC.push(c[0], c[1], c[2], rnd());
+  }
+  const galD = [], galP = [];
+  for (let i = 0; i < 4; i++) {
+    const d = unit(); galD.push(d[0], d[1], d[2], 0.012 + rnd() * (i === 0 ? 0.05 : 0.018));
+    galP.push(rnd() * TAU, 0.25 + rnd() * 0.7, i === 0 ? 0.30 : 0.14 + rnd() * 0.14, rnd() < 0.75 ? 1 : 0);
+  }
+  const core = [Math.cos(THETA0 + Math.PI), 0, Math.sin(THETA0 + Math.PI)];   // toward the galactic centre from the Sun
+  const uni = { uNebD: nebD, uNebP: nebP, uNebC: nebC, uGalD: galD, uGalP: galP, uCore: core };
+  const make = (w, h) => {
+    const mk = () => {
+      const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t);
+      gl.texImage2D(gl.TEXTURE_2D, 0, HDR_FMT.internal, w, h, 0, gl.RGBA, HDR_FMT.type, null);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.REPEAT); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+      return t;
+    };
+    const a = mk(), b = mk(), fbo = gl.createFramebuffer();
+    gl.bindFramebuffer(gl.FRAMEBUFFER, fbo);
+    gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, a, 0);
+    gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT1, gl.TEXTURE_2D, b, 0);
+    gl.drawBuffers([gl.COLOR_ATTACHMENT0, gl.COLOR_ATTACHMENT1]);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+    return { tex: a, band: b, fbo, w, h, row: 0 };
+  };
+  const bakeRows = (t, rows) => {
+    gl.bindFramebuffer(gl.FRAMEBUFFER, t.fbo); gl.viewport(0, 0, t.w, t.h);
+    gl.disable(gl.DEPTH_TEST); gl.disable(gl.BLEND); gl.enable(gl.SCISSOR_TEST);
+    gl.scissor(0, t.row, t.w, rows);
+    gl.bindVertexArray(emptyVAO); use(P.nebgen, Object.assign({ uSize: [t.w, t.h] }, uni)); gl.drawArrays(gl.TRIANGLES, 0, 3);
+    gl.disable(gl.SCISSOR_TEST); gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+    t.row += rows;
+  };
+  const finish = (t) => {
+    [t.tex, t.band].forEach((x) => {
+      gl.bindTexture(gl.TEXTURE_2D, x); gl.generateMipmap(gl.TEXTURE_2D);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+    });
+  };
+  // a small preview right away, then the full size a few rows per frame
+  const prev = make(512, 256); bakeRows(prev, 256); finish(prev);
+  let full = null;
+  const out = { tex: prev.tex, band: prev.band, done: false };
+  out.step = () => {
+    if (out.done) return;
+    if (!full) { const fw = DESK || GPU_TIER === 0 ? 2048 : 4096; full = make(fw, fw / 2); }
+    bakeRows(full, Math.max(16, Math.round(262144 / full.w)));   // ~0.26 Mpx per frame
+    if (full.row >= full.h) {
+      finish(full); out.tex = full.tex; out.band = full.band; out.done = true;
+      gl.deleteTexture(prev.tex); gl.deleteTexture(prev.band); gl.deleteFramebuffer(prev.fbo); gl.deleteFramebuffer(full.fbo);
+    }
+  };
+  return out;
 })();
 
 let W = 1, Hh = 1, pxScale = 1, scene = null, bloom = [];
@@ -761,16 +836,28 @@ function hideIdleMoonLabels() {
   for (const key in moonLabels) if (!moonLabelsUsed.has(key)) { moonLabels[key].style.opacity = 0; moonLabels[key]._n = null; }
   moonLabelsUsed = new Set();
 }
+/* atmospheres: [thickness, scale height share, strength, aerosol g], molecular and aerosol optical depth (r, g, b) */
+const ATMOS = {
+  1: [0.050, 0.30, 2.2, 0.55, [0.30, 0.26, 0.16], [0.55, 0.48, 0.32]],     // Venus: thick sulphuric haze
+  2: [0.034, 0.22, 2.6, 0.76, [0.10, 0.24, 0.58], [0.035, 0.035, 0.035]],   // Earth: blue Rayleigh limb, white aerosols
+  3: [0.022, 0.30, 2.0, 0.70, [0.010, 0.012, 0.018], [0.16, 0.09, 0.05]],   // Mars: thin, butterscotch dust
+  4: [0.018, 0.30, 1.6, 0.60, [0.04, 0.05, 0.07], [0.07, 0.06, 0.045]],      // Jupiter
+  5: [0.020, 0.30, 1.6, 0.60, [0.04, 0.05, 0.06], [0.09, 0.08, 0.05]],       // Saturn
+  6: [0.024, 0.28, 2.0, 0.62, [0.05, 0.13, 0.17], [0.03, 0.04, 0.045]],      // Uranus: cyan haze
+  7: [0.024, 0.28, 2.0, 0.62, [0.05, 0.12, 0.30], [0.03, 0.035, 0.05]],      // Neptune
+};
 function drawBody(center, R, type, extra) {
   const d = v3.len(v3.sub(center, cam.eye));
   if (d <= R * 1.02) return 0;
   const pxR = R * cam.focal / d;
   if (pxR < 0.35) return pxR;
   const cv = mulPoint(cam.view, center);
-  let q = R * d / Math.sqrt(Math.max(d * d - R * R, 1e-6)) * 1.06 + 2.5 * d / cam.focal;
+  const air = (S.atmospheres && S.planetStyle === 0 && !(extra && extra.uMoonTint) && ATMOS[type]) || null;
+  const Rq = air ? R * (1 + air[0]) : R;                    // the quad must also cover the air around the limb
+  let q = Rq * d / Math.sqrt(Math.max(d * d - Rq * Rq, 1e-6)) * 1.06 + 2.5 * d / cam.focal;
   {  // off-axis a sphere projects to an ellipse wider than R: size the quad from the true silhouette, or its sides get cut
     const zc = -cv[2], off = Math.hypot(cv[0], cv[1]);
-    if (zc > 1e-4) { const th = Math.atan2(off, zc), al = Math.asin(Math.min(R / d, 0.999)); q = Math.max(q, zc * (Math.tan(Math.min(th + al, 1.5)) - Math.tan(th)) * 1.08 + 2.5 * d / cam.focal); }
+    if (zc > 1e-4) { const th = Math.atan2(off, zc), al = Math.asin(Math.min(Rq / d, 0.999)); q = Math.max(q, zc * (Math.tan(Math.min(th + al, 1.5)) - Math.tan(th)) * 1.08 + 2.5 * d / cam.focal); }
     else q = Math.max(q, R * 40);
   }
   const bodyP = P.bodyT[type] || P.body;
@@ -778,6 +865,7 @@ function drawBody(center, R, type, extra) {
     uView: cam.view, uProj: cam.proj, uCenter: center, uQuad: q, uCenterV: cv, uR: R, uFocal: cam.focal,
     uTime: sim.realTime, uType: type, uStyle: S.planetStyle, uAudio: sim.audio,
     uLod: clamp((pxR - 22) / 200, 0, 1) * [0.5, 1, 1, 1][S.quality], uMap: 0, uMap2: 1, uUseMap: 0, uMoonTint: [0, 0, 0],
+    uAtm: air ? [air[0], air[1], air[2], air[3]] : [0, 0, 0, 0], uAtmBeta: air ? air[4] : [0, 0, 0], uAtmMie: air ? air[5] : [0, 0, 0],
   }, extra));
   if (S.photoMaps && S.planetStyle === 0 && pxR > 3) {
     wantMaps();
@@ -804,6 +892,7 @@ function render() {
   const sunPos = v3.sub(F.Sun, v3.mul(F.nF, fabricDepth([0, 0]) * cam.fabric));
   const sunScale = 1 + (S.planetScale - 1) * 0.5;
 
+  if (S.background === 0) nebula.step();   // bakes a few rows of the deep sky into its own target: before the scene target is bound
   gl.bindFramebuffer(gl.FRAMEBUFFER, scene.fbo);
   gl.viewport(0, 0, W, Hh);
   gl.clearColor(0, 0, 0, 1); gl.clearDepth(1);
@@ -815,7 +904,10 @@ function render() {
   gl.disable(gl.DEPTH_TEST); gl.disable(gl.BLEND);
   if (S.background === 0) {
     gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, nebula.tex);
-    use(P.sky, { uNeb: 0, uFwd: fwd, uRight: right, uUp: up, uTan: [cam.tanX, cam.tanY], uGain: 1.0 });
+    gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, nebula.band); gl.activeTexture(gl.TEXTURE0);
+    const inDisc = clamp((1250 - Math.hypot(cam.eye[0], cam.eye[2])) / 500, 0, 1) * clamp(1 - Math.abs(cam.eye[1]) / 420, 0, 1);
+    use(P.sky, { uNeb: 0, uBandT: 1, uFwd: fwd, uRight: right, uUp: up, uTan: [cam.tanX, cam.tanY], uGain: 1.0,
+      uBand: storyOf(activeShot) ? 0.35 : 0.25 + 0.75 * inDisc });
     gl.drawArrays(gl.TRIANGLES, 0, 3);
   }
   gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE);
@@ -1010,7 +1102,7 @@ function render() {
   gl.viewport(0, 0, W, Hh);
   gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, scene.tex);
   gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, bloom[0].tex);
-  use(P.comp, { uScene: 0, uBloom: 1, uBloomStr: fx ? S.bloom * 0.16 : 0, uExposure: S.exposure * 1.05 * fade * fade, uTime: sim.realTime,
+  use(P.comp, { uScene: 0, uBloom: 1, uBloomStr: fx ? S.bloom * 0.16 : 0, uExposure: S.exposure * 1.05 * fade * fade, uTone: S.toneMap, uTime: sim.realTime,
     uGrain: S.cinematicFx ? 1 : 0, uVig: S.cinematicFx ? 0.55 : 0.15, uCA: S.cinematicFx ? 0.012 : 0, uRes: [W, Hh] });
   gl.drawArrays(gl.TRIANGLES, 0, 3);
   gl.activeTexture(gl.TEXTURE0);
@@ -1109,7 +1201,7 @@ function applyLanguage() {
   $('teleTitle').textContent = bi() ? `${T.ar.tele} · ${T.en.tele}` : l.tele;
   buildModes(); buildLegend(); buildTelemetry(); setLabelText(); updateCaption(true);
 }
-const MODE_ICONS = ['🎬', '🌀', '〰', '🌌', '⚫', '🫧', '🕸', '🖱', '✦', '🔴', '💥', '☯', '🕳', '✶', '📏'];
+const MODE_ICONS = ['🎬', '🌀', '〰', '🌌', '⚫', '🫧', '🕸', '🖱', '✦', '🔴', '💥', '☯', '🕳', '✶', '📏', '🌅'];
 let modeTab = 0;
 function buildModes() {
   const l = L(), el = $('modes');
@@ -1333,6 +1425,8 @@ window.livelyPropertyListener = function (name, val) {
     case 'autoPerf': S.autoPerf = bool(val); if (!S.autoPerf) { drs = 1; resize(); } break;
     case 'photoMaps': S.photoMaps = bool(val); break;
     case 'showMoons': S.showMoons = bool(val); break;
+    case 'atmospheres': S.atmospheres = bool(val); break;
+    case 'toneMap': S.toneMap = clamp(n | 0, 0, 1); break;
     case 'resolution': S.resolution = clamp(n | 0, 0, 4); drs = S.resolution ? 1 : GPU_TIER === 0 ? 0.7 : 1; resize(); break;
     case 'fpsLimit': S.fpsLimit = clamp(n | 0, 0, 2); break;
     case 'bloom': S.bloom = clamp(n / 100, 0, 3); break;
@@ -1417,6 +1511,6 @@ if (URLP.has('t')) { const t = +URLP.get('t'); for (let i = 0; i < t * 30; i++) 
 window.__olx = { S, sim, cam, setShot, selectMode, followPlanet, gl, program, use, P, emptyVAO, drawBody, basisMat, mulPoint, mulDir, v3, project,
   fabricMesh, T, SHOTS, labelLayer, hooks, render, resize, canvas, clamp, lerp, PLANETS,
   size: () => [W, Hh], shot: () => activeShot, fade: () => fade, lang: () => S.language,
-  setFixedSize: (sz) => { fixedSize = sz; resize(); }, dip, maps, renderNow: () => { updateSim(0); render(); }, step: (dt) => { updateSim(dt); render(); } };
+  setFixedSize: (sz) => { fixedSize = sz; resize(); }, dip, maps, nebula, renderNow: () => { updateSim(0); render(); }, step: (dt) => { updateSim(dt); render(); } };
 requestAnimationFrame(frame);
 })();

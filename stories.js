@@ -2,7 +2,7 @@
  * © 2026 Yousif Anwar Alkmali (يوسف أنور الكمالي) — MIT License
  *
  * Six extra scenes drawn in their own space centred on the origin:
- * pulsar, TRAPPIST-1, kilonova, three black holes, TON 618, cosmic symphony, parade of sizes.
+ * pulsar, TRAPPIST-1, kilonova, three black holes, TON 618, cosmic symphony, parade of sizes, skies of other worlds.
  * The engine (script.js) owns the camera, sky, bloom and HUD; this file only
  * draws the scene and reports a few live facts.
  */
@@ -457,7 +457,55 @@
       ['العوالم', 'Worlds', '4'], ['تفاعل مع الصوت', 'Audio reactive', au > 0.02 ? `${(au * 100).toFixed(0)}%` : tx('ينتظر الصوت', 'waiting')]];
   }
 
-  const SCENES = { pulsar, trappist, kilonova, threebody, ton618, symphony, sizes };
+  /* ═════════ skies of other worlds: four atmospheres, each seen as its sun sets behind it ═════════ */
+  // [type, sky colour for the label, facts ar/en ...]
+  const SKW = [
+    { type: 2, col: '#8fc4ff', moon: true,
+      ar: 'الأرض', en: 'Earth', capAr: 'سماء زرقاء وغروب أحمر', capEn: 'blue sky, red sunsets',
+      f: [['الضغط', 'Pressure', '1 <small>bar</small>'], ['التركيب', 'Air', 'N₂ 78% · O₂ 21%'], ['لون السماء', 'Sky', ['أزرق', 'blue']], ['لون الغروب', 'Sunset', ['أحمر برتقالي', 'red-orange']], ['السبب', 'Why', ['تشتت رايلي', 'Rayleigh scattering']]] },
+    { type: 3, col: '#ffbf8a', ar: 'المريخ', en: 'Mars', capAr: 'سماء صفراء وغروب أزرق', capEn: 'butterscotch sky, blue sunsets',
+      f: [['الضغط', 'Pressure', '0.006 <small>bar</small>'], ['التركيب', 'Air', 'CO₂ 95%'], ['لون السماء', 'Sky', ['أصفر مغبر', 'dusty tan']], ['لون الغروب', 'Sunset', ['أزرق', 'blue']], ['السبب', 'Why', ['غبار دقيق معلّق', 'fine suspended dust']]] },
+    { type: 1, col: '#ffe0a0', ar: 'الزهرة', en: 'Venus', capAr: 'غلاف خانق يحبس الحرارة', capEn: 'a crushing, scorching blanket',
+      f: [['الضغط', 'Pressure', '92 <small>bar</small>'], ['التركيب', 'Air', 'CO₂ 96.5%'], ['الحرارة', 'Surface', '465 <small>°C</small>'], ['السحب', 'Clouds', ['حمض الكبريتيك', 'sulphuric acid']], ['السبب', 'Why', ['احتباس حراري جامح', 'runaway greenhouse']]] },
+    { type: 7, col: '#7fa8ff', ar: 'نبتون', en: 'Neptune', capAr: 'أسرع رياح في المجموعة الشمسية', capEn: 'the fastest winds in the Solar System',
+      f: [['الضغط', 'Pressure', ['لا سطح صلب', 'no solid surface']], ['التركيب', 'Air', 'H₂ 80% · He 19% · CH₄'], ['الرياح', 'Winds', '2,100 <small>km/h</small>'], ['لون السماء', 'Colour', ['أزرق عميق', 'deep blue']], ['السبب', 'Why', ['الميثان يمتص الأحمر', 'methane absorbs red']]] },
+  ];
+  const SK_SEG = 13, SK_LOOP = SKW.length * SK_SEG;
+  let skDip = false;
+  function skies(c) {
+    const T = st.t;
+    if (T > SK_LOOP - 0.55 && !skDip) skDip = E.dip(() => { st.t = 0; skDip = false; st.snap = 2; });
+    const seg = Math.min(Math.floor(T / SK_SEG), SKW.length - 1), u = (T - seg * SK_SEG) / SK_SEG, w = SKW[seg];
+    // cut through black between worlds: start the fade just before the boundary so the switch happens in the dark
+    if (seg < SKW.length - 1 && T > (seg + 1) * SK_SEG - 0.55 && st.cutSeg !== seg) { st.cutSeg = seg; E.dip(() => {}); }
+    if (T < 0.1) st.cutSeg = -1;
+    const R = 10, pl = E.PLANETS[w.type];
+    cam.storyDist = 1.0 - 0.10 * smooth(u);                        // a slow push in
+    // the light swings from three-quarter front to behind the planet: day side, terminator, then the glowing ring of air
+    const toCam = v3.norm(cam.eye), right = v3.norm(v3.cross(Y, toCam)), up = v3.cross(toCam, right);
+    const a = lerp(0.75, 2.78, smooth(u * 1.08));
+    const ld = v3.norm(v3.add(v3.add(v3.mul(toCam, Math.cos(a)), v3.mul(right, Math.sin(a))), v3.mul(up, 0.16)));
+    const sunPos = v3.mul(ld, 4000);
+    const sunV = mulPoint(cam.view, sunPos);
+    stateBodies();
+    const tilt = (pl.obl || 0) * Math.PI / 180, axis = v3.norm([Math.sin(tilt), Math.cos(tilt), 0]);
+    const a1 = v3.norm(v3.cross(axis, Z)), a2 = v3.cross(axis, a1);
+    drawBody([0, 0, 0], R, w.type, { uBasis: basisMat({ a1, a2, axis }), uSpin: T * 0.05 + seg * 1.7, uEmis: 1, uColor: pl.col, uSunV: sunV, uRingN: mulDir(cam.view, axis) });
+    if (w.moon) {                                                  // the Moon, close to the camera, as in the Apollo 8 view
+      const mp = v3.add(v3.add(v3.mul(toCam, cam.dist * 0.42), v3.mul(right, -cam.dist * 0.58 * Math.min(cam.tanX * 0.55, 0.28))), v3.mul(up, -cam.dist * 0.115));   // stays in frame on a phone too
+      drawBody(mp, 1.5, 0, { uBasis: upBasis(), uSpin: 0.4, uEmis: 1, uColor: [0.62, 0.6, 0.58], uSunV: sunV, uRingN: [0, 1, 0], uMoonTint: [0.62, 0.6, 0.58] });
+    }
+    // the star itself, once it slips behind the limb only its glow is left
+    gl.depthMask(false);
+    const behind = smooth((a - 2.3) / 0.45);
+    corona(v3.mul(ld, 160), 26, [1.0, 0.86, 0.62], 0.9 * (1 - 0.8 * behind));
+    label([0, R * 1.16, 0], tx(w.ar, w.en), tx(w.capAr, w.capEn), w.col, true);
+    audio.tick = 0; audio.chirp = 0;
+    const v = (x) => (Array.isArray(x) ? tx(x[0], x[1]) : x);
+    facts = [['العالم', 'World', `${tx(w.ar, w.en)} <small>${seg + 1}/${SKW.length}</small>`]].concat(w.f.map((r) => [r[0], r[1], v(r[2])]));
+  }
+
+  const SCENES = { pulsar, trappist, kilonova, threebody, ton618, symphony, sizes, skies };
   let factsKey = '';
   window.OLX_STORIES = {
     audio,

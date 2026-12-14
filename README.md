@@ -20,6 +20,18 @@
 
 ---
 
+## 🆕 الجديد في الإصدار 3.0
+
+- 🌍 **أغلفة جوية حقيقية**: كل كوكب له هواء يشتت ضوء الشمس بنفس قوانين الفيزياء (تشتت رايلي للجزيئات وتشتت مي للغبار). فتظهر الأرض بحافة زرقاء وغروب أحمر، والمريخ بغبار رقيق، والزهرة بغطاء أصفر كثيف، ونبتون بلون أزرق عميق. الضوء الواصل للأرض يحمرّ عند خط الغروب، وسحب الأرض تلقي ظلالها، والمحيطات تلمع بانعكاس الشمس.
+- 🌌 **سماء عميقة جديدة كلياً**: سدم ملونة بألوان غازاتها الحقيقية (هيدروجين أحمر، أكسجين فيروزي، سدم انعكاسية زرقاء)، بأطراف غير منتظمة وخيوط صدمة وغبار معتم، ومجرات حلزونية بعيدة، وشريط درب التبانة بمركزه الدافئ وخط الغبار في وسطه. تُرسم السماء على دفعات صغيرة كل إطار حتى لا يتقطع العرض.
+- ⭐ **نجوم أدق**: ألوان من حرارة النجم الحقيقية، وأعداد أكثر قرب شريط المجرة، وأشعة حيود خفيفة على ألمع النجوم.
+- 🎨 **ألوان سينمائية (AgX)**: طريقة تحويل ألوان تحافظ على الألوان الساطعة بدل ما تحرقها للأبيض، مع خيار للأسلوب الكلاسيكي ACES. وتنعيم يمنع تدرجات السدم من التقطّع.
+- 🌅 **قصة ثامنة: سماوات العوالم**: أربعة أغلفة جوية عن قرب، والشمس تغيب خلف كل كوكب، مع القمر أمام الأرض، وحقائق علمية لكل عالم بالعربي والإنجليزي.
+- 🖥️ **نسخة Lively أخف**: حد 30 إطاراً افتراضياً، وسماء ونجوم بدقة أنسب لخلفية تشتغل طول اليوم. نسخة الويب تبقى بأعلى دقة.
+- ⚙️ خيارات جديدة: **أغلفة جوية واقعية** و**أسلوب الألوان**.
+
+![Skies of Other Worlds](docs/screenshots/8-skies-of-other-worlds.jpg)
+
 ## 🆕 الجديد في الإصدار 2.4
 
 - ✶ **قصة سابعة: السيمفونية الكونية**: ثقب أسود ونجم طارق وكيلونوفا وأمواج جاذبية وعوالم، كلها في مشهد واحد.
@@ -204,6 +216,16 @@ https://r3dmof3-cyber.github.io/Orbital_Loom_X/
 ### ⚙️ On-screen settings
 Click the **⚙** button under the clock to open a side panel with **every** option from Lively's Customize panel. Changes apply instantly and are saved in your browser. **↺ Reset** restores the defaults, **`S`** toggles the panel, and `?settings=1` opens it on load. The panel is part of the web build; the Lively wallpaper uses Lively's own Customize panel.
 
+### What's new in 3.0
+- **Real atmospheres:** every world with air now scatters sunlight physically (Rayleigh for molecules, Mie for dust and haze). Earth gets a blue limb and red sunsets, Mars a thin dusty haze, Venus a thick yellow blanket, Neptune a deep blue glow. Sunlight reddens toward the terminator, Earth's clouds cast shadows and its oceans show a sharp sun glint.
+- **A painted deep sky:** emission nebulae in real line colours (red hydrogen, teal oxygen, blue reflection), with irregular lobes, shock threads and dark dust; distant spiral galaxies; and a Milky Way band with a warm bulge and a dust lane. It is baked a few rows per frame, so nothing stalls.
+- **Better stars:** blackbody colours, more stars along the galactic band, and soft diffraction spikes on the brightest.
+- **Film colour (AgX):** bright colours stay colourful instead of burning to white, with classic ACES as an option, plus dithering so smooth gradients never band.
+- **Eighth story, Skies of Other Worlds:** four atmospheres up close as the sun sets behind each one, with facts in Arabic and English.
+- **Lighter Lively build:** 30 FPS by default, plus a sky and star field sized for a wallpaper that runs all day. The web build keeps full detail.
+- New options: **Realistic atmospheres** and **Colour response**.
+- Thanks to [worldsmith](https://github.com/ovidiuvio/worldsmith) (MIT) by Ovidiu Vio, whose sky and atmosphere design inspired this release; the AgX constants follow its post-processing code.
+
 ### What's new in 2.4
 - **Seventh story, Cosmic Symphony:** a black hole, a pulsar, a kilonova with gravitational waves, and orbiting worlds, all in one scene.
 - **Planetary moons** (option): the Moon, Phobos and Deimos, the Galilean moons, Titan and Rhea, Titania and Oberon, and Triton. Each orbits in its planet's equatorial plane, and names appear while you follow the planet.
@@ -276,6 +298,8 @@ To rebuild after editing, run `python tools/build.py`. It regenerates `props.js`
 
 ## 📜 License
 [MIT](LICENSE). Free to use, share and modify; please keep the credit.
+
+The atmosphere and sky design were inspired by [worldsmith](https://github.com/ovidiuvio/worldsmith) (MIT, © Ovidiu Vio); the AgX tone-mapping constants follow its `post.js`.
 
 The planet and Sun maps in `textures/` are from [Solar System Scope](https://www.solarsystemscope.com/textures/), licensed [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) and based on NASA data. They keep that license; see `textures/CREDITS.txt`.
 

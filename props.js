@@ -29,7 +29,8 @@ window.LIVELY_PROPS = {
    "☯ ثلاثة ثقوب سوداء / Three Black Holes",
    "🕳 العملاق TON 618 / TON 618",
    "✶ السيمفونية الكونية / Cosmic Symphony",
-   "📏 موكب الأحجام / Parade of Sizes"
+   "📏 موكب الأحجام / Parade of Sizes",
+   "🌅 سماوات العوالم / Skies of Other Worlds"
   ]
  },
  "directorStories": {
@@ -117,6 +118,11 @@ window.LIVELY_PROPS = {
   "type": "checkbox",
   "value": true,
   "text": "أقمار الكواكب / Planetary moons"
+ },
+ "atmospheres": {
+  "type": "checkbox",
+  "value": true,
+  "text": "أغلفة جوية واقعية / Realistic atmospheres"
  },
  "planetScale": {
   "type": "slider",
@@ -213,6 +219,15 @@ window.LIVELY_PROPS = {
   "max": 200,
   "step": 5,
   "text": "السطوع / Exposure %"
+ },
+ "toneMap": {
+  "type": "dropdown",
+  "value": 0,
+  "text": "أسلوب الألوان / Colour response",
+  "items": [
+   "سينمائي طبيعي AgX / Natural film (AgX)",
+   "مشبع كلاسيكي ACES / Punchy classic (ACES)"
+  ]
  },
  "cinematicFx": {
   "type": "checkbox",
