@@ -16,10 +16,10 @@ window.LIVELY_PROPS = {
   "text": "اللقطة / Camera Shot",
   "items": [
    "🎬 مخرج سينمائي تلقائي / Auto Cinematic Director",
-   "🌀 الدوامة الحلزونية / Helical Vortex",
+   "🌀 جريان الشمس / The Sun’s Course",
    "〰️ المنظور الجانبي / Side Profile",
    "🌌 الرحلة المجرية / Galactic Voyage",
-   "⚫ الثقب الأسود الرامي A* / Sagittarius A*",
+   "⚫ قلب المجرة: الرامي A* / Sagittarius A*",
    "🫧 فقاعة الغلاف الشمسي / Heliosphere",
    "🕸️ نسيج الزمكان / Spacetime Fabric",
    "🖱️ كاميرا حرة / Free Camera",
@@ -29,8 +29,9 @@ window.LIVELY_PROPS = {
    "☯ ثلاثة ثقوب سوداء / Three Black Holes",
    "🕳 العملاق TON 618 / TON 618",
    "✶ السيمفونية الكونية / Cosmic Symphony",
-   "📏 موكب الأحجام / Parade of Sizes",
-   "🌅 سماوات العوالم / Skies of Other Worlds"
+   "📏 الأحجام الحقيقية / True to Scale",
+   "🌅 سماوات العوالم / Skies of Other Worlds",
+   "🧭 رحلة لا تتكرر / Endless Odyssey"
   ]
  },
  "directorStories": {
@@ -46,6 +47,37 @@ window.LIVELY_PROPS = {
   "step": 1,
   "text": "مدة اللقطة في المخرج (ثانية) / Shot duration (s)"
  },
+ "directorShuffle": {
+  "type": "checkbox",
+  "value": false,
+  "text": "ترتيب عشوائي لمشاهد المخرج / Shuffle the director's scenes"
+ },
+ "journeyMode": {
+  "type": "dropdown",
+  "value": 0,
+  "text": "رحلة لا تتكرر / Endless Odyssey",
+  "items": [
+   "رحلة جديدة في كل مرة / A new journey every time",
+   "رحلة اليوم (تتغير يومياً) / Journey of the day",
+   "رحلة محفوظة برقمها / A saved journey, by number"
+  ]
+ },
+ "journeySeed": {
+  "type": "slider",
+  "value": 2026,
+  "min": 1,
+  "max": 9999,
+  "step": 1,
+  "text": "رقم الرحلة المحفوظة / Saved journey number"
+ },
+ "chapterLength": {
+  "type": "slider",
+  "value": 15,
+  "min": 8,
+  "max": 40,
+  "step": 1,
+  "text": "مدة كل فصل في الرحلة (ثانية) / Seconds per journey chapter"
+ },
  "timeSpeed": {
   "type": "slider",
   "value": 100,
@@ -60,7 +92,7 @@ window.LIVELY_PROPS = {
   "min": 3,
   "max": 30,
   "step": 1,
-  "text": "سرعة الشمس (تمدد اللولب) / Sun velocity (helix stretch)"
+  "text": "سرعة الشمس (استطالة اللولب) / Sun velocity (helix stretch)"
  },
  "trailLength": {
   "type": "slider",
@@ -77,7 +109,7 @@ window.LIVELY_PROPS = {
   "items": [
    "شرائط ضوئية متوهجة / Glow ribbons",
    "خيوط دقيقة / Fine filaments",
-   "غبار نجمي منقط / Stardust"
+   "غبار نجمي / Stardust"
   ]
  },
  "trailColor": {
@@ -93,9 +125,9 @@ window.LIVELY_PROPS = {
  "orbitModel": {
   "type": "dropdown",
   "value": 0,
-  "text": "نموذج الأدوار المدارية / Orbital periods",
+  "text": "نموذج الدورات المدارية / Orbital periods",
   "items": [
-   "فني مضغوط (أجمل) / Artistic compressed",
+   "فني مضغوط (أجمل بصرياً) / Artistic compressed",
    "نسب كبلر الحقيقية / Real Kepler ratios"
   ]
  },
@@ -104,7 +136,7 @@ window.LIVELY_PROPS = {
   "value": 0,
   "text": "شكل الكواكب / Planet style",
   "items": [
-   "واقعي إجرائي / Realistic",
+   "واقعي / Realistic",
    "طاقة نيون / Neon energy",
    "هولوغرام شبكي / Holographic"
   ]
@@ -123,6 +155,11 @@ window.LIVELY_PROPS = {
   "type": "checkbox",
   "value": true,
   "text": "أغلفة جوية واقعية / Realistic atmospheres"
+ },
+ "weather": {
+  "type": "checkbox",
+  "value": true,
+  "text": "سحب وأعاصير واقعية / Realistic clouds and storms"
  },
  "planetScale": {
   "type": "slider",
@@ -157,6 +194,14 @@ window.LIVELY_PROPS = {
    "نجوم فقط / Stars only",
    "أسود نقي OLED / Pure black"
   ]
+ },
+ "starDensity": {
+  "type": "slider",
+  "value": 45,
+  "min": 0,
+  "max": 100,
+  "step": 5,
+  "text": "كثافة النجوم % / Star density %"
  },
  "autoPerf": {
   "type": "checkbox",
@@ -307,7 +352,7 @@ window.LIVELY_PROPS = {
  },
  "accent": {
   "type": "color",
-  "value": "#F5B94A",
+  "value": "#64D2FF",
   "text": "لون التمييز / Accent colour"
  },
  "audioReactive": {

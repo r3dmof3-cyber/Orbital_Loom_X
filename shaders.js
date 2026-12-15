@@ -16,9 +16,154 @@ float vnoise(vec3 p){
   return mix(mix(mix(hash13(i), hash13(i+vec3(1,0,0)), f.x), mix(hash13(i+vec3(0,1,0)), hash13(i+vec3(1,1,0)), f.x), f.y),
              mix(mix(hash13(i+vec3(0,0,1)), hash13(i+vec3(1,0,1)), f.x), mix(hash13(i+vec3(0,1,1)), hash13(i+vec3(1,1,1)), f.x), f.y), f.z);
 }
-float fbm(vec3 p){ float a = 0.5, s = 0.0; for (int i = 0; i < 5; i++){ s += a*vnoise(p); p = p*2.03 + vec3(1.7, 9.2, 3.1); a *= 0.5; } return s; }
+#ifndef FBM_OCT
+#define FBM_OCT 5
+#endif
+float fbm(vec3 p){ float a = 0.5, s = 0.0; for (int i = 0; i < FBM_OCT; i++){ s += a*vnoise(p); p = p*2.03 + vec3(1.7, 9.2, 3.1); a *= 0.5; } return s; }
 float fbm3(vec3 p){ float a = 0.5, s = 0.0; for (int i = 0; i < 3; i++){ s += a*vnoise(p); p = p*2.07 + vec3(4.1, 1.3, 7.7); a *= 0.5; } return s; }
 `;
+
+// ── generator noise (bakes only): gradient noise is smoother and less blocky than value noise ──
+const GEN = `
+vec3 ghash(vec3 p){ p = vec3(dot(p, vec3(127.1, 311.7, 74.7)), dot(p, vec3(269.5, 183.3, 246.1)), dot(p, vec3(113.5, 271.9, 124.6)));
+  return -1.0 + 2.0 * fract(sin(p) * 43758.5453123); }
+float gnoise(vec3 p){
+  vec3 i = floor(p), f = fract(p), u = f * f * f * (f * (f * 6.0 - 15.0) + 10.0);
+  return mix(mix(mix(dot(ghash(i), f), dot(ghash(i + vec3(1,0,0)), f - vec3(1,0,0)), u.x),
+                 mix(dot(ghash(i + vec3(0,1,0)), f - vec3(0,1,0)), dot(ghash(i + vec3(1,1,0)), f - vec3(1,1,0)), u.x), u.y),
+             mix(mix(dot(ghash(i + vec3(0,0,1)), f - vec3(0,0,1)), dot(ghash(i + vec3(1,0,1)), f - vec3(1,0,1)), u.x),
+                 mix(dot(ghash(i + vec3(0,1,1)), f - vec3(0,1,1)), dot(ghash(i + vec3(1,1,1)), f - vec3(1,1,1)), u.x), u.y), u.z);
+}
+const mat3 GROT = mat3(0.00, 0.80, 0.60, -0.80, 0.36, -0.48, -0.60, -0.48, 0.64);
+float gfbm(vec3 p, int oct){ float a = 0.5, s = 0.0; for (int i = 0; i < 10; i++){ if (i >= oct) break; s += a * gnoise(p); p = GROT * p * 2.02 + 0.13; a *= 0.5; } return s; }
+float gaus(float x, float s){ return exp(-0.5 * x * x / (s * s)); }
+// planet-local direction of a map texel: u = longitude, v = latitude, z is the spin axis (the same mapping the planet shader reads)
+vec3 sph(vec2 uv){ float lon = (uv.x - 0.5) * TAU, lat = (uv.y - 0.5) * PI; return vec3(cos(lat) * cos(lon), cos(lat) * sin(lon), sin(lat)); }
+`;
+
+// ── weather: a cloud map baked once per world (r = low and mid cloud, g = high cirrus) ──
+// Storm model adapted from worldsmith (github.com/ovidiuvio/worldsmith, MIT, (c) Ovidiu Vio): spiral rain bands
+// th + 3.2 ln r around a dense core with an eye for tropical cyclones, comma-shaped fronts for mid-latitude lows.
+const FS_CLOUDGEN = H + GEN + `
+out vec4 o;
+uniform vec2 uSize; uniform float uSeed, uCover; uniform int uCycN; uniform vec4 uCyc[12]; uniform vec4 uCycB[12];
+void main(){
+  vec2 uv = gl_FragCoord.xy / uSize;
+  vec3 p = sph(uv); float latD = degrees(asin(p.z));
+  vec3 s = p + uSeed;
+  vec3 q = p + 0.07 * vec3(gfbm(s * 3.0, 5), gfbm(s * 3.0 + 11.0, 5), gfbm(s * 3.0 + 23.0, 5));
+  vec3 aniso = vec3(q.xy, q.z * 5.0);                          // zonal winds stretch everything along the parallels
+  float big = gfbm(q * 2.4 + uSeed, 6), streak = gfbm(aniso * 4.6 + uSeed + 7.0, 7), fine = gfbm(vec3(q.xy, q.z * 2.0) * 24.0 + uSeed + 3.0, 6);
+  float zone = 0.26 * gaus(latD, 7.0) - 0.30 * gaus(abs(latD) - 24.0, 8.0) + 0.20 * gaus(abs(latD) - 52.0, 12.0) + 0.12 * smoothstep(62.0, 80.0, abs(latD));
+  float cover = big * 0.7 + streak * 0.95 + zone + (uCover - 0.5) * 0.8;
+  float low = smoothstep(0.02, 0.30, cover + fine * 0.32) * (0.65 + 0.6 * smoothstep(-0.3, 0.35, fine));
+  float cir = gfbm(vec3(q.xy * 5.0, q.z * 32.0) + uSeed + 40.0, 6);
+  float high = smoothstep(0.12, 0.5, cir + 0.2 * streak) * 0.6 * (0.3 + 0.7 * gaus(abs(latD) - 40.0, 20.0));
+  for (int i = 0; i < 12; i++) {
+    if (i >= uCycN) break;
+    vec4 a = uCyc[i], b = uCycB[i];
+    float r = acos(clamp(dot(p, a.xyz), -1.0, 1.0)) / a.w;
+    if (r > 2.4) continue;
+    vec3 e = normalize(cross(abs(a.z) < 0.9 ? vec3(0.0, 0.0, 1.0) : vec3(1.0, 0.0, 0.0), a.xyz)), nn = cross(a.xyz, e);
+    vec2 m = vec2(dot(p - a.xyz, e), dot(p - a.xyz, nn)) / a.w;
+    float th = atan(m.y, m.x) * b.x;
+    vec3 so = vec3(cos(th), sin(th), 0.0) * 0.25;               // periodic in the angle: no seam
+    float n1 = gfbm(q * 26.0 + float(i) * 3.1 + uSeed, 5), n2 = gfbm(p * 17.0 + so + float(i) * 5.7, 4);
+    float rw = r * (1.0 + n2 * 0.35), ph = th + log(max(r, 0.02)) * 3.2;
+    if (b.w > 0.5) {                                             // tropical cyclone
+      float eyeR = b.y, eye = smoothstep(eyeR * 0.65, eyeR * 1.35, r + n1 * 0.035);
+      float cdo = 1.0 - smoothstep(0.32, 0.62, rw + n1 * 0.18);
+      float arms = pow(clamp(0.5 + 0.5 * cos(2.0 * ph + n2 * 4.0), 0.0, 1.0), 2.0) + 0.6 * pow(clamp(0.5 + 0.5 * cos(5.0 * ph + n1 * 6.0), 0.0, 1.0), 3.0);
+      float bands = clamp(arms, 0.0, 1.0) * smoothstep(0.32, 0.55, rw) * (1.0 - smoothstep(0.75, 1.45, rw));
+      float dens = clamp(max(cdo * (0.88 + n1 * 0.6), bands * (0.85 + n1 * 1.5)), 0.0, 1.0) * eye * b.z;
+      low = max(low * (1.0 - gaus(r - 1.55, 0.35) * 0.65 * b.z), dens);
+      high = max(high, cdo * 0.3 * b.z * eye);
+    } else {                                                     // mid-latitude low: one comma-shaped band and a dry slot
+      float arm = pow(clamp(0.5 + 0.5 * cos(ph + n2 * 3.0), 0.0, 1.0), 3.0);
+      float body = arm * smoothstep(0.08, 0.3, r) * (1.0 - smoothstep(1.0, 2.2, rw)) + (1.0 - smoothstep(0.0, 0.32, rw)) * 0.7;
+      float dens = clamp(body * (0.8 + n1 * 1.3), 0.0, 1.0) * b.z;
+      float dry = (1.0 - arm) * smoothstep(0.2, 0.5, r) * (1.0 - smoothstep(1.2, 2.0, r)) * 0.6 * b.z;
+      low = max(low * (1.0 - dry), dens);
+    }
+  }
+  o = vec4(clamp(low, 0.0, 1.0), clamp(high, 0.0, 1.0), 0.0, 1.0);
+}`;
+
+// ── worlds: albedo (rgb, written to an sRGB target) and height (a: 0.5 = sea level) baked once per generated planet ──
+const FS_WORLDGEN = H + GEN + `
+out vec4 o;
+uniform vec2 uSize; uniform float uSeed, uSea, uTemp, uWet, uBands; uniform int uKind; uniform vec3 uColA, uColB, uColC;
+float craterField(vec3 p, float sc){
+  p = p * sc; vec3 i = floor(p), f = fract(p); float h = 0.0;
+  for (int x = -1; x <= 1; x++) for (int y = -1; y <= 1; y++) for (int z = -1; z <= 1; z++){
+    vec3 g = vec3(float(x), float(y), float(z)), o3 = fract(sin(vec3(dot(i + g, vec3(12.9, 78.2, 37.7)), dot(i + g, vec3(39.3, 11.1, 83.4)), dot(i + g, vec3(73.1, 52.3, 9.7)))) * 43758.5);
+    float rad = (0.12 + 0.3 * o3.x * o3.x) * step(0.35, o3.y); if (rad <= 0.0) continue;
+    float d = length(g + o3 - f) / rad;
+    h += (smoothstep(0.75, 1.0, d) * (1.0 - smoothstep(1.0, 1.5, d)) * 0.5 - (1.0 - smoothstep(0.0, 0.95, d)) * 0.7) * rad;
+  }
+  return h;
+}
+void main(){
+  vec2 uv = gl_FragCoord.xy / uSize;
+  vec3 p = sph(uv); float lat = asin(p.z), latD = degrees(lat);
+  vec3 s = p + uSeed;
+  if (uKind == 1) {                                              // gas giant: zonal belts, eddies and a great storm
+    vec3 w = p + 0.05 * vec3(gfbm(s * 6.0, 5), gfbm(s * 6.0 + 4.0, 5), 0.0);
+    float la = w.z + 0.035 * gfbm(vec3(w.xy * 8.0, w.z * 2.0) + uSeed, 6);
+    float t = gfbm(vec3(w.xy * 3.0, w.z) + uSeed + 9.0, 5);
+    float b1 = sin(la * uBands + t * 3.0), b2 = sin(la * uBands * 2.7 + t * 7.0);
+    vec3 c = mix(uColB, uColA, smoothstep(-0.7, 0.7, b1));
+    c = mix(c, uColC, 0.25 + 0.25 * b2);
+    c *= 0.82 + 0.36 * (0.5 + 0.5 * gfbm(vec3(w.xy * 9.0, w.z * 40.0) + uSeed + 2.0, 7));
+    vec3 sc = sph(vec2(fract(uSeed * 0.137), 0.32 + 0.1 * fract(uSeed * 0.71)));
+    float r = acos(clamp(dot(p, sc), -1.0, 1.0)) / 0.12;
+    vec3 e = normalize(cross(vec3(0.0, 0.0, 1.0), sc)), nn = cross(sc, e);
+    vec2 m = vec2(dot(p - sc, e), dot(p - sc, nn)) / 0.12; m.x *= 0.6;
+    float rr = length(m), sw = 0.5 + 0.5 * sin(atan(m.y, m.x) * 2.0 + rr * 14.0);
+    c = mix(c, mix(uColC * 1.1, uColB * 0.7, sw), (1.0 - smoothstep(0.6, 1.0, rr)) * 0.85);
+    o = vec4(c, 1.0); return;
+  }
+  vec3 w = p + 0.35 * vec3(gfbm(s * 1.3, 5), gfbm(s * 1.3 + 5.2, 5), gfbm(s * 1.3 + 9.7, 5));
+  float cont = gfbm(w * 1.6 + uSeed, 7);
+  float ridge = 1.0 - abs(gfbm(w * 4.0 + uSeed + 13.0, 6) * 1.6); ridge *= ridge;
+  float detail = gfbm(p * 30.0 + uSeed, 6);
+  float h = cont + 0.22 * ridge * smoothstep(-0.05, 0.25, cont - uSea) + 0.05 * detail;
+  if (uKind == 3) {                                              // airless rock: maria and craters
+    float cr = craterField(p, 7.0) + 0.6 * craterField(p, 17.0) + 0.35 * craterField(p, 41.0);
+    float mare = smoothstep(0.05, 0.25, gfbm(w * 1.2 + uSeed + 30.0, 5));
+    vec3 c = mix(uColA, uColA * 0.55, mare) * (0.85 + 0.3 * (0.5 + 0.5 * detail));
+    c *= 1.0 + cr * 1.2;
+    o = vec4(c, clamp(0.55 + cr * 0.6 + h * 0.3, 0.0, 1.0)); return;
+  }
+  if (uKind == 2) {                                              // lava world: dark crust, glowing seas and cracks
+    float cr = 1.0 - abs(gfbm(w * 6.0 + uSeed + 50.0, 6) * 2.0);
+    float lava = max(smoothstep(uSea + 0.02, uSea - 0.04, h), smoothstep(0.86, 0.97, cr) * 0.8);
+    vec3 c = mix(vec3(0.05, 0.045, 0.04), vec3(0.11, 0.08, 0.07), 0.5 + 0.5 * detail) * mix(vec3(1.0), uColA, 0.4);
+    o = vec4(c, 0.5 - 0.5 * lava); return;                       // alpha below 0.5 = molten
+  }
+  float T = cos(lat) * 1.25 - 0.35 + uTemp - max(h - uSea, 0.0) * 2.4 + 0.08 * gfbm(p * 5.0 + uSeed + 31.0, 4);
+  float M = 0.50 * gaus(latD, 12.0) - 0.45 * gaus(abs(latD) - 25.0, 9.0) + 0.25 * gaus(abs(latD) - 52.0, 14.0)
+          + 0.5 * gfbm(p * 3.0 + uSeed + 41.0, 5) + uWet;
+  vec3 rain = vec3(0.025, 0.075, 0.018), temp = vec3(0.045, 0.095, 0.03), boreal = vec3(0.035, 0.06, 0.035);
+  vec3 grass = vec3(0.15, 0.16, 0.055), sav = vec3(0.30, 0.24, 0.10), des = vec3(0.56, 0.41, 0.23), tund = vec3(0.22, 0.21, 0.17);
+  vec3 rock = vec3(0.21, 0.18, 0.15), snow = vec3(0.86, 0.89, 0.93);
+  vec3 veg = mix(boreal, temp, smoothstep(0.1, 0.5, T)); veg = mix(veg, rain, smoothstep(0.55, 0.9, T) * smoothstep(0.2, 0.6, M));
+  veg *= uColA;                                                   // alien plant colours
+  vec3 arid = mix(tund, des, smoothstep(0.15, 0.6, T)); arid = mix(arid, sav, smoothstep(-0.15, 0.2, M) * smoothstep(0.35, 0.8, T));
+  vec3 land = mix(arid, grass * uColA, smoothstep(-0.25, 0.05, M)); land = mix(land, veg, smoothstep(0.0, 0.35, M));
+  land = mix(land, rock, smoothstep(0.17, 0.30, h - uSea));
+  land = mix(land, snow, smoothstep(-0.02, -0.25, T));
+  land *= 0.8 + 0.4 * (0.5 + 0.5 * detail);
+  float d = uSea - h;
+  vec3 sea = mix(vec3(0.02, 0.16, 0.19), vec3(0.008, 0.05, 0.14), smoothstep(0.0, 0.05, d));
+  sea = mix(sea, vec3(0.004, 0.018, 0.07), smoothstep(0.05, 0.3, d)) * uColB;
+  sea = mix(sea, vec3(0.5, 0.46, 0.36), smoothstep(-0.004, 0.0, d) * (1.0 - smoothstep(0.0, 0.006, d)));   // beaches
+  bool water = d > 0.0;
+  vec3 c = water ? sea : land;
+  float a = clamp(0.5 + (h - uSea) * 1.4, 0.0, 1.0);
+  if (water && T < -0.12) { c = mix(c, vec3(0.80, 0.85, 0.90), smoothstep(-0.12, -0.3, T)); a = max(a, smoothstep(-0.12, -0.2, T) * 0.51); }
+  o = vec4(c, a);
+}`;
 
 // ── fullscreen triangle ──
 const VS_FULL = H + `
@@ -32,9 +177,19 @@ const FS_NEBGEN = H + NOISE + `
 //     (dust dims what is behind it, then adds its own light: L = L * T + E, the rule worldsmith's sky uses)
 //  1: the unresolved Milky Way band of our own galaxy (rgb) and its dust transmittance (a), kept apart so the
 //     engine can fade it out when the camera leaves the disc
-layout(location=0) out vec4 oSky; layout(location=1) out vec4 oBand;
+//  the engine builds it once per layer (NEB_PART 0 or 1), each with a single output: ANGLE's Direct3D path prepares
+//  only the first output of a program ahead of time, and a two-output painter was built again at its first draw
+#ifndef NEB_PART
+#define NEB_PART 0
+#endif
+#if NEB_PART == 0
+layout(location=0) out vec4 oSky;
+#else
+layout(location=0) out vec4 oBand;
+#endif
 uniform vec2 uSize; uniform vec4 uNebD[7]; uniform vec4 uNebP[7]; uniform vec4 uNebC[7]; uniform vec4 uGalD[4]; uniform vec4 uGalP[4];
 uniform vec3 uCore;
+uniform int uGalN, uNebN;   // 4 and 7: counts from the engine, so the Direct3D compiler keeps the loops instead of unrolling them
 vec3 dirOf(vec2 uv){ float phi = (uv.x - 0.5) * TAU, th = uv.y * PI; return vec3(sin(th) * cos(phi), cos(th), sin(th) * sin(phi)); }
 vec2 tang(vec3 d, vec3 c){
   vec3 t1 = normalize(cross(abs(c.y) < 0.95 ? vec3(0.0, 1.0, 0.0) : vec3(1.0, 0.0, 0.0), c)), t2 = cross(c, t1);
@@ -45,9 +200,10 @@ vec2 rot(vec2 p, float a){ float c = cos(a), s = sin(a); return vec2(c * p.x - s
 void main(){
   vec2 uv = gl_FragCoord.xy / uSize;
   vec3 d = dirOf(uv);
+#if NEB_PART == 0
   vec3 L = vec3(0.00035, 0.0004, 0.0007);                         // the dark floor of deep space
   // distant galaxies: small spirals and ellipticals, inclined, with a dust lane
-  for (int i = 0; i < 4; i++) {
+  for (int i = 0; i < uGalN; i++) {
     vec3 c = uGalD[i].xyz;
     if (dot(d, c) < cos(uGalD[i].w * 3.0)) continue;
     vec2 q = rot(tang(d, c) / uGalD[i].w, uGalP[i].x); q.y /= uGalP[i].y;
@@ -60,10 +216,13 @@ void main(){
     L = L * (1.0 - 0.6 * lane) + col * (disk + core) * uGalP[i].z * (1.0 - 0.65 * lane);
   }
   // faint wisps of gas and dust over the whole sky
-  float wv = fbm(d * 2.6 + 30.0), wc = fbm(d * 1.6 + 7.0);
-  L += mix(vec3(0.030, 0.008, 0.030), vec3(0.004, 0.020, 0.036), wc) * pow(smoothstep(0.50, 0.90, wv), 1.5) * 0.30;
+  // reflection dust: grey-blue smoke lit by the galaxy, with darker lanes through it
+  vec3 dw = d + 0.25 * vec3(fbm(d * 2.0 + 3.0), fbm(d * 2.0 + 9.0), fbm(d * 2.0 + 15.0));
+  float wv = fbm(dw * 2.4 + 30.0), wd = fbm(dw * 7.0 + 12.0), wl = fbm(dw * 3.6 + 50.0);
+  float smoke = pow(smoothstep(0.46, 0.86, wv), 1.6) * (0.55 + 0.9 * wd) * (1.0 - 0.6 * smoothstep(0.55, 0.75, wl));
+  L += mix(vec3(0.020, 0.021, 0.025), vec3(0.016, 0.019, 0.027), fbm(d * 1.3)) * smoke * 0.55;
   // nebulae: glowing sheets and threads of ionised gas in emission-line colours, dust silhouettes in front
-  for (int i = 0; i < 7; i++) {
+  for (int i = 0; i < uNebN; i++) {
     vec3 c = uNebD[i].xyz; float sz = uNebD[i].w;
     if (dot(d, c) < cos(sz * 2.4)) continue;
     float sd = uNebP[i].x;
@@ -90,6 +249,7 @@ void main(){
     L = L * T + E * 0.12;
   }
   oSky = vec4(L, 1.0);
+#else
   // the Milky Way: a warm bulge toward the centre, star clouds along the band, a dark lane down its middle
   float lat = d.y, kc = max(dot(d, uCore), 0.0);
   float bw = 0.13 + 0.05 * fbm(d * 2.2 + 3.0);
@@ -100,6 +260,7 @@ void main(){
   float lane = exp(-pow((lat + 0.025 * (fbm(d * 4.0) - 0.5)) / 0.034, 2.0)) * smoothstep(0.25, 0.65, fbm(d * 7.0 + 3.0) + 0.28);
   vec3 Tb = exp(-lane * vec3(2.2, 2.8, 3.6));
   oBand = vec4(bandE * 0.05 * Tb, dot(Tb, vec3(1.0 / 3.0)));
+#endif
 }`;
 
 const FS_SKY = H + `
@@ -117,32 +278,48 @@ void main(){
   o = vec4((s * mix(1.0, bnd.a, uBand) + bnd.rgb * uBand) * uGain, 1.0);
 }`;
 
-// ── background star sphere: spectral colours, flux-conserving point spread, diffraction spikes on the brightest ──
+// ── background star sphere: a population drawn from a luminosity function. Point spread and spikes follow
+//    worldsmith's sky-stars (github.com/ovidiuvio/worldsmith, MIT): Gaussian core, Moffat wings, spikes only on the few
+//    brightest, the long wavelengths reaching a little farther ──
 const VS_SKYSTARS = H + `
 layout(location=0) in vec3 aDir; layout(location=1) in vec3 aCol; layout(location=2) in vec3 aPar;
-uniform mat4 uView, uProj; uniform float uTime, uScale;
-out vec3 vCol; out float vSpike; out float vSize;
+uniform mat4 uView, uProj; uniform float uTime, uScale, uGain;
+out vec3 vCol; out float vF; out float vSize; out float vHero;
 void main(){
   vec3 v = mat3(uView) * aDir;
   gl_Position = uProj * vec4(v * 100.0, 1.0);
   gl_Position.z = gl_Position.w * 0.99999;
-  float tw = 0.94 + 0.06 * sin(uTime * (0.4 + aPar.y * 1.6) + aPar.y * 60.0);   // space hardly twinkles
-  float sz = max(aPar.x * uScale * (1.0 + aPar.z * 4.0), 2.0);                // never under 2 px: no flicker in motion
+  float F = aPar.x;
+  float tw = 0.96 + 0.04 * sin(uTime * (0.4 + aPar.y * 1.6) + aPar.y * 60.0);   // space hardly twinkles
+  float spike = aPar.z > 0.5 ? (5.0 + 3.6 * sqrt(F)) * 2.2 : 0.0;
+  float sz = aPar.z > 0.5 ? spike * 2.0 * uScale : max(5.0 * uScale, 4.0);
   gl_PointSize = sz;
-  vCol = aCol * tw * (aPar.x * uScale) * (aPar.x * uScale) / (sz * sz) * 1.6;  // energy kept when the sprite grows
-  vSpike = aPar.z; vSize = sz;
+  vCol = aCol * tw * uGain; vF = F; vSize = sz; vHero = aPar.z;
 }`;
 const FS_POINT = H + `
-in vec3 vCol; in float vSpike; in float vSize; out vec4 o;
-void main(){ vec2 d = gl_PointCoord * 2.0 - 1.0; float r2 = dot(d, d); if (r2 > 1.0) discard;
-  float k = vSpike > 0.0 ? 1.0 + vSpike * 4.0 : 1.0;
-  float f = exp(-r2 * 7.0 * k * k) + 0.06 * exp(-r2 * 2.0 * k);
-  if (vSpike > 0.0) {
-    float w = 2.2 / vSize;
-    float sp = exp(-abs(d.x) / w) * exp(-abs(d.y) * 3.5) + exp(-abs(d.y) / w) * exp(-abs(d.x) * 3.5);
-    f += sp * 0.55 * vSpike * (1.0 - r2);
+in vec3 vCol; in float vF; in float vSize; in float vHero; out vec4 o;
+uniform float uScale;
+void main(){
+  vec2 dp = (gl_PointCoord * 2.0 - 1.0) * vSize * 0.5;           // pixels from the star
+  float k = uScale, sg = 0.62 * k, r2 = dot(dp, dp), R = vSize * 0.5;
+  float x = 1.0 + r2 / (2.2 * k * 2.2 * k);
+  float t = clamp(1.0 - r2 / (R * R), 0.0, 1.0);
+  vec3 c = vCol * vF * (exp(-0.5 * r2 / (sg * sg)) + 0.04 / (x * sqrt(x))) * t * t;
+  if (vHero > 0.5) {
+    float L = R;
+    vec3 lam = vec3(1.06, 1.0, 0.94), acc = vec3(0.0);
+    for (int i = 0; i < 2; i++) {
+      vec2 u = i == 0 ? vec2(0.7071, 0.7071) : vec2(-0.7071, 0.7071);
+      float xx = abs(dot(dp, u)), yy = dot(dp, vec2(-u.y, u.x));
+      vec3 xs = vec3(xx) / lam;
+      vec3 prof = pow(1.0 + xs / (2.5 * k), vec3(-1.25)) * (1.0 - smoothstep(0.45 * L, L, xs));
+      float w = sg * (0.85 + 0.012 * xx / k);
+      acc += prof * exp(-0.5 * yy * yy / (w * w));
+    }
+    c += vCol * acc * 0.075 * vF;
   }
-  o = vec4(vCol * f, 0.0); }`;
+  o = vec4(c, 0.0);
+}`;
 
 // ── galaxy particles ──
 const VS_GALAXY = H + `
@@ -259,6 +436,7 @@ const FS_BODY = H + NOISE + `
 in vec3 vPos; out vec4 o;
 uniform mat4 uView, uProj; uniform vec3 uCenterV; uniform float uR, uFocal, uSpin, uTime, uEmis, uAudio;
 uniform mat3 uBasis; uniform int uStyle; uniform vec3 uColor, uSunV, uRingN; uniform vec2 uRingR;
+uniform vec3 uLightTint, uGlow; uniform float uRingSeed;   // star colour (0 = white), thermal glow of hot giants, generated rings (0 = none)
 // one program per body type (BT set by the engine): a single shader with every surface compiled far too slowly on Direct3D
 #ifdef BT
 #define uType BT
@@ -266,20 +444,47 @@ uniform mat3 uBasis; uniform int uStyle; uniform vec3 uColor, uSunV, uRingN; uni
 uniform int uType;
 #endif
 
-float ringDensity(float r){
-  if (uType == 5) {
-    float d = 0.0;
-    d += 0.22 * smoothstep(1.24, 1.26, r) * (1.0 - smoothstep(1.52, 1.53, r));
-    d += 0.92 * smoothstep(1.52, 1.54, r) * (1.0 - smoothstep(1.94, 1.95, r));
-    d += 0.62 * smoothstep(2.02, 2.03, r) * (1.0 - smoothstep(2.26, 2.27, r));
-    d *= 1.0 - 0.8 * (smoothstep(2.205, 2.21, r) - smoothstep(2.22, 2.225, r));
-    d *= 0.82 + 0.18 * sin(r * 150.0) * sin(r * 47.0);
-    return d;
+// ring optical depth by radius in planet radii, from the measured profiles (Saturn: C, B, Cassini division, A with the
+// Encke and Keeler gaps, F; Uranus: rings 6, 5, 4, alpha, beta, eta, gamma, delta and epsilon)
+float rband(float r, float a, float b){ return smoothstep(a - 0.002, a + 0.002, r) * (1.0 - smoothstep(b - 0.002, b + 0.002, r)); }
+float rnoise(float x){ float i = floor(x), f = fract(x); f = f * f * (3.0 - 2.0 * f); return mix(fract(sin(i * 91.7) * 4375.85), fract(sin((i + 1.0) * 91.7) * 4375.85), f); }
+// a generated ring system, all from one seed (radii in planet radii, inside the Roche limit for ice, ~2.44):
+// a faint inner sheet, a dense main ring, gaps cleared by resonances with moons, sometimes a narrow shepherded ringlet
+float genRing(float r, float s){
+  float r0 = 1.22 + 0.22 * fract(s * 3.17), r1 = 1.95 + 0.42 * fract(s * 7.31);
+  float x = (r - r0) / (r1 - r0), t = 0.0;
+  if (x > -0.02 && x < 1.02) {
+    // like Saturn's C, B and A rings: a faint dusty sheet, a dense bright band, then a thinner outer ring
+    float split = 0.58 + 0.08 * fract(s * 2.71), dense = smoothstep(0.12, 0.30, x) * (1.0 - smoothstep(split - 0.03, split + 0.02, x));
+    t = 0.06 + 0.16 * smoothstep(0.0, 0.14, x) + (0.75 + 1.05 * fract(s * 5.93)) * dense
+      + (0.28 + 0.25 * fract(s * 8.17)) * smoothstep(split + 0.02, split + 0.07, x) * (1.0 - smoothstep(0.95, 1.0, x));
+    t *= smoothstep(-0.02, 0.02, x) * (1.0 - smoothstep(0.97, 1.02, x));
+    t *= 0.55 + 0.45 * rnoise(r * (26.0 + 18.0 * fract(s * 2.3)) + s * 11.0);         // broad ringlets
+    t *= 0.74 + 0.52 * rnoise(r * (170.0 + 90.0 * fract(s * 9.1)) + s * 31.0);        // fine ringlets
+    for (int i = 0; i < 3; i++) {                                                     // gaps opened by resonances with moons
+      float fi = float(i), gp = 0.30 + 0.62 * fract(s * (2.37 + fi * 1.37)), gw = 0.004 + 0.022 * fract(s * (4.13 + fi * 0.71));
+      t *= 1.0 - 0.94 * (1.0 - smoothstep(gw * 0.5, gw, abs(x - gp)));
+    }
   }
-  float d = 0.0;
-  d += exp(-pow((r - 1.62) * 90.0, 2.0)); d += exp(-pow((r - 1.72) * 90.0, 2.0));
-  d += exp(-pow((r - 1.84) * 80.0, 2.0)); d += 1.2 * exp(-pow((r - 2.0) * 60.0, 2.0));
-  return d * 0.35;
+  t += 0.6 * exp(-pow((r - r1 - 0.09 - 0.05 * fract(s * 6.1)) / 0.004, 2.0)) * step(0.45, fract(s * 11.3));
+  return t;
+}
+float ringTau(float r){
+  if (uType == 9) return genRing(r, uRingSeed);
+  if (uType == 5) {
+    float t = 0.0;
+    t += (0.05 + 0.07 * smoothstep(1.40, 1.50, r) + 0.18 * pow(rnoise(r * 70.0), 6.0)) * rband(r, 1.239, 1.527) * (1.0 - 0.8 * rband(r, 1.290, 1.294)) * (1.0 - 0.8 * rband(r, 1.448, 1.454));
+    t += mix(0.9, 2.8, smoothstep(1.53, 1.68, r)) * (0.7 + 0.6 * rnoise(r * 240.0)) * rband(r, 1.527, 1.951);
+    t += 0.09 * rband(r, 1.962, 2.031) * (0.6 + 0.8 * rnoise(r * 400.0));
+    t += 0.55 * rband(r, 2.031, 2.269) * (1.0 - rband(r, 2.2105, 2.2165)) * (1.0 - rband(r, 2.2635, 2.2655)) * (0.8 + 0.4 * rnoise(r * 300.0)) * (1.0 + 0.35 * smoothstep(2.2, 2.26, r));
+    t += 0.5 * exp(-pow((r - 2.326) / 0.0015, 2.0));
+    return t * (0.85 + 0.3 * rnoise(r * 1300.0));
+  }
+  float t = 0.0;
+  t += 0.35 * (exp(-pow((r - 1.637) / 0.0025, 2.0)) + exp(-pow((r - 1.652) / 0.0025, 2.0)) + exp(-pow((r - 1.666) / 0.0025, 2.0)));
+  t += 0.45 * (exp(-pow((r - 1.750) / 0.003, 2.0)) + exp(-pow((r - 1.787) / 0.003, 2.0))) + 0.25 * exp(-pow((r - 1.846) / 0.0025, 2.0));
+  t += 0.45 * (exp(-pow((r - 1.863) / 0.0025, 2.0)) + exp(-pow((r - 1.890) / 0.003, 2.0))) + 1.1 * exp(-pow((r - 2.001) / 0.007, 2.0));
+  return t;
 }
 
 uniform float uLod, uUseMap; uniform sampler2D uMap, uMap2; uniform vec3 uMoonTint;
@@ -288,6 +493,7 @@ uniform float uLod, uUseMap; uniform sampler2D uMap, uMap2; uniform vec3 uMoonTi
 // uAtm: x = thickness (planet radii), y = scale height (share of the thickness), z = strength, w = aerosol phase g
 // uAtmBeta / uAtmMie: optical depth straight up from the ground (molecules / aerosols), per colour
 uniform vec4 uAtm; uniform vec3 uAtmBeta, uAtmMie;
+uniform sampler2D uClouds; uniform float uCloudAmt, uCloudRot; uniform int uWorldKind;   // baked weather; kind of a generated world
 #ifdef LITE
 #define ATM_STEPS 4
 #else
@@ -302,7 +508,7 @@ float atmShadow(vec3 p, vec3 L) {             // the planet's own shadow on its 
 // (for unit sun irradiance), Tv: what is left of the light from behind
 void atmMarch(vec3 ro, vec3 rd, float t0, float t1, vec3 L, out vec3 Lin, out vec3 Tv) {
   float Hs = max(uAtm.x * uAtm.y, 1e-4);
-  vec3 kExt = (uAtmBeta + uAtmMie * 1.1) / Hs;            // extinction per unit density per radius
+  vec3 kExt = (uAtmBeta * 0.35 + uAtmMie * 1.1) / Hs;     // extinction per unit density per radius (Earth-like depths; the glow keeps its tuned strength)
   float ch0 = sqrt(PI * 0.5 / Hs);                        // optical depth factor of a ray grazing the ground
   float mu = dot(rd, L), g = uAtm.w;
   float phR = 0.0596831 * (1.0 + mu * mu);
@@ -323,7 +529,8 @@ void atmMarch(vec3 ro, vec3 rd, float t0, float t1, vec3 L, out vec3 Lin, out ve
 // sunlight left after crossing the air down to the ground (reddens toward the terminator)
 vec3 atmGroundSun(float ndl) {
   float Hs = max(uAtm.x * uAtm.y, 1e-4), ch0 = sqrt(PI * 0.5 / Hs);
-  return exp(-(uAtmBeta + uAtmMie * 1.1) / (max(ndl, 0.0) + 1.0 / ch0) * 0.9);
+  // the limb colours are tuned for looks; the light reaching the ground uses Earth-like vertical depths (~0.2 blue, ~0.05 red)
+  return exp(-(uAtmBeta * 0.35 + uAtmMie * 0.8) / (max(ndl, 0.0) + 1.0 / ch0));
 }
 // equirectangular lookup; uv and its seam-free derivatives are computed once in main(), outside any branch
 vec2 gUV, gDx, gDy;
@@ -356,6 +563,7 @@ float heightOf(vec3 p){
 
 vec3 surface(vec3 p, float lat, out float spec, out vec3 night, out vec3 atm, out float atmK){
   spec = 0.0; night = vec3(0.0); atm = vec3(0.0); atmK = 0.0;
+  if (uType == 9) return uColor;                           // generated worlds come from their baked map
   float fine = fbmH(p * 38.0) - 0.5;                       // sub-pixel when far away, crisp in close-ups
   if (uType == 0) {
     float n = fbm(p * 4.0); float cr = fbm(p * 14.0);
@@ -456,6 +664,7 @@ void main(){
   float edge = uR - sqrt(max(c2, 0.0));
   float aEdge = clamp(edge / pw + 0.5, 0.0, 1.0);
   bool airy = uAtm.x > 0.0 && uStyle == 0;
+  vec3 lt = dot(uLightTint, vec3(1.0)) > 0.0 ? uLightTint : vec3(1.0);   // colour of the star's light
   float Rt = uR * (1.0 + uAtm.x);
   if (aEdge <= 0.0 && (!airy || c2 >= Rt * Rt)) discard;
   vec3 hit, N;
@@ -473,6 +682,7 @@ void main(){
       if (c2 < R2) t1 = min(t1, length(hit) / uR);
       atmMarch(ro, rd, t0, t1, Lc, aLin, aTv);
     }
+    aLin *= lt;
     if (aEdge <= 0.0) { o = vec4(aLin, 0.0); return; }
   }
 
@@ -527,20 +737,47 @@ void main(){
     Nb = normalize(mat3(uView) * (uBasis * lb));
   }
 #endif
+#ifndef LITE
+  // relief from the map itself (heights of a generated world, brightness of a photo map of a rocky body)
+  bool rocky = uType == 0 || uType == 3 || (uMoonTint.x + uMoonTint.y + uMoonTint.z > 0.0) || (uType == 9 && uWorldKind != 1);
+  if (uStyle == 0 && uUseMap > 0.5 && rocky) {
+    vec2 tx = max(vec2(1.0 / 2048.0, 1.0 / 1024.0), vec2(length(gDx), length(gDy)) * 0.7);
+    float h0, hu, hv;
+    if (uType == 9) {
+      h0 = max(textureGrad(uMap, gUV, gDx, gDy).a, 0.5); hu = max(textureGrad(uMap, gUV + vec2(tx.x, 0.0), gDx, gDy).a, 0.5); hv = max(textureGrad(uMap, gUV + vec2(0.0, tx.y), gDx, gDy).a, 0.5);
+    } else {
+      const vec3 LUM = vec3(0.3, 0.59, 0.11);
+      h0 = dot(textureGrad(uMap, gUV, gDx, gDy).rgb, LUM); hu = dot(textureGrad(uMap, gUV + vec2(tx.x, 0.0), gDx, gDy).rgb, LUM); hv = dot(textureGrad(uMap, gUV + vec2(0.0, tx.y), gDx, gDy).rgb, LUM);
+    }
+    float cl = max(sqrt(1.0 - p.z * p.z), 0.05);
+    vec3 e = normalize(vec3(-p.y, p.x, 0.0) + 1e-6), nn = cross(p, e);
+    float k = (uType == 9 ? 0.012 : 0.006) * (0.35 + 0.65 * uLod);
+    vec2 sl = clamp(vec2((hu - h0) / (tx.x * TAU * cl), (hv - h0) / (tx.y * PI)) * k, -0.6, 0.6);
+    vec3 pb = normalize(p - sl.x * e - sl.y * nn);
+    vec3 lb = vec3(cs * pb.x + sn * pb.y, -sn * pb.x + cs * pb.y, pb.z);
+    Nb = normalize(mat3(uView) * (uBasis * lb));
+  }
+#endif
   float ndl = dot(N, L);
-  float diff = clamp(dot(Nb, L) * 1.05 + 0.04, 0.0, 1.0) * smoothstep(-0.12, 0.10, ndl);
-  vec3 sunT = airy ? atmGroundSun(ndl) : vec3(1.0);
+  float mu0 = max(dot(Nb, L), 0.0);
+  bool airless = uType == 0 || (uMoonTint.x + uMoonTint.y + uMoonTint.z > 0.0) || (uType == 9 && uWorldKind == 3);
+  bool giant = (uType >= 4 && uType <= 7) || (uType == 9 && uWorldKind == 1);
+  float diff;
+  if (airless) diff = mix(mu0, 2.0 * mu0 / (mu0 + max(mu, 0.05)), 0.55) * smoothstep(-0.02, 0.04, ndl);      // Lommel-Seeliger: regolith stays bright to the limb
+  else if (giant) diff = pow(mu0, 1.12) * pow(max(mu, 0.05), 0.12) * smoothstep(-0.10, 0.08, ndl) * 1.08;    // Minnaert: deep atmospheres darken at the limb
+  else diff = clamp(dot(Nb, L) * 1.04 + 0.03, 0.0, 1.0) * smoothstep(-0.10, 0.08, ndl);
+  vec3 sunT = (airy ? atmGroundSun(ndl) : vec3(1.0)) * lt;
   float rim = pow(1.0 - mu, 3.0);
   float shadow = 1.0;
-  if (uType == 5) {
+  if (uType == 5 || (uType == 9 && uRingSeed > 0.0)) {
     float den = dot(L, uRingN);
     if (abs(den) > 1e-4) {
       float t = dot(c - hit, uRingN) / den;
-      if (t > 0.0) { float rr = length(hit + L * t - c) / uR; shadow = 1.0 - 0.75 * ringDensity(rr); }
+      if (t > 0.0) { float rr = length(hit + L * t - c) / uR; shadow = mix(1.0, exp(-ringTau(rr) / max(abs(den), 0.04)), 0.92); }
     }
   }
 
-  vec3 col; float alpha = aEdge;
+  vec3 col; float alpha = aEdge; float cloudCover = 0.0;
   if (uStyle == 0) {
     float spec; vec3 night, atm; float atmK;
     vec3 alb = surface(p, lat, spec, night, atm, atmK);
@@ -549,26 +786,42 @@ void main(){
       t *= 1.0 + (fbmH(p * 60.0) - 0.5) * 0.22 * uLod;                    // keeps close-ups crisp beyond the map's resolution
       if (uType == 2) {
         float water = smoothstep(0.02, 0.10, t.b - max(t.r, t.g) * 0.92);
-        vec3 cp = p + 0.06 * vec3(fbm(p * 5.0 + 2.0), fbm(p * 5.0 + 6.0), 0.0);
-        float cl = smoothstep(0.52, 0.78, fbm(cp * 3.2 + vec3(uTime * 0.012, 0.0, uTime * 0.006)) + 0.10 * (fbmH(p * 38.0) - 0.5));
-        cl = clamp(cl * (0.75 + 0.5 * fbm(cp * 14.0 + uTime * 0.01)), 0.0, 1.0);
-        alb = mix(t * 1.15, vec3(1.0), cl * 0.9);
+        vec2 cw = textureGrad(uClouds, gUV + vec2(uCloudRot, 0.0), gDx, gDy).rg * uCloudAmt;
+        float cl = clamp(cw.x * 0.96 + cw.y * 0.4, 0.0, 1.0);
+        cl = clamp(cl * (0.9 + 0.2 * fbmH(p * 60.0) * uLod), 0.0, 1.0);
+        alb = mix(t * mix(1.15, 0.72, water), vec3(0.92, 0.94, 0.97), cl); cloudCover = cl;   // deep water is darker than the map suggests
         spec = water * (1.0 - cl);
         vec3 nt = mapAt(uMap2, p);
         night = nt * nt * vec3(1.0, 0.78, 0.50) * 3.2 * (1.0 - cl * 0.8);
+      } else if (uType == 9) {
+        float hg = textureGrad(uMap, gUV, gDx, gDy).a;
+        alb = t;
+        if (uWorldKind == 2) {                                   // molten seas and cracks glow on their own
+          float lv = clamp(1.0 - 2.0 * hg, 0.0, 1.0);
+          night = vec3(1.0, 0.32, 0.05) * lv * (1.6 + 0.8 * fbm(p * 30.0 + uTime * 0.05));
+          alb = mix(alb, vec3(0.35, 0.08, 0.02), lv);
+          spec = 0.0;
+        } else if (uWorldKind != 1 && uWorldKind != 3) {
+          vec2 cw = textureGrad(uClouds, gUV + vec2(uCloudRot, 0.0), gDx, gDy).rg * uCloudAmt;
+          float cl = clamp(cw.x * 0.96 + cw.y * 0.4, 0.0, 1.0);
+          spec = smoothstep(0.5, 0.49, hg) * (1.0 - cl);
+          alb = mix(alb, vec3(0.92, 0.94, 0.97), cl); cloudCover = cl;
+        } else spec = 0.0;
+        if (uWorldKind == 1) { spec = 0.0; night = uGlow * (0.75 + 0.5 * fbm(p * 9.0 + vec3(0.0, 0.0, uTime * 0.02))); }   // the hottest giants glow with their own heat
       } else alb = t * (uType == 1 ? 0.95 : 1.12);
     }
     if (uMoonTint.x + uMoonTint.y + uMoonTint.z > 0.0) alb *= uMoonTint;
 #ifndef LITE
-    if (uType == 2) {                                        // cloud shadows: the clouds, looked up a little toward the star
+    if ((uType == 2 || (uType == 9 && uWorldKind != 1 && uWorldKind != 2 && uWorldKind != 3)) && uUseMap > 0.5 && uCloudAmt > 0.0) {   // cloud shadows
       vec3 Lo = transpose(uBasis) * (transpose(mat3(uView)) * L);
       Lo = vec3(cs * Lo.x - sn * Lo.y, sn * Lo.x + cs * Lo.y, Lo.z);
-      vec3 ps = normalize(p + Lo * 0.018), cps = ps + 0.06 * vec3(fbm(ps * 5.0 + 2.0), fbm(ps * 5.0 + 6.0), 0.0);
-      float cls = smoothstep(0.52, 0.78, fbm(cps * 3.2 + vec3(uTime * 0.012, 0.0, uTime * 0.006)));
-      shadow *= 1.0 - 0.45 * cls * smoothstep(0.0, 0.2, ndl);
+      vec3 ps = normalize(p + Lo * 0.012);
+      vec2 us = vec2(atan(ps.y, ps.x) / TAU + 0.5 + uCloudRot, asin(clamp(ps.z, -1.0, 1.0)) / PI + 0.5);
+      float cls = textureGrad(uClouds, us, gDx, gDy).r * uCloudAmt;
+      shadow *= 1.0 - 0.5 * cls * (1.0 - cloudCover) * smoothstep(0.0, 0.2, ndl);   // on the ground, not on the clouds
     }
 #endif
-    col = alb * diff * shadow * 1.28 * sunT + alb * 0.05;
+    col = alb * diff * shadow * 1.28 * mix(sunT, sqrt(sunT), cloudCover) + alb * 0.012;
     col += alb * pow(1.0 - mu, 2.0) * 0.18 * clamp(ndl + 0.5, 0.0, 1.0);
     vec3 H2 = normalize(L + V);
     {  // GGX glint on water, Schlick Fresnel
@@ -592,6 +845,36 @@ void main(){
     alpha *= k;
   }
   o = vec4(col * aTv * alpha + aLin, alpha);
+}`;
+
+// a plain lit sphere: on a first visit (empty shader cache) Direct3D needs many seconds to build the real surfaces,
+// and this stands in for each body until its own build is ready
+const FS_BODY_MIN = H + `
+in vec3 vPos; out vec4 o;
+uniform mat4 uProj; uniform vec3 uCenterV, uColor, uSunV, uLightTint, uMoonTint; uniform float uR, uFocal, uEmis; uniform int uType;
+void main(){
+  vec3 rd = normalize(vPos), c = uCenterV;
+  float b = dot(rd, c);
+  if (b <= 0.0) discard;
+  float c2 = dot(c, c) - b * b, R2 = uR * uR;
+  float aEdge = clamp((uR - sqrt(max(c2, 0.0))) / (b / uFocal) + 0.5, 0.0, 1.0);
+  if (aEdge <= 0.0) discard;
+  vec3 hit, N;
+  if (c2 >= R2) { N = normalize(rd * b - c); hit = c + N * uR; }
+  else { float t = b - sqrt(R2 - c2); hit = rd * t; N = (hit - c) / uR; }
+  vec4 clip = uProj * vec4(hit, 1.0);
+  gl_FragDepth = clamp(clip.z / clip.w * 0.5 + 0.5, 0.0, 1.0);
+  vec3 col;
+  if (uType == 8) col = vec3(1.0, 0.82, 0.55) * (0.6 + 0.4 * max(dot(N, -rd), 0.0)) * 2.1 * uEmis;   // a star
+  else {
+    const vec3 ALB[8] = vec3[8](vec3(0.55, 0.52, 0.50), vec3(0.90, 0.80, 0.62), vec3(0.24, 0.40, 0.66), vec3(0.72, 0.42, 0.28),
+                                vec3(0.78, 0.68, 0.54), vec3(0.86, 0.78, 0.60), vec3(0.62, 0.82, 0.88), vec3(0.32, 0.46, 0.84));
+    vec3 alb = uType == 9 ? uColor : ALB[clamp(uType, 0, 7)];
+    if (dot(uMoonTint, vec3(1.0)) > 0.0) alb = vec3(0.5) * uMoonTint;
+    vec3 lt = dot(uLightTint, vec3(1.0)) > 0.0 ? uLightTint : vec3(1.0);
+    col = alb * lt * (max(dot(N, normalize(uSunV - hit)), 0.0) * 1.2 + 0.012);
+  }
+  o = vec4(col * aEdge, aEdge);
 }`;
 
 const FS_CORONA = H + NOISE + `
@@ -623,39 +906,86 @@ void main(){
 const FS_RING = H + NOISE + `
 in vec2 vQ; in vec3 vW; out vec4 o;
 uniform vec3 uCenter, uSun, uCam, uN, uTint; uniform float uR; uniform int uType, uStyle;
-float ringDensity(float r){
-  if (uType == 5) {
-    float d = 0.0;
-    d += 0.22 * smoothstep(1.24, 1.26, r) * (1.0 - smoothstep(1.52, 1.53, r));
-    d += 0.92 * smoothstep(1.52, 1.54, r) * (1.0 - smoothstep(1.94, 1.95, r));
-    d += 0.62 * smoothstep(2.02, 2.03, r) * (1.0 - smoothstep(2.26, 2.27, r));
-    d *= 1.0 - 0.8 * (smoothstep(2.205, 2.21, r) - smoothstep(2.22, 2.225, r));
-    d *= 0.82 + 0.18 * sin(r * 150.0) * sin(r * 47.0);
-    return d;
+uniform float uRingSeed; uniform vec3 uLightTint;
+// ring optical depth by radius in planet radii, from the measured profiles (Saturn: C, B, Cassini division, A with the
+// Encke and Keeler gaps, F; Uranus: rings 6, 5, 4, alpha, beta, eta, gamma, delta and epsilon)
+float rband(float r, float a, float b){ return smoothstep(a - 0.002, a + 0.002, r) * (1.0 - smoothstep(b - 0.002, b + 0.002, r)); }
+float rnoise(float x){ float i = floor(x), f = fract(x); f = f * f * (3.0 - 2.0 * f); return mix(fract(sin(i * 91.7) * 4375.85), fract(sin((i + 1.0) * 91.7) * 4375.85), f); }
+// a generated ring system, all from one seed (radii in planet radii, inside the Roche limit for ice, ~2.44):
+// a faint inner sheet, a dense main ring, gaps cleared by resonances with moons, sometimes a narrow shepherded ringlet
+float genRing(float r, float s){
+  float r0 = 1.22 + 0.22 * fract(s * 3.17), r1 = 1.95 + 0.42 * fract(s * 7.31);
+  float x = (r - r0) / (r1 - r0), t = 0.0;
+  if (x > -0.02 && x < 1.02) {
+    // like Saturn's C, B and A rings: a faint dusty sheet, a dense bright band, then a thinner outer ring
+    float split = 0.58 + 0.08 * fract(s * 2.71), dense = smoothstep(0.12, 0.30, x) * (1.0 - smoothstep(split - 0.03, split + 0.02, x));
+    t = 0.06 + 0.16 * smoothstep(0.0, 0.14, x) + (0.75 + 1.05 * fract(s * 5.93)) * dense
+      + (0.28 + 0.25 * fract(s * 8.17)) * smoothstep(split + 0.02, split + 0.07, x) * (1.0 - smoothstep(0.95, 1.0, x));
+    t *= smoothstep(-0.02, 0.02, x) * (1.0 - smoothstep(0.97, 1.02, x));
+    t *= 0.55 + 0.45 * rnoise(r * (26.0 + 18.0 * fract(s * 2.3)) + s * 11.0);         // broad ringlets
+    t *= 0.74 + 0.52 * rnoise(r * (170.0 + 90.0 * fract(s * 9.1)) + s * 31.0);        // fine ringlets
+    for (int i = 0; i < 3; i++) {                                                     // gaps opened by resonances with moons
+      float fi = float(i), gp = 0.30 + 0.62 * fract(s * (2.37 + fi * 1.37)), gw = 0.004 + 0.022 * fract(s * (4.13 + fi * 0.71));
+      t *= 1.0 - 0.94 * (1.0 - smoothstep(gw * 0.5, gw, abs(x - gp)));
+    }
   }
-  float d = 0.0;
-  d += exp(-pow((r - 1.62) * 90.0, 2.0)); d += exp(-pow((r - 1.72) * 90.0, 2.0));
-  d += exp(-pow((r - 1.84) * 80.0, 2.0)); d += 1.2 * exp(-pow((r - 2.0) * 60.0, 2.0));
-  return d * 0.35;
+  t += 0.6 * exp(-pow((r - r1 - 0.09 - 0.05 * fract(s * 6.1)) / 0.004, 2.0)) * step(0.45, fract(s * 11.3));
+  return t;
+}
+float ringTau(float r){
+  if (uType == 9) return genRing(r, uRingSeed);
+  if (uType == 5) {
+    float t = 0.0;
+    t += (0.05 + 0.07 * smoothstep(1.40, 1.50, r) + 0.18 * pow(rnoise(r * 70.0), 6.0)) * rband(r, 1.239, 1.527) * (1.0 - 0.8 * rband(r, 1.290, 1.294)) * (1.0 - 0.8 * rband(r, 1.448, 1.454));
+    t += mix(0.9, 2.8, smoothstep(1.53, 1.68, r)) * (0.7 + 0.6 * rnoise(r * 240.0)) * rband(r, 1.527, 1.951);
+    t += 0.09 * rband(r, 1.962, 2.031) * (0.6 + 0.8 * rnoise(r * 400.0));
+    t += 0.55 * rband(r, 2.031, 2.269) * (1.0 - rband(r, 2.2105, 2.2165)) * (1.0 - rband(r, 2.2635, 2.2655)) * (0.8 + 0.4 * rnoise(r * 300.0)) * (1.0 + 0.35 * smoothstep(2.2, 2.26, r));
+    t += 0.5 * exp(-pow((r - 2.326) / 0.0015, 2.0));
+    return t * (0.85 + 0.3 * rnoise(r * 1300.0));
+  }
+  float t = 0.0;
+  t += 0.35 * (exp(-pow((r - 1.637) / 0.0025, 2.0)) + exp(-pow((r - 1.652) / 0.0025, 2.0)) + exp(-pow((r - 1.666) / 0.0025, 2.0)));
+  t += 0.45 * (exp(-pow((r - 1.750) / 0.003, 2.0)) + exp(-pow((r - 1.787) / 0.003, 2.0))) + 0.25 * exp(-pow((r - 1.846) / 0.0025, 2.0));
+  t += 0.45 * (exp(-pow((r - 1.863) / 0.0025, 2.0)) + exp(-pow((r - 1.890) / 0.003, 2.0))) + 1.1 * exp(-pow((r - 2.001) / 0.007, 2.0));
+  return t;
+}
+vec3 ringAlbedo(float r){
+  if (uType == 9) {
+    float r0 = 1.22 + 0.22 * fract(uRingSeed * 3.17), r1 = 1.95 + 0.42 * fract(uRingSeed * 7.31), x = clamp((r - r0) / (r1 - r0), 0.0, 1.0);
+    vec3 base = mix(vec3(0.82, 0.80, 0.76), uTint, 0.6);
+    vec3 c = mix(base * vec3(0.66, 0.64, 0.62), base * 1.06, smoothstep(0.08, 0.3, x));                // dusty inside, icy in the main band
+    c *= mix(vec3(0.86, 0.83, 0.80), vec3(1.05, 1.03, 1.0), rnoise(r * 14.0 + uRingSeed * 5.0));        // slow changes of tone
+    return c * (0.88 + 0.24 * rnoise(r * 420.0 + uRingSeed * 37.0));
+  }
+  if (uType != 5) return vec3(0.42, 0.42, 0.44);
+  vec3 c = vec3(0.50, 0.46, 0.41);                                               // C ring: dusty, dark
+  c = mix(c, vec3(0.93, 0.84, 0.68), smoothstep(1.52, 1.56, r));                  // B ring: bright ice
+  c = mix(c, vec3(0.62, 0.58, 0.53), smoothstep(1.94, 1.96, r));                  // Cassini division
+  c = mix(c, vec3(0.83, 0.77, 0.66), smoothstep(2.02, 2.04, r));                  // A ring
+  return c * (0.9 + 0.2 * rnoise(r * 520.0));
 }
 void main(){
   float r = length(vQ);
-  float fw = fwidth(r);   // when the bands are finer than a pixel, average them instead of aliasing
-  float d = fw > 0.012 ? (ringDensity(r - fw * 0.4) + ringDensity(r - fw * 0.13) + ringDensity(r + fw * 0.13) + ringDensity(r + fw * 0.4)) * 0.25 : ringDensity(r);
-  if (d < 0.005) discard;
-  vec3 toSun = normalize(uSun - vW);
+  float fw = fwidth(r);   // when the ringlets are finer than a pixel, average them instead of aliasing
+  float tau = fw > 0.004 ? (ringTau(r - fw * 0.4) + ringTau(r - fw * 0.13) + ringTau(r + fw * 0.13) + ringTau(r + fw * 0.4)) * 0.25 : ringTau(r);
+  if (tau < 0.002) discard;
+  vec3 toSun = normalize(uSun - vW), Vd = normalize(uCam - vW);
+  float mu = max(abs(dot(uN, Vd)), 0.015), mu0 = max(abs(dot(uN, toSun)), 0.015);
+  float a = 1.0 - exp(-tau / mu);                                                // more opaque the more edge-on
+  bool litFace = dot(uN, toSun) * dot(uN, Vd) > 0.0;
+  float I;
+  if (litFace) I = mu0 / (mu + mu0) * (1.0 - exp(-tau * (1.0 / mu + 1.0 / mu0)));
+  else I = abs(mu0 - mu) < 1e-3 ? tau / mu * exp(-tau / mu) : mu0 / (mu0 - mu) * (exp(-tau / mu0) - exp(-tau / mu));
+  float g = dot(-Vd, toSun);                                                     // looking toward the star: dust lights up
+  float fwd = 1.0 + 3.0 * pow(max(g, 0.0), 8.0) * (1.0 - smoothstep(0.2, 1.2, tau));
+  // the planet's shadow (the Sun is almost a point: a narrow penumbra)
   vec3 oc = vW - uCenter;
-  float b = dot(oc, toSun); float c = dot(oc, oc) - uR*uR; float disc = b*b - c;
-  // soft-edged shadow of the planet on its rings (penumbra), dark but never a hard cut
-  float dperp = sqrt(max(dot(oc, oc) - b * b, 0.0));
-  float sh = b < 0.0 ? mix(0.16, 1.0, smoothstep(uR * 0.86, uR * 1.12, dperp)) : 1.0;
-  float sideL = dot(uN, toSun); float sideV = dot(uN, uCam - vW);
-  float lit = sideL * sideV > 0.0 ? 1.0 : 0.38;
-  vec3 col = uType == 5 ? mix(vec3(0.70,0.62,0.50), vec3(0.95,0.88,0.74), smoothstep(1.5, 2.0, r)) : vec3(0.6,0.8,0.85);
-  if (uStyle != 0) col = uTint * 1.6;
-  col *= (0.85 + 0.3 * vnoise(vec3(r * 60.0, 0.0, 0.0))) * lit * sh * 1.25;
-  float a = clamp(d * 0.9, 0.0, 0.95);
-  o = vec4(col * a, a);
+  float b = dot(oc, toSun), dperp = sqrt(max(dot(oc, oc) - b * b, 0.0));
+  float sh = b < 0.0 ? mix(0.02, 1.0, smoothstep(uR * 0.985, uR * 1.02, dperp)) : 1.0;
+  vec3 col = ringAlbedo(r) * I * 2.6 * fwd * sh;
+  col *= dot(uLightTint, vec3(1.0)) > 0.0 ? uLightTint : vec3(1.0);
+  if (uStyle != 0) { col = uTint * 1.6 * a; }
+  o = vec4(col, a);
 }`;
 
 // ── analytic helical trails ──
@@ -961,7 +1291,7 @@ void main(){
   o = vec4(col, 1.0);
 }`;
 
-window.SH = { VS_FULL, FS_NEBGEN, FS_SKY, VS_SKYSTARS, FS_POINT, VS_GALAXY, FS_GALAXY, FS_BH, VS_BILL, FS_BODY, FS_CORONA,
-  VS_RING, FS_RING, VS_TRAIL, FS_TRAIL, VS_DROP, FS_DROP, VS_PLANE, FS_PLANE, VS_HELIO, FS_HELIO, VS_ISM, FS_ISM,
+window.SH = { VS_FULL, FS_NEBGEN, FS_SKY, VS_SKYSTARS, FS_POINT, VS_GALAXY, FS_GALAXY, FS_BH, VS_BILL, FS_BODY, FS_BODY_MIN, FS_CORONA,
+  FS_CLOUDGEN, FS_WORLDGEN, VS_RING, FS_RING, VS_TRAIL, FS_TRAIL, VS_DROP, FS_DROP, VS_PLANE, FS_PLANE, VS_HELIO, FS_HELIO, VS_ISM, FS_ISM,
   VS_FABRIC, FS_FABRIC, FS_PRE, FS_DOWN, FS_UP, FS_COMP };
 })();

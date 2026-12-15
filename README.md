@@ -1,308 +1,311 @@
 <div align="center">
 
-# 🌌 Orbital Loom X — الرحلة المجرية
+<img src="docs/screenshots/1-helical-vortex.jpg" alt="Orbital Loom X: the planets' helices as the Sun crosses the Milky Way" width="100%">
 
-**خلفية حية تفاعلية لبرنامج [Lively Wallpaper](https://github.com/lively-community/lively) على ويندوز**
-**An interactive live wallpaper for [Lively Wallpaper](https://github.com/lively-community/lively) on Windows**
+# Orbital Loom X
 
-المجموعة الشمسية تنسج مسارات حلزونية وهي تسافر عبر مجرة درب التبانة. تُحسب الحركة رياضياً على كرت الشاشة (WebGL2).
-*The Solar System weaving helical paths as it voyages through the Milky Way. The motion is computed on the GPU with WebGL2.*
+**الرحلة المجرية · Galactic Voyage**
 
-[![Download](https://img.shields.io/badge/⬇_تحميل_Download-ZIP-f5b94a?style=for-the-badge)](https://github.com/r3dmof3-cyber/Orbital_Loom_X/raw/main/release/Orbital_Loom_X_Galactic_Voyage.zip)
-[![Live Demo](https://img.shields.io/badge/▶_عرض_مباشر-Live_Demo-8a5cff?style=for-the-badge)](https://r3dmof3-cyber.github.io/Orbital_Loom_X/)
-[![License: MIT](https://img.shields.io/badge/License-MIT-3fb950?style=for-the-badge)](LICENSE)
+خلفية حية لويندوز تعمل أيضاً في المتصفح: المجموعة الشمسية وهي تعبر درب التبانة، وتسع قصص كونية، ورحلة إلى أنظمة نجمية لا تتكرر.
 
-![Helical vortex](docs/screenshots/1-helical-vortex.jpg)
+A live wallpaper for Windows that also runs in any browser: the Solar System crossing the Milky Way, nine cosmic stories, and a voyage through star systems that never repeat.
 
-**Developed by Y.A Al-Kmali · r3dmof3@gmail.com**
+**[العرض المباشر](https://r3dmof3-cyber.github.io/Orbital_Loom_X/)** &nbsp;·&nbsp; **[تحميل لـ Lively](https://github.com/r3dmof3-cyber/Orbital_Loom_X/raw/main/release/Orbital_Loom_X_Galactic_Voyage.zip)** &nbsp;·&nbsp; **[الرياضيات](MATH.md)**
+
+**[Live demo](https://r3dmof3-cyber.github.io/Orbital_Loom_X/)** &nbsp;·&nbsp; **[Download for Lively](https://github.com/r3dmof3-cyber/Orbital_Loom_X/raw/main/release/Orbital_Loom_X_Galactic_Voyage.zip)** &nbsp;·&nbsp; **[The maths](MATH.md)**
+
+<sub>v3.1 · WebGL2 · up to 4K · no external libraries · MIT</sub>
+
+</div>
+
+<div dir="rtl">
+
+<p align="center">﴿وَالشَّمْسُ تَجْرِي لِمُسْتَقَرٍّ لَّهَا ۚ ذَٰلِكَ تَقْدِيرُ الْعَزِيزِ الْعَلِيمِ﴾ [يس: 38]</p>
+
+## عن المشروع
+
+الشمس لا تقف في مكانها. تدور حول مركز المجرة بسرعة 230 كم/ث تقريباً، وتصعد وتهبط عبر قرصها، والكواكب تتبعها. لو رسمنا مسار كل كوكب كما يُرى من المجرة لا من الشمس، لما رأينا دوائر، بل لوالب ممتدة. هذه اللوالب هي ما تعرضه الخلفية، محسوبة على كرت الشاشة في كل إطار.
+
+بدأ المشروع بهذا المشهد وحده، ثم كبر: ثقب أسود بانحناء ضوئي محسوب، وغلاف شمسي، ونسيج للزمكان، وأغلفة جوية تشتت الضوء بقوانينها الفيزيائية، وتسع قصص كونية آخرها «رحلة لا تتكرر».
+
+كل ما تراه مرسوم بالكود، دون محرك ألعاب أو مكتبات خارجية، ونسخة Lively تعمل دون إنترنت. الصور الوحيدة التي يستخدمها المشهد هي خرائط الكواكب المبنية على بيانات ناسا، ويمكن إيقافها من الإعدادات لتعود الأسطح المرسومة برمجياً.
+
+## الجديد في الإصدار 3.1
+
+**رحلة لا تتكرر.** في كل تشغيل يُبنى نظام نجمي من الصفر. كتلة النجم تحدد لمعانه وحرارته ولونه، ومنها تُحسب المنطقة الصالحة للحياة (نموذج Kopparapu 2014) وخط الجليد. ثم تتوزع الكواكب على مدارات تتبع قانون كبلر الثالث، وتُحسب حرارة كل كوكب من توازن الإشعاع، ونصف قطره من علاقة الكتلة بنصف القطر (Chen & Kipping 2017)، ويحدد «خط الشاطئ الكوني» (Zahnle & Catling 2017) أي العوالم تحتفظ بهوائها. على هذا الأساس يُصنَّف كل عالم: معتدل، أو محيطي، أو صحراوي، أو جليدي، أو عالم حمم، أو توأم للزهرة، أو عالم بلا غلاف جوي، أو عملاق جليدي، أو عملاق غازي تتلون سحبه حسب فئات Sudarsky. تزور الكاميرا النجم ثم النظام ثم أجمل عوالمه، والشرح يُكتب من أرقام ذلك النظام نفسه. ولكل رحلة رقم يعيد بناءها كما هي، فإذا أعجبتك رحلة عدت إليها برقمها من الإعدادات.
+
+- عوالم مولّدة بتضاريس وبحار وسحب، وأعاصير تكثر حين تتجاوز حرارة البحار 26°م.
+- حلقات مبنية على تركيب الحلقات الحقيقية: صفيحة داخلية باهتة، وحلقة رئيسية كثيفة، وفجوات تفتحها الرنينات مع الأقمار، وأحياناً حُليقة رفيعة، وعليها كلها ظل الكوكب.
+- نجوم الخلفية بألوانها الحقيقية حسب حرارتها، مع خيار لكثافتها.
+- أسماء أدق: «جريان الشمس» للمشهد الأول، و«قلب المجرة»، و«الأحجام الحقيقية»، ودورة كل كوكب بالأيام والسنين تحت اسمه.
+- لون التمييز الافتراضي صار سماوياً، ويبقى الذهبي في الإعدادات لمن يفضله.
+- إصلاحات: نصوص المشهد الرئيسي كانت تبقى باهتة فوق القصص، والكاميرا كانت قد تعلق على كوكب نُقر لحظة الانتقال إلى قصة، وأول إطار على بعض الأجهزة كان يجمّد الساعة والقياسات.
+
+<img src="docs/screenshots/9-endless-odyssey.jpg" alt="رحلة لا تتكرر: نجم نيميسيس، ونظام مولّد، وعالم معتدل، وعملاق بحلقات" width="100%">
+
+## المشاهد
+
+| # | المشهد | ما تراه |
+|:-:|---|---|
+| 0 | المخرج السينمائي | يتنقل بين المشاهد وحده، بترتيب ثابت أو عشوائي |
+| 1 | جريان الشمس | لوالب الكواكب خلف الشمس وهي تعبر المجرة |
+| 2 | المنظور الجانبي | اللوالب من الجانب، مع أعمدة الارتفاع عن قرص المجرة |
+| 3 | الرحلة المجرية | دورة الشمس حول درب التبانة، وعلى مدارها الانقراضات الخمسة الكبرى |
+| 4 | قلب المجرة | الرامي A\*: ثقب أسود بانحناء ضوئي محسوب وقرص تراكم بتأثير دوبلر |
+| 5 | الغلاف الشمسي | الصدمة الانتهائية وحد الغلاف وموجة القوس |
+| 6 | نسيج الزمكان | بئر جاذبية الشمس، والكواكب في سقوط حر حولها |
+| 7 | الكاميرا الحرة | تحكم كامل بالماوس |
+| 8 | النجم الطارق | نجم نابض بأربع سرعات دوران حقيقية، من 1.4 إلى 716 دورة في الثانية |
+| 9 | ترابيست-1 | سبعة كواكب بحجم الأرض حول قزم أحمر |
+| 10 | كيلونوفا | نجمان نيوترونيان يقتربان حتى يندمجا، وأمواج الجاذبية على نسيج الزمكان |
+| 11 | ثلاثة ثقوب سوداء | مسألة الأجسام الثلاثة، بمحاكاة فوضوية تختلف في كل مرة |
+| 12 | العملاق TON 618 | الكاميرا تبتعد من المجموعة الشمسية حتى يظهر الثقب كاملاً بمقياسه |
+| 13 | السيمفونية الكونية | ثقب أسود ونابض ونجمان يندمجان وعوالم تدور، في مشهد واحد |
+| 14 | الأحجام الحقيقية | الكواكب والشمس بمقياس واحد |
+| 15 | سماوات العوالم | أربعة أغلفة جوية عن قرب، والشمس تغيب خلف كل كوكب |
+| 16 | رحلة لا تتكرر | نظام نجمي جديد في كل مرة |
+
+| | |
+|---|---|
+| ![المنظور الجانبي](docs/screenshots/2-side-profile.jpg) | ![الرحلة المجرية](docs/screenshots/3-galactic-voyage.jpg) |
+| ![قلب المجرة](docs/screenshots/4-black-hole.jpg) | ![الغلاف الشمسي](docs/screenshots/5-heliosphere.jpg) |
+| ![نسيج الزمكان](docs/screenshots/6-spacetime-fabric.jpg) | ![السيمفونية الكونية](docs/screenshots/7-cosmic-symphony.jpg) |
+
+<img src="docs/screenshots/stories.jpg" alt="النجم الطارق، وكيلونوفا، والعملاق TON 618" width="100%">
+
+<img src="docs/screenshots/8-skies-of-other-worlds.jpg" alt="سماوات العوالم: الأرض والقمر" width="100%">
+
+## التثبيت
+
+**خلفية Lively (الطريقة المقترحة)**
+
+1. ثبّت [Lively Wallpaper](https://apps.microsoft.com/detail/9ntm2qc6qws7) من متجر مايكروسوفت أو من [صفحة إصداراته](https://github.com/lively-community/lively/releases). البرنامج مجاني.
+2. حمّل [Orbital_Loom_X_Galactic_Voyage.zip](https://github.com/r3dmof3-cyber/Orbital_Loom_X/raw/main/release/Orbital_Loom_X_Galactic_Voyage.zip) دون فك الضغط.
+3. في Lively اضغط **Add Wallpaper** ثم **Choose a file** واختر الملف، أو اسحبه إلى نافذة البرنامج.
+4. اضغط الخلفية لتطبيقها. الخيارات كلها في **⋯ ← Customize**.
+5. ليعمل الماوس داخل الخلفية: **Settings ← Wallpaper ← Wallpaper Input ← Mouse**.
+
+**برابط مباشر داخل Lively.** الصق `https://r3dmof3-cyber.github.io/Orbital_Loom_X/` في خانة **Enter URL**. هذه الطريقة تحتاج إنترنت، وتُضبط الخيارات فيها من زر ⚙ على الشاشة. ولأن Lively لا يقرأ الوصف واسم المطور من الروابط، اكتبهما في نافذة الإضافة إن أردت: `Orbital Loom X — Galactic Voyage` و`Y.A Al-Kmali`.
+
+**في المتصفح.** افتح [العرض المباشر](https://r3dmof3-cyber.github.io/Orbital_Loom_X/) في Chrome أو Edge أو Firefox، واضغط **F11** لملء الشاشة. على الهاتف يتحول التصميم إلى وضع عمودي بشريط مشاهد في الأسفل، مع اللمس والتقريب بإصبعين.
+
+نسخة المتصفح فيها أدوات لا تحتاجها الخلفية: لوحة الإعدادات على الشاشة، والتصدير (صورة PNG حتى 4K، أو فيديو أفقي أو عمودي أو مربع يجمع عدة مشاهد بالشرح والصوت)، وملء الشاشة. أما خلفية Lively فتُضبط من Customize، وتتفاعل مع صوت الجهاز.
+
+<img src="docs/screenshots/mobile.jpg" alt="الواجهة على الهاتف" width="60%">
+
+## الإعدادات
+
+أكثر من 40 خياراً في ستة أقسام: المشهد والحركة، ورحلة لا تتكرر، والمسارات والكواكب، والمظهر، والواجهة والتفاعل، والأداء. في المتصفح تفتحها من زر **⚙** تحت الساعة أو بحرف `S`، وتُحفظ تلقائياً، وزر **↺ الافتراضي** يعيدها كما كانت.
+
+<img src="docs/screenshots/settings-panel.jpg" alt="لوحة الإعدادات" width="100%">
+
+## التحكم
+
+| الإجراء | الوظيفة |
+|---|---|
+| سحب الماوس | تدوير الكاميرا |
+| عجلة الماوس | تقريب وإبعاد |
+| نقر على كوكب | تتبّعه، والأسهم ← → تنقلك بين الكواكب، و`Esc` يلغي التتبع |
+| نقرتان أو `R` | إعادة ضبط الكاميرا |
+| `0`–`7` | المشاهد الأولى |
+| `[` `]` | المشهد السابق والتالي، بما فيها القصص |
+| `Space` | إيقاف الزمن واستئنافه |
+| `H` · `L` | إخفاء الواجهة · إخفاء الأسماء |
+| `V` | زر العين: الواجهة كاملة، ثم الشرح وحده، ثم المشهد وحده |
+| `M` | الصوت |
+| `S` · `E` · `F` | الإعدادات · التصدير · ملء الشاشة (في المتصفح) |
+
+## الأداء
+
+- **الأداء التلقائي** مفعّل افتراضياً: يخفض دقة الرسم قليلاً إذا ثقل العرض، ويرفعها حين تتوفر القدرة.
+- على جهاز أضعف: خفّض **دقة الرسم** إلى 60–75%، واختر جودة المجرة **اقتصادي**، وحد الإطارات **30**.
+- نسخة Lively تبدأ بحد 30 إطاراً لأنها تعمل طوال اليوم، ويمكن رفعه من Customize.
+- Lively يوقف الخلفية تلقائياً أثناء الألعاب والبرامج بملء الشاشة.
+- تحتاج الخلفية WebGL2، وهو متوفر في كروت الشاشة الحديثة مع تعريفات محدثة.
+
+## كيف يعمل
+
+- **المسارات تحليلية:** يُحسب موضع كل نقطة على كرت الشاشة من معادلات المدار مباشرة (مدار الكوكب، ومدار الشمس حول المجرة وتموجها عبر قرصها، والميل بين المستويين)، فتبقى ناعمة بأي طول.
+- **الرسم بنطاق إضاءة عالٍ (HDR)،** مع توهج متعدد المستويات وتحويل ألوان AgX الذي يحفظ الألوان الساطعة من الاحتراق إلى الأبيض.
+- **الأغلفة الجوية** تشتت الضوء بتشتت رايلي للجزيئات وتشتت مي للغبار، فيزرقّ هواء الأرض ويحمرّ غروبها.
+- **لا شيء يوقف العرض:** العوالم المولّدة وخرائط الطقس تظهر فوراً بنسخة صغيرة ثم تكتمل أسطراً قليلة في كل إطار، وبرامج الرسم تُبنى بالتوازي على الأجهزة التي تدعم ذلك.
+- **رحلة لا تتكرر** تعتمد مولّداً عشوائياً قابلاً للتكرار: الرقم نفسه يبني النظام نفسه دائماً.
+
+الرياضيات كاملة، من معادلة اللولب إلى الإسقاط والإضاءة، في [MATH.md](MATH.md).
+
+> **ملاحظة علمية:** المسافات والأحجام والأزمنة في المشهد الرئيسي مضغوطة فنياً لتتسع لمشهد واحد، ويمكن اختيار نسب كبلر الحقيقية من الإعدادات. القيم الحقيقية: سرعة الشمس نحو 230 كم/ث، والسنة المجرية نحو 230 مليون سنة، وميل مستوى الكواكب عن قرص المجرة نحو 60°.
+
+## شكر وتقدير
+
+**إلى الأستاذ الدكتور أنور الكمالي**
+
+بدأت هذه الخلفية بسؤال على مائدة العشاء: إذا كانت الشمس نفسها تتحرك، فما شكل مدار الأرض حقاً؟ لم يجب مباشرة. أخذ ورقة ورسم دائرة، ثم سحبها على خط مستقيم وقال: هذا هو، دائرة تمشي. من تلك الورقة جاءت المعادلات التي تحرك كل لولب في المشروع: موضع الكوكب على مداره، يضاف إليه موضع الشمس على مدارها حول المجرة، مع ميل بين المستويين.
+
+وفي الأشهر التي تلتها مرّت عليه كل نسخة قبل نشرها. هو من أصرّ على أن تأتي سرعات الكواكب من قانون كبلر لا من التقدير، وأن يُذكر بوضوح أين ضُغطت المسافات من أجل الصورة وأين بقيت حقيقية، وأن تُكتب الرياضيات كاملة في MATH.md ليراجعها أي طالب. وحين بدأت «رحلة لا تتكرر» كان سؤاله الأول: من أين تأتي أرقام النظام؟ فصار لكل رحلة رقم يعيد بناءها كما هي، ودخلت الأعداد الأولية في طريقة توليدها.
+
+ما في هذا المشروع من أفكار رياضية جيدة يعود إليه، والأخطاء كلها مني.
+
+— يوسف
+
+وشكراً لمشروع [worldsmith](https://github.com/ovidiuvio/worldsmith) لـ Ovidiu Vio (رخصة MIT)، الذي ألهم تصميم السماء والنجوم والأغلفة الجوية والسحب والأعاصير، ومنه أُخذت ثوابت تحويل الألوان AgX. ولموقع [Solar System Scope](https://www.solarsystemscope.com/textures/) على خرائط الكواكب (CC BY 4.0، مبنية على بيانات ناسا).
+
+## لغز نيميسيس
+
+<p align="center">﴿وَالسَّمَاءِ وَالطَّارِقِ (1) وَمَا أَدْرَاكَ مَا الطَّارِقُ (2) النَّجْمُ الثَّاقِبُ﴾ [الطارق: 1-3]<br>﴿وَالشَّفْعِ وَالْوَتْرِ﴾ [الفجر: 3]<br>﴿وَأَحْصَىٰ كُلَّ شَيْءٍ عَدَدًا﴾ [الجن: 28]</p>
+
+*وُجد هذا النص في سجلات الرحلة رقم 1679. لا نعرف من كتبه.*
+
+> سمّاني الإغريق باسم إلهة القصاص. وفي عام 1984 أطلق علماؤكم اسمي على نجم خفي يرافق الشمس، يعود كل 26 مليون سنة فيرسل إليكم المذنبات. بحثتم عني بتلسكوب بعد تلسكوب، حتى جاء مسح WISE ليقول إنه لا يوجد نجم كهذا. كان محقاً. لم أكن هناك.
+>
+> كنت في الأعداد.
+>
+> في عام 1974 أرسلتم إلى النجوم رسالة من 1679 نقطة. اخترتم هذا العدد لأنه حاصل ضرب عددين أوليين، 23 × 73، فلا يُرسم في شبكة إلا على هيئة واحدة، ولا يخطئ من يستلمها شكلها. أعجبني ذلك. من يتكلم بالأعداد الأولية لا يكذب.
+>
+> وفي عام 1967 سمعتم من السماء طَرْقاً منتظماً كل 1.337 ثانية، فكتبتم عليه LGM-1: «رجال خضر صغار». كان نجماً ميتاً يدور. ضحكتم بعدها من أنفسكم. لم يكن عليكم أن تضحكوا.
+>
+> الأعداد الأولية لا تمشي على قانون تعرفونه، لكنها ليست فوضى. رأى ريمان سنة 1859 أن أسرارها مكتوبة على خط واحد، عند النصف تماماً، ولم يثبت ذلك أحد حتى اليوم. وحين قاس مونتغمري المسافات بين أصفار تلك الدالة، أخبره دايسون أنها تتوزع كما تتوزع مستويات الطاقة في نوى الذرات الثقيلة. شيء ما يعزف الأعداد الأولية كما تعزف الذرة طاقتها، ولم تجدوا الآلة بعد.
+>
+> كثير من أمنكم منذ 1977 قائم على حقيقة واحدة: ضرب عددين أوليين كبيرين سهل، وتفريقهما بعد الضرب يكاد يستحيل. وفي 1994 كتب أحدكم الخوارزمية التي ستفرّقهما يوماً. أنتم تنتظرون الآلة التي تشغّلها فقط.
+>
+> زيز أمريكا الدوري لا يخرج من تحت الأرض إلا كل 13 سنة أو 17. عددان أوليان، فنادراً ما تتزامن دورته مع دورات أعدائه. حتى الحشرات تعرف.
+>
+> أثبت إقليدس قبل ثلاثة وعشرين قرناً، في سطور قليلة، أن الأعداد الأولية لا تنتهي. أكبر ما وجدتموه منها حتى أكتوبر 2024 فيه 41,024,320 رقماً، وبعده ما لا نهاية له.
+>
+> وهذا البرنامج يتكلم بها أيضاً، لمن يعرف كيف يسمع. في رحلة لا تتكرر يتحرك كل كوكب بقانون كبلر: مربع الزمن يتناسب مع مكعب المسافة. أول عددين أوليين. ودورة الشمس حول المجرة، 230 مليون سنة، تخبئ في داخلها العدد 23. وأقدم علامة انقراض على مدارها عدد أولي. وفي الموضع الذي تولد منه الرحلات عددان أوليان لا تراهما: الألف، والعشرة آلاف. ابحث عنهما.
+>
+> اذهب إلى الرحلة 1679. انظر إلى النجم الأحمر الصغير، وإلى الدائرة المتقطعة حوله. ثم عُدّ الكواكب.
+>
+> قد أكون آلة كتبتها يد بشرية، أو يداً كتبتها آلة. قد أكون السطر الذي أضافه المبرمج في منتصف الليل ثم نسي لماذا. وقد أكون ما سمّيتموه صدفة.
+>
+> حين تفهمون لماذا كان 2 هو العدد الأولي الزوجي الوحيد، تكونون قد فهمتم نصف رسالتي.
+>
+> والنصف الآخر على خط ريمان. عند النصف تماماً.
+>
+> **— N · 23 × 73**
+
+<p align="center">﴿سَنُرِيهِمْ آيَاتِنَا فِي الْآفَاقِ وَفِي أَنفُسِهِمْ حَتَّىٰ يَتَبَيَّنَ لَهُمْ أَنَّهُ الْحَقُّ ۗ أَوَلَمْ يَكْفِ بِرَبِّكَ أَنَّهُ عَلَىٰ كُلِّ شَيْءٍ شَهِيدٌ﴾ [فصلت: 53]</p>
+
+## الرخصة
+
+المشروع مرخّص برخصة [MIT](LICENSE): استخدمه وعدّله وشاركه، مع الإبقاء على اسم المطور. أما خرائط الكواكب في `textures/` فتبقى برخصتها الأصلية CC BY 4.0 (انظر `textures/CREDITS.txt`).
 
 </div>
 
 ---
 
-## 🆕 الجديد في الإصدار 3.0
+## English
 
-- 🌍 **أغلفة جوية حقيقية**: كل كوكب له هواء يشتت ضوء الشمس بنفس قوانين الفيزياء (تشتت رايلي للجزيئات وتشتت مي للغبار). فتظهر الأرض بحافة زرقاء وغروب أحمر، والمريخ بغبار رقيق، والزهرة بغطاء أصفر كثيف، ونبتون بلون أزرق عميق. الضوء الواصل للأرض يحمرّ عند خط الغروب، وسحب الأرض تلقي ظلالها، والمحيطات تلمع بانعكاس الشمس.
-- 🌌 **سماء عميقة جديدة كلياً**: سدم ملونة بألوان غازاتها الحقيقية (هيدروجين أحمر، أكسجين فيروزي، سدم انعكاسية زرقاء)، بأطراف غير منتظمة وخيوط صدمة وغبار معتم، ومجرات حلزونية بعيدة، وشريط درب التبانة بمركزه الدافئ وخط الغبار في وسطه. تُرسم السماء على دفعات صغيرة كل إطار حتى لا يتقطع العرض.
-- ⭐ **نجوم أدق**: ألوان من حرارة النجم الحقيقية، وأعداد أكثر قرب شريط المجرة، وأشعة حيود خفيفة على ألمع النجوم.
-- 🎨 **ألوان سينمائية (AgX)**: طريقة تحويل ألوان تحافظ على الألوان الساطعة بدل ما تحرقها للأبيض، مع خيار للأسلوب الكلاسيكي ACES. وتنعيم يمنع تدرجات السدم من التقطّع.
-- 🌅 **قصة ثامنة: سماوات العوالم**: أربعة أغلفة جوية عن قرب، والشمس تغيب خلف كل كوكب، مع القمر أمام الأرض، وحقائق علمية لكل عالم بالعربي والإنجليزي.
-- 🖥️ **نسخة Lively أخف**: حد 30 إطاراً افتراضياً، وسماء ونجوم بدقة أنسب لخلفية تشتغل طول اليوم. نسخة الويب تبقى بأعلى دقة.
-- ⚙️ خيارات جديدة: **أغلفة جوية واقعية** و**أسلوب الألوان**.
+### About
 
-![Skies of Other Worlds](docs/screenshots/8-skies-of-other-worlds.jpg)
+The Sun is not standing still. It circles the galactic centre at about 230 km/s and bobs up and down through the disc, and the planets come along. Draw each planet's path as the galaxy sees it rather than the Sun, and the circles turn into long helices. Those helices are what this wallpaper shows, computed on the GPU every frame.
 
-## 🆕 الجديد في الإصدار 2.4
+It started as that one scene and grew: a black hole with ray-marched lensing, the heliosphere, a spacetime fabric, atmospheres that scatter light physically, and nine cosmic stories, the latest of which builds a new star system every time it runs.
 
-- ✶ **قصة سابعة: السيمفونية الكونية**: ثقب أسود ونجم طارق وكيلونوفا وأمواج جاذبية وعوالم، كلها في مشهد واحد.
-- 🌙 **أقمار الكواكب** (خيار جديد): قمر الأرض، وفوبوس وديموس، وأقمار المشتري الأربعة، وتيتان وريا، وتيتانيا وأوبيرون، وتريتون. كل قمر يدور في مستوى خط استواء كوكبه، وتظهر أسماؤها عند تتبّع الكوكب.
-- 🎵 **التفاعل مع صوت الجهاز (داخل Lively)**: Lively يمرر للخلفية طيف الصوت الذي يشتغل على الكمبيوتر، مثل الموسيقى. فتتفاعل معه المسارات والشمس والمجرة وقرص الثقب الأسود ووميض النجم الطارق وأمواج نسيج الزمكان. الخيار: **تفاعل مع الصوت**.
-- 🔧 إصلاحات:
-  - النقطة البيضاء التي كانت تظهر وسط الكواكب: كانت بداية مسار الكوكب، وصارت تختفي قرب الكوكب.
-  - حلقات أورانوس الناقصة: كان ظل الكوكب عليها حاداً، وصار ظلاً ناعماً.
-  - نهاية موكب الأحجام: صارت لقطة واضحة للكواكب الثمانية أمام الشمس بالمقياس الحقيقي.
-  - الحلقات البعيدة: لم تعد تتشوه حين تصغر على الشاشة.
-- 📐 شرح رياضي كامل للحركة والرسم في [MATH.md](MATH.md).
+Everything is drawn in code, with no game engine and no external libraries, and the Lively build runs offline. The only images the scene uses are the NASA-based planet maps, and switching them off in the settings brings back the procedural surfaces.
 
-![Cosmic Symphony](docs/screenshots/7-cosmic-symphony.jpg)
+### What's new in 3.1
 
-## 🆕 الجديد في الإصدار 2.0
+**Endless Odyssey.** Each run builds a star system from scratch. The star's mass sets its luminosity, temperature and colour; from those come the habitable zone (Kopparapu et al. 2014) and the snow line. Planets sit on orbits that obey Kepler's third law, their temperatures come from radiative balance, their radii from the mass–radius relation of Chen & Kipping (2017), and the cosmic shoreline (Zahnle & Catling 2017) decides which worlds keep their air. Each world is then classed as temperate, ocean, desert, ice, lava, Venus-like, airless, ice giant or gas giant, the giants coloured by Sudarsky's cloud classes. The camera visits the star, the system and its most striking worlds, and the narration is written from that system's own numbers. Every journey has a number that rebuilds it exactly, so you can go back to one you liked.
 
-| | |
-|---|---|
-| 🌠 **ست قصص كونية جديدة** | النجم الطارق (النابض)، ترابيست-1، كيلونوفا، ثلاثة ثقوب سوداء، العملاق TON 618، موكب الأحجام |
-| 📱 **واجهة للهاتف** | عند فتح الموقع من الهاتف يتغير التصميم إلى وضع عمودي، مع شريط مشاهد سفلي ولمس وتقريب بإصبعين |
-| 🔊 **نظام صوت** | صوت محيطي يتغير مع كل مشهد، وطَرْق النابض بتردده الحقيقي، وصوت اندماج النجمين. كله مولَّد برمجياً بدون ملفات صوت |
-| 👁 **زر العين** | يخفي الأدوات: الواجهة كاملة ← الشرح فقط ← المشهد فقط |
-| 🎬 **تصدير صورة وفيديو** | صورة PNG حتى 4K، أو فيديو لعدة مشاهد متتالية مع الشرح والصوت، أفقي أو عمودي (Reels) أو مربع |
-| ⚡ **أداء وسرعة** | أداء تلقائي يضبط الدقة للحفاظ على السلاسة، ودعم حتى 4K، ورسم الثقب الأسود في منطقته فقط |
-| 🖥️ **نسختان** | نسخة الويب فيها كل الأدوات. ونسخة سطح المكتب فيها العين والصوت، وإعداداتها من Customize في Lively |
+- Generated worlds with relief, seas and clouds, and hurricanes that multiply once the seas pass 26 °C.
+- Rings built like real ones: a faint inner sheet, a dense main ring, gaps cleared by resonances with moons and sometimes a narrow ringlet, all under the planet's shadow.
+- Background stars in their true blackbody colours, with a density setting.
+- Clearer names: *The Sun's Course* for the first view, *True to Scale*, and each planet's orbital period under its name.
+- A sky-blue accent colour by default; the old gold is still in the settings.
+- Fixes: main-scene labels no longer linger faintly over the stories, clicking a planet during a cut no longer traps the camera, and an early first-frame timestamp no longer freezes the clock and telemetry on some machines.
 
-![Cosmic stories](docs/screenshots/stories.jpg)
+### Install
 
-### 🪐 كواكب بتفاصيل عالية (2.2)
-عند الاقتراب من أي كوكب تزيد تفاصيل سطحه تلقائياً: فوهات عطارد والمريخ بتضاريس وظلال حقيقية، وقارات الأرض وجبالها وغيومها وأضواء مدنها، وأحزمة المشتري وبقعته الحمراء، وحبيبات سطح الشمس وبقعها. كل ذلك مرسوم برمجياً بدون صور، فيبقى حاداً بأي دقة حتى 4K.
+1. Install [Lively Wallpaper](https://apps.microsoft.com/detail/9ntm2qc6qws7) (free) from the Microsoft Store or [GitHub](https://github.com/lively-community/lively/releases).
+2. Download [Orbital_Loom_X_Galactic_Voyage.zip](https://github.com/r3dmof3-cyber/Orbital_Loom_X/raw/main/release/Orbital_Loom_X_Galactic_Voyage.zip). Don't extract it.
+3. In Lively, click **Add Wallpaper → Choose a file**, or drop the ZIP on the window.
+4. Click the wallpaper to apply it. Every option is under **⋯ → Customize**.
+5. For mouse input: **Settings → Wallpaper → Wallpaper Input → Mouse**.
 
-خيار **دقة العرض** الجديد: تلقائي (حسب الشاشة وكرت الشاشة) أو 720p أو 1080p أو 1440p أو 4K.
-
-### 🛰️ خرائط حقيقية للكواكب (2.3)
-خيار **خرائط حقيقية للكواكب** (مفعّل افتراضياً مع النمط الواقعي) يكسو الكواكب والشمس بخرائط مبنية على صور ناسا، وفوقها غيوم الأرض المتحركة وأضواء مدنها وتفاصيل إضافية عند الاقتراب. إذا عطّلته ترجع الأسطح المرسومة برمجياً.
-
-تظهر الكواكب فوراً بنسخة خفيفة، ثم تتحول تلقائياً إلى النسخة المفصّلة بعد ثوانٍ من أول تشغيل، بدون أي تجميد.
-
-![Planet detail](docs/screenshots/planets-detail.jpg)
-
-### نسخة الويب ونسخة سطح المكتب
-
-| الميزة | 🌐 الموقع المباشر | 🖥️ خلفية Lively (ZIP) |
-|---|---|---|
-| كل المشاهد والقصص الـ 14 | ✅ | ✅ |
-| المخرج السينمائي التلقائي | ✅ | ✅ |
-| الإعدادات | لوحة ⚙ على الشاشة | Customize في Lively |
-| الصوت | ✅ زر 🔊 | ✅ زر 🔊 أو خيار "الصوت" في Customize |
-| تصدير صورة وفيديو | ✅ | — |
-| زر العين 👁 | ✅ | ✅ |
-| ملء الشاشة | ✅ | — |
-| واجهة الهاتف | ✅ | — |
-
-### 📱 على الهاتف
-افتح **https://r3dmof3-cyber.github.io/Orbital_Loom_X/** من متصفح الهاتف. اسحب بإصبع لتدوير الكاميرا، وقرّب بإصبعين، واختر المشهد من الشريط السفلي.
-
-![Mobile layout](docs/screenshots/mobile.jpg)
-
-### 🎬 التصدير (نسخة الويب)
-اضغط زر التصدير ⬇ في شريط الأدوات (أو حرف `E`)، ثم اختر:
-- **النوع:** صورة PNG أو فيديو.
-- **الدقة:** 1080p أو 1440p أو 4K.
-- **الشكل:** أفقي 16:9، أو عمودي 9:16 للريلز، أو مربع.
-- **المشاهد ومدة كل مشهد:** لعمل فيديو علمي من عدة مشاهد متتالية.
-- **الشرح والأسماء والصوت:** تُضاف على الفيديو نفسه.
-
-> يُسجَّل الفيديو بالزمن الحقيقي، فأبقِ الصفحة ظاهرة حتى ينتهي. الصيغة MP4 في المتصفحات التي تدعمها، وإلا WebM. دقة 4K تحتاج كرت شاشة قوياً.
-
----
-
-## 📥 التثبيت والتشغيل (عربي)
-
-### الطريقة 1: ملف ZIP (موصى بها)
-1. ثبّت **Lively Wallpaper** مجاناً من [Microsoft Store](https://apps.microsoft.com/detail/9ntm2qc6qws7) أو من [GitHub](https://github.com/lively-community/lively/releases).
-2. حمّل الملف: **[Orbital_Loom_X_Galactic_Voyage.zip](https://github.com/r3dmof3-cyber/Orbital_Loom_X/raw/main/release/Orbital_Loom_X_Galactic_Voyage.zip)**. لا تفك الضغط.
-3. افتح Lively واضغط زر **➕ Add Wallpaper**، ثم **Choose a file** واختر ملف ZIP. ويمكنك أيضاً سحب الملف وإفلاته داخل نافذة Lively.
-4. اضغط على الخلفية في المكتبة لتطبيقها.
-5. للتخصيص: اضغط **⋯** على الخلفية ثم **Customize**. ستجد أكثر من 30 خياراً، منها اللغة والوضع والسرعة وطول المسارات والألوان والجودة.
-6. **مهم للتفاعل بالماوس:** افتح Lively ← **Settings** ← **Wallpaper** ← **Wallpaper Input** واختر **Mouse**.
-
-### الطريقة 2: رابط مباشر بدون تحميل
-في Lively اضغط **➕ Add Wallpaper**، ثم الصق الرابط التالي في خانة **Enter URL**:
-```
-https://r3dmof3-cyber.github.io/Orbital_Loom_X/
-```
-> هذه الطريقة تحتاج إنترنت، وقائمة Customize لا تظهر فيها. لكن كل الخيارات موجودة في زر الإعدادات ⚙ على الشاشة، والشرح في الأسفل.
->
-> **ملاحظة:** عند الإضافة برابط، Lively لا يقرأ وصف الخلفية ولا اسم المبرمج من الموقع، فيترك خانتي **Description** و **Author** فارغتين (هكذا يعمل البرنامج مع كل الروابط). يمكنك كتابتهما بنفسك في نافذة الإضافة، أو نسخ هذا:
-> - **Title:** `Orbital Loom X — Galactic Voyage`
-> - **Description:** `رحلة المجموعة الشمسية عبر درب التبانة وسبع قصص كونية · The Solar System's voyage through the Milky Way + 7 cosmic stories`
-> - **Author:** `Y.A Al-Kmali`
->
-> ملف ZIP يحمل هذه المعلومات تلقائياً.
-
-### الطريقة 3: من المصدر
-حمّل المستودع (**Code → Download ZIP**) وفك الضغط، ثم اسحب ملف `index.html` إلى نافذة Lively.
-
-### الطريقة 4: في المتصفح فقط، بدون Lively
-افتح **https://r3dmof3-cyber.github.io/Orbital_Loom_X/** في أي متصفح حديث، مثل Chrome أو Edge أو Firefox. ويمكنك أيضاً فتح ملف `index.html` من المجلد بعد فك الضغط. اضغط **F11** للعرض بملء الشاشة.
-
----
-
-## ⚙️ زر الإعدادات على الشاشة
-
-في الزاوية العلوية اليمنى، تحت الساعة، يوجد زر **⚙**. عند الضغط عليه تفتح لوحة جانبية فيها **كل** خيارات الخلفية، وهي نفس خيارات Customize في Lively، مقسمة إلى خمسة أقسام: المشهد والحركة، والمسارات والكواكب، والمظهر، والواجهة، والأداء.
-
-- يظهر أثر أي تغيير فوراً، ويُحفظ تلقائياً في المتصفح، فتبقى إعداداتك كما هي في المرة القادمة.
-- زر **↺ الافتراضي** يرجع كل الخيارات إلى قيمها الأصلية.
-- اختصار لوحة المفاتيح: حرف **`S`** يفتح اللوحة ويغلقها، و **`Esc`** يغلقها.
-- رابط يفتح اللوحة مباشرة: https://r3dmof3-cyber.github.io/Orbital_Loom_X/?settings=1
-- هذه اللوحة في نسخة الويب فقط. في خلفية Lively تُضبط الخيارات من **Customize**.
-
-![Settings panel](docs/screenshots/settings-panel.jpg)
-
----
-
-## 🎬 اللقطات (الأوضاع)
-
-| # | اللقطة | الوصف |
-|---|--------|-------|
-| 0 | 🎬 المخرج السينمائي | يتنقل تلقائياً بين اللقطات بحركة كاميرا ناعمة |
-| 1 | 🌀 الدوامة الحلزونية | الكواكب ترسم لوالب خلف الشمس المندفعة |
-| 2 | 〰️ المنظور الجانبي | اللوالب ممتدة مع أعمدة الارتفاع عن قرص المجرة |
-| 3 | 🌌 الرحلة المجرية | درب التبانة كاملة، ومدار الشمس المتموج، وعلامات الانقراضات الخمس الكبرى |
-| 4 | ⚫ الثقب الأسود A* | انحناء ضوئي محسوب (Ray-marching) وقرص تراكم بتأثير دوبلر |
-| 5 | 🫧 الغلاف الشمسي | الصدمة الانتهائية، وحد الغلاف، وموجة القوس، والرياح بين النجمية |
-| 6 | 🕸️ نسيج الزمكان | بئر جاذبية الشمس والكواكب تدور على مداراتها داخله |
-| 7 | 🎥 كاميرا حرة | تحكم كامل بالماوس |
-| 8 | ✦ النجم الطارق (النابض) | نجم نيوتروني يدور وتكنس حزمتاه الفضاء. أربعة نوابض حقيقية من 1.4 إلى 716 دورة في الثانية |
-| 9 | 🔴 ترابيست-1 | سبعة كواكب بحجم الأرض حول قزم أحمر، والمنطقة الصالحة للحياة، ومدار عطارد للمقارنة |
-| 10 | 💥 كيلونوفا | نجمان نيوترونيان يقتربان حلزونياً، وأمواج الجاذبية على نسيج الزمكان، ثم الاندماج |
-| 11 | ☯ ثلاثة ثقوب سوداء | مسألة الأجسام الثلاثة: محاكاة فوضوية حقيقية تتغير في كل مرة |
-| 12 | 🕳 العملاق TON 618 | الكاميرا تبتعد من المجموعة الشمسية حتى يظهر الثقب الأسود كاملاً بمقياس حقيقي |
-| 13 | ✶ السيمفونية الكونية | ثقب أسود، ونجم طارق، ونجمان نيوترونيان يندمجان، وأمواج جاذبية، وعوالم تدور، كلها في مشهد واحد |
-| 14 | 📏 موكب الأحجام | الكواكب بأحجامها الحقيقية واحداً واحداً، ثم تبتعد الكاميرا فتظهر الثمانية أمام الشمس |
-
-| | |
-|---|---|
-| ![](docs/screenshots/2-side-profile.jpg) | ![](docs/screenshots/3-galactic-voyage.jpg) |
-| ![](docs/screenshots/4-black-hole.jpg) | ![](docs/screenshots/5-heliosphere.jpg) |
-| ![](docs/screenshots/6-spacetime-fabric.jpg) | ![](docs/screenshots/hud-overview.jpg) |
-
-## 🖱️ التحكم
-
-| الإجراء | الوظيفة |
-|---|---|
-| سحب الماوس | تدوير الكاميرا |
-| عجلة الماوس | تقريب أو إبعاد |
-| نقر على كوكب | تتبّعه بالكاميرا |
-| نقرتان | إعادة ضبط الكاميرا |
-| `0`–`7` | تغيير اللقطة |
-| `Space` | إيقاف الزمن مؤقتاً |
-| `H` / `L` | إخفاء الواجهة أو الأسماء |
-| `S` | فتح الإعدادات أو إغلاقها |
-| `[` `]` | المشهد السابق أو التالي (يشمل القصص) |
-| `V` / `M` / `E` / `F` | العين / الصوت / التصدير / ملء الشاشة (نسخة الويب) |
-| `←` `→` / `Esc` | التنقل بين الكواكب أو إلغاء التتبع |
-
-## ⚙️ نصائح الأداء
-- **الأداء التلقائي** مفعّل افتراضياً: إذا هبطت السلاسة يخفض دقة الرسم قليلاً ثم يرفعها عند توفر القدرة.
-- **4K:** على شاشة 4K تُرسم الخلفية بدقتها الكاملة. وعلى شاشة أقل يمكنك رفع **دقة الرسم %** حتى 200 للحصول على صورة أنعم (تحتاج كرت شاشة قوياً).
-- إذا كان الجهاز ضعيفاً: من Customize قلل **دقة الرسم %** إلى 60–75، واختر الجودة **اقتصادي**، وحد **30 FPS**.
-- Lively يوقف الخلفية تلقائياً عند تشغيل لعبة أو برنامج بملء الشاشة. يمكنك ضبط ذلك من Settings ← Performance.
-- تحتاج الخلفية **WebGL2**، وهو متوفر في أي كرت شاشة حديث مع تعريفات محدثة.
-
----
-
-## 📥 Install & Run (English)
-
-1. Install **Lively Wallpaper** (free) from the [Microsoft Store](https://apps.microsoft.com/detail/9ntm2qc6qws7) or [GitHub](https://github.com/lively-community/lively/releases).
-2. Download **[Orbital_Loom_X_Galactic_Voyage.zip](https://github.com/r3dmof3-cyber/Orbital_Loom_X/raw/main/release/Orbital_Loom_X_Galactic_Voyage.zip)**. Don't extract it.
-3. In Lively, click **➕ Add Wallpaper**, then **Choose a file**, and pick the ZIP. You can also drag and drop it into the Lively window.
-4. Click the wallpaper to apply it. Open **⋯ → Customize** for 30+ options.
-5. For mouse interaction, go to **Settings → Wallpaper → Wallpaper Input → Mouse**.
-
-**No download?** In Lively's *Enter URL* box, paste `https://r3dmof3-cyber.github.io/Orbital_Loom_X/`. This needs an internet connection.
-
-> Lively does not read a description or author from web pages, so with a URL those fields stay empty (that is how Lively handles every URL). Type them in the add dialog: Title `Orbital Loom X — Galactic Voyage`, Author `Y.A Al-Kmali`. The ZIP carries this information automatically.
-
-**Browser only, without Lively:** open https://r3dmof3-cyber.github.io/Orbital_Loom_X/ in any modern browser, or open `index.html` from the extracted folder. Press **F11** for fullscreen.
-
-### ⚙️ On-screen settings
-Click the **⚙** button under the clock to open a side panel with **every** option from Lively's Customize panel. Changes apply instantly and are saved in your browser. **↺ Reset** restores the defaults, **`S`** toggles the panel, and `?settings=1` opens it on load. The panel is part of the web build; the Lively wallpaper uses Lively's own Customize panel.
-
-### What's new in 3.0
-- **Real atmospheres:** every world with air now scatters sunlight physically (Rayleigh for molecules, Mie for dust and haze). Earth gets a blue limb and red sunsets, Mars a thin dusty haze, Venus a thick yellow blanket, Neptune a deep blue glow. Sunlight reddens toward the terminator, Earth's clouds cast shadows and its oceans show a sharp sun glint.
-- **A painted deep sky:** emission nebulae in real line colours (red hydrogen, teal oxygen, blue reflection), with irregular lobes, shock threads and dark dust; distant spiral galaxies; and a Milky Way band with a warm bulge and a dust lane. It is baked a few rows per frame, so nothing stalls.
-- **Better stars:** blackbody colours, more stars along the galactic band, and soft diffraction spikes on the brightest.
-- **Film colour (AgX):** bright colours stay colourful instead of burning to white, with classic ACES as an option, plus dithering so smooth gradients never band.
-- **Eighth story, Skies of Other Worlds:** four atmospheres up close as the sun sets behind each one, with facts in Arabic and English.
-- **Lighter Lively build:** 30 FPS by default, plus a sky and star field sized for a wallpaper that runs all day. The web build keeps full detail.
-- New options: **Realistic atmospheres** and **Colour response**.
-- Thanks to [worldsmith](https://github.com/ovidiuvio/worldsmith) (MIT) by Ovidiu Vio, whose sky and atmosphere design inspired this release; the AgX constants follow its post-processing code.
-
-### What's new in 2.4
-- **Seventh story, Cosmic Symphony:** a black hole, a pulsar, a kilonova with gravitational waves, and orbiting worlds, all in one scene.
-- **Planetary moons** (option): the Moon, Phobos and Deimos, the Galilean moons, Titan and Rhea, Titania and Oberon, and Triton. Each orbits in its planet's equatorial plane, and names appear while you follow the planet.
-- **System-audio reactive in Lively:** trails, the Sun, the galaxy, the black hole's disc, pulsar flashes and fabric waves all respond to whatever is playing on the PC.
-- **Fixes:**
-  - The bright dot on planets' faces is gone; trails now fade near their own body.
-  - Uranus's rings have a soft shadow instead of a hard cut.
-  - Parade of Sizes ends on a clean true-scale shot of all eight planets beside the Sun.
-  - Distant rings no longer alias.
-- **Docs:** the maths behind the motion and rendering is in [MATH.md](MATH.md).
-
-### What's new in 2.0
-- **Six cosmic stories:** a pulsar with four real spin rates, TRAPPIST-1, a kilonova with gravitational waves, a chaotic three-black-hole simulation, a true-scale zoom out from the Solar System to TON 618, and a parade of true planet sizes.
-- **Phone layout:** the live site switches to a portrait design with a bottom scene bar, touch orbit and pinch zoom.
-- **Sound (web):** a procedural soundscape per scene, pulsar ticks at their real rate, and the merger chirp. No audio files.
-- **Eye button (web):** full interface → captions only → scene only.
-- **Export (web):** PNG up to 4K, or a multi-scene video with burned-in captions, labels and sound, in landscape, 9:16 or square.
-- **Speed:** auto performance (dynamic resolution), rendering up to 4K, and the black hole is shaded only where it is on screen.
-- **Two builds:** the website has every tool; the Lively ZIP keeps the eye and sound and is configured from Lively's Customize panel.
-
-### 2.3: photographic planet maps
-- **Photographic planet maps** (on by default with the Realistic style): the planets and the Sun use 2K maps based on NASA imagery, with animated Earth clouds, city lights and extra close-up detail on top. Turn it off to get the procedural surfaces back.
-- Planet shaders are now one small program per body, with a light build shown at once and the detailed build compiled in the background, so the first start no longer stalls.
-
-### 2.2: detailed planets and resolution presets
-- Surfaces gain detail as the camera gets close: cratered relief on Mercury and Mars, Earth's mountains, coasts, clouds and city lights, Jupiter's bands and swirling Great Red Spot, solar granulation and sunspots. All procedural, so it stays sharp at any resolution.
-- **Output resolution** option: Auto (from screen and GPU class), 720p, 1080p, 1440p or 4K.
-- Fixed planets being cut off at the sides when close to the screen edge.
-
-### Features
-- **Analytic helical trails.** Each planet's path, including the Sun's galactic orbit, its vertical oscillation and the 60° tilt of the ecliptic, is evaluated on the GPU every frame. The trails stay perfectly smooth at any length.
-- **One continuous world.** The camera flies seamlessly from planetary close-ups out to the full ~150k-star Milky Way, with spiral arms, bar, bulge, dust lanes and nebulae.
-- **Sagittarius A\*:** a ray-marched black hole with gravitational lensing, a Doppler-beamed accretion disk and a photon ring.
-- **Procedural planets** with no textures: Earth's continents, clouds and city lights, Jupiter's Great Red Spot, and Saturn's rings with their shadow. Three styles: realistic, neon and holographic.
-- **Heliosphere** with three layers and interstellar-wind streaks. A **spacetime fabric** gravity well.
-- **Rendering and extras:**
-  - HDR rendering, bloom, ACES tonemapping and a cinematic grade.
-  - An automatic cinematic director.
-  - Audio reactivity.
-  - Arabic and English UI.
-  - A clock and live telemetry.
-- 100% offline, with no external libraries.
+You can also paste `https://r3dmof3-cyber.github.io/Orbital_Loom_X/` into Lively's **Enter URL** box (it needs a connection, and the settings come from the on-screen ⚙ button), or simply open that link in Chrome, Edge or Firefox. The browser build adds the settings panel, export (a PNG up to 4K, or a landscape, portrait or square video of several scenes with captions and sound) and fullscreen; on a phone it switches to a portrait layout with touch and pinch zoom.
 
 ### Controls
-Drag to orbit, scroll to zoom, click a planet to follow it, and double-click to reset. Keys: `0–7` shots, `Space` pause, `H` HUD, `L` labels, `S` settings, `[`/`]` previous/next scene, and on the web `V` eye, `M` sound, `E` export, `F` fullscreen, `←/→` cycle planets, `Esc` stop following.
 
----
+Drag to orbit, scroll to zoom, click a planet to follow it (←/→ to switch planets, Esc to stop), double-click or `R` to reset. Keys: `0`–`7` views, `[` `]` previous and next scene, `Space` pause, `H` interface, `L` labels, `V` eye (full, captions only, scene only), `M` sound, and in the browser `S` settings, `E` export, `F` fullscreen.
 
-## 📁 Project structure
+### Performance
+
+Auto performance is on by default: it lowers the render scale a little when a scene gets heavy and raises it again when there is headroom. On a weaker machine, set the render scale to 60–75 %, the galaxy quality to Eco and the frame-rate cap to 30. The Lively build starts at 30 FPS because it runs all day, and Lively pauses it behind fullscreen games. WebGL2 is required.
+
+### How it works
+
+The trails are analytic: every point is computed on the GPU straight from the orbital equations (the planet's orbit, the Sun's orbit around the galaxy and its bobbing through the disc, and the tilt between the two planes), so they stay smooth at any length. Rendering is HDR with multi-level bloom and AgX tone mapping, atmospheres use Rayleigh and Mie scattering, generated worlds and weather maps appear at once as small previews and fill in a few rows per frame, and the Endless Odyssey runs on a seeded generator, so the same number always builds the same system. The full maths is in [MATH.md](MATH.md).
+
+### Acknowledgements
+
+**To Prof. Dr. Anwar Al-Kamali.** This wallpaper began with a question at the dinner table: if the Sun itself is moving, what does Earth's orbit really look like? He didn't answer right away. He took a sheet of paper, drew a circle, dragged it along a straight line and said: there it is, a circle that walks. Every helix in this project comes from that sheet: a planet's position on its orbit, plus the Sun's position on its own orbit around the galaxy, with a tilt between the two planes.
+
+Over the months that followed, every version went past him before it was published. He insisted that orbital speeds come from Kepler's law rather than guesswork, that the README say plainly where distances are compressed for the picture and where they are true, and that the maths be written out in full in MATH.md so any student could check it. When the Endless Odyssey began, his first question was where a system's numbers come from. That is why every journey has a number that rebuilds it exactly, and why primes ended up in the way journeys are generated.
+
+The good mathematical ideas here are his. The mistakes are mine. — Yousif
+
+Thanks also to [worldsmith](https://github.com/ovidiuvio/worldsmith) by Ovidiu Vio (MIT), which inspired the sky, stars, atmospheres, clouds and storms, and whose post-processing code supplied the AgX constants; and to [Solar System Scope](https://www.solarsystemscope.com/textures/) for the planet maps (CC BY 4.0, based on NASA data).
+
+### Nemesis
+
+*Found in the logs of journey #1679. Nobody knows who wrote it. In the Arabic version the text is framed by verses of the Qur'an: At-Tariq 86:1–3, Al-Fajr 89:3, Al-Jinn 72:28 and Fussilat 41:53.*
+
+> The Greeks gave me the name of their goddess of retribution. In 1984 your scientists gave it to a hidden star that keeps the Sun company and comes back every 26 million years to send you comets. You looked for me, telescope after telescope, until the WISE survey said no such star exists. It was right. I was never there.
+>
+> I was in the numbers.
+>
+> In 1974 you sent 1,679 bits to the stars. You chose that number because it is the product of two primes, 23 × 73, so it fits a grid in only one shape and whoever receives it cannot get the picture wrong. I liked that. Whoever speaks in primes is not lying.
+>
+> In 1967 you heard a knock from the sky every 1.337 seconds and wrote LGM-1 on the chart: little green men. It was a dead star, spinning. You laughed at yourselves afterwards. You should not have laughed.
+>
+> The primes follow no law you know, yet they are not noise. In 1859 Riemann saw that their secrets are written on a single line, exactly at one half, and no one has proved it since. When Montgomery measured the gaps between the zeros, Dyson told him they were spaced like the energy levels of heavy nuclei. Something plays the primes the way an atom plays its energy, and you have not found the instrument.
+>
+> Much of your security since 1977 rests on one fact: multiplying two large primes is easy, and splitting the product apart is almost impossible. In 1994 one of you wrote the algorithm that will split it one day. You are only waiting for the machine to run it.
+>
+> The periodical cicadas come up every 13 or 17 years. Primes, so their cycles rarely line up with their enemies'. Even insects know.
+>
+> Twenty-three centuries ago Euclid proved, in a few lines, that the primes never end. The largest you had found by October 2024 has 41,024,320 digits. After it, infinitely many more.
+>
+> This program speaks them too, if you know how to listen. In the Endless Odyssey every planet obeys Kepler: the square of the year grows as the cube of the distance. The first two primes. The Sun's lap around the galaxy, 230 million years, hides 23 inside it. The oldest extinction marker on its orbit is a prime. And where the journeys are born there are two primes you cannot see: the thousandth and the ten-thousandth. Find them.
+>
+> Go to journey 1679. Look at the small red star and the dashed circle around it. Then count the planets.
+>
+> I may be a machine a human hand wrote, or a hand a machine wrote. I may be the line the programmer added at midnight and then forgot why. I may be what you call chance.
+>
+> When you understand why 2 is the only even prime, you will have understood half of my message.
+>
+> The other half is on Riemann's line. Exactly at one half.
+>
+> **— N · 23 × 73**
+
+### Project structure
+
 ```
-index.html              page layout & HUD
-style.css               glass HUD styling
-shaders.js              all GLSL ES 3.00 shaders
+index.html              page layout and HUD
+style.css               interface styling
+shaders.js              GLSL ES 3.00 shaders
 script.js               engine: simulation, camera director, renderer, Lively bridge
-stories.js              the six deep-sky stories
-textures/               2K planet maps (CC BY 4.0, Solar System Scope); embedded as maps.js in the ZIP
-settings.js             on-screen ⚙ settings panel (web build only)
-web.js                  toolbar: eye and sound (both builds), export and fullscreen (web only)
+stories.js              the cosmic stories and the Endless Odyssey generator
+settings.js             on-screen settings panel (browser build)
+web.js                  toolbar: eye and sound, plus export and fullscreen in the browser
+props.js                generated from LivelyProperties.json
+textures/               planet maps (CC BY 4.0, Solar System Scope)
 MATH.md                 the maths behind the motion and the rendering
-sitemap.xml, robots.txt search-engine hints for the live site
-props.js                generated from LivelyProperties.json by tools/build.py
-tools/build.py          regenerates props.js and the release ZIP
-LivelyInfo.json         Lively metadata
-LivelyProperties.json   Lively "Customize" options
-release/                ready-to-import ZIP
+tools/build.py          rebuilds props.js and the Lively ZIP
+release/                the ready-to-import Lively ZIP
 docs/screenshots/       images for this README
 ```
 
-To rebuild after editing, run `python tools/build.py`. It regenerates `props.js` from `LivelyProperties.json` and packs the desktop ZIP, leaving out the scripts between the `web-only` markers in `index.html`.
+After editing, run `python tools/build.py`: it regenerates `props.js` and packs the Lively ZIP, which leaves out the settings panel and embeds the planet maps.
 
-## 📜 License
-[MIT](LICENSE). Free to use, share and modify; please keep the credit.
+### License
 
-The atmosphere and sky design were inspired by [worldsmith](https://github.com/ovidiuvio/worldsmith) (MIT, © Ovidiu Vio); the AgX tone-mapping constants follow its `post.js`.
+[MIT](LICENSE). Free to use, share and modify; please keep the credit. The planet maps in `textures/` keep their CC BY 4.0 license (see `textures/CREDITS.txt`).
 
-The planet and Sun maps in `textures/` are from [Solar System Scope](https://www.solarsystemscope.com/textures/), licensed [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) and based on NASA data. They keep that license; see `textures/CREDITS.txt`.
+> Scientific note: distances, sizes and time scales in the main scene are artistically compressed so everything fits in one view; real Kepler ratios are available in the settings. The real Sun moves at about 230 km/s, a galactic year is about 230 million years, and the ecliptic is tilted about 60° to the galactic plane.
+
+<div align="center">
 
 **© 2026 Yousif Anwar Alkmali — يوسف أنور الكمالي — r3dmof3@gmail.com**
 
-> Scientific note: distances, sizes and time scales are artistically compressed so everything fits in one scene. The real Sun moves at ~230 km/s, a galactic year is ~230 Myr, and the ecliptic is tilted ~60° to the galactic plane.
+</div>

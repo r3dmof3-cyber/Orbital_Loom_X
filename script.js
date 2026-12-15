@@ -22,7 +22,8 @@ const S = {
   trailStyle: 0, trailColor: 0, orbitModel: 0, planetStyle: 0, planetScale: 1, waveAmplitude: 40, waveCount: 4,
   background: 0, quality: 1, renderScale: 1, fpsLimit: DESK ? 0 : 1, bloom: 1, exposure: 1, cinematicFx: true,
   showLabels: true, showDropLines: true, showExtinctions: true, showGalaxyGrid: true, heliosphere: 0,
-  hudLayout: 0, hudOpacity: 0.9, showClock: true, accent: '#F5B94A', audioReactive: true, mouseParallax: true, directorStories: true, autoPerf: true, resolution: 0, photoMaps: true, showMoons: true, atmospheres: true, toneMap: 0,
+  hudLayout: 0, hudOpacity: 0.9, showClock: true, accent: '#64D2FF', audioReactive: true, mouseParallax: true, directorStories: true, autoPerf: true, resolution: 0, photoMaps: true, showMoons: true, atmospheres: true, toneMap: 0, starDensity: 45, weather: true,
+  directorShuffle: false, journeyMode: 0, journeySeed: 2026, chapterLength: 15,
 };
 
 /* ───────────────────────── world constants ───────────────────────── */
@@ -35,14 +36,14 @@ const RS = 8;                   // Sgr A* Schwarzschild radius (world units, exa
 const GAL_YEAR_MYR = 230;
 
 const PLANETS = [
-  { key: 'mercury', ar: 'عطارد',  en: 'Mercury', R: 3.0,  P: 0.2408, size: 0.30, col: [0.80, 0.76, 0.72], hAr: 'حلزون ضيق',      hEn: 'Tight helix',       obl: 0.03, spin: 0.10 },
-  { key: 'venus',   ar: 'الزهرة', en: 'Venus',   R: 4.3,  P: 0.6152, size: 0.52, col: [1.00, 0.78, 0.42], hAr: 'حلزون ناعم',     hEn: 'Smooth helix',      obl: 177,  spin: -0.05 },
-  { key: 'earth',   ar: 'الأرض',  en: 'Earth',   R: 5.7,  P: 1.0,    size: 0.55, col: [0.30, 0.62, 1.00], hAr: 'حلزون متوسط',    hEn: 'Medium helix',      obl: 23.4, spin: 0.30 },
-  { key: 'mars',    ar: 'المريخ', en: 'Mars',    R: 7.3,  P: 1.881,  size: 0.40, col: [1.00, 0.38, 0.22], hAr: 'أعرض قليلاً',    hEn: 'Slightly wider',    obl: 25.2, spin: 0.29 },
-  { key: 'jupiter', ar: 'المشتري',en: 'Jupiter', R: 11.2, P: 11.86,  size: 1.25, col: [1.00, 0.68, 0.40], hAr: 'حلزون عريض',     hEn: 'Wide helix',        obl: 3.1,  spin: 0.55 },
-  { key: 'saturn',  ar: 'زحل',    en: 'Saturn',  R: 14.8, P: 29.46,  size: 1.05, col: [0.98, 0.86, 0.56], hAr: 'عريض جداً',      hEn: 'Very wide',         obl: 26.7, spin: 0.50, ring: 2.3 },
-  { key: 'uranus',  ar: 'أورانوس',en: 'Uranus',  R: 18.4, P: 84.0,   size: 0.78, col: [0.48, 0.95, 0.95], hAr: 'عريض للغاية',    hEn: 'Extremely wide',    obl: 97.8, spin: -0.32, ring: 2.1 },
-  { key: 'neptune', ar: 'نبتون',  en: 'Neptune', R: 21.8, P: 164.8,  size: 0.76, col: [0.36, 0.52, 1.00], hAr: 'الأكبر والأبطأ', hEn: 'Largest & slowest', obl: 28.3, spin: 0.36 },
+  { key: 'mercury', ar: 'عطارد',  en: 'Mercury', R: 3.0,  P: 0.2408, size: 0.30, col: [0.80, 0.76, 0.72], hAr: 'دورة كل 88 يوماً',   hEn: 'Orbits every 88 days',    obl: 0.03, spin: 0.10 },
+  { key: 'venus',   ar: 'الزهرة', en: 'Venus',   R: 4.3,  P: 0.6152, size: 0.52, col: [1.00, 0.78, 0.42], hAr: 'دورة كل 225 يوماً',  hEn: 'Orbits every 225 days',   obl: 177,  spin: -0.05 },
+  { key: 'earth',   ar: 'الأرض',  en: 'Earth',   R: 5.7,  P: 1.0,    size: 0.55, col: [0.30, 0.62, 1.00], hAr: 'دورة كل 365 يوماً',  hEn: 'Orbits every 365 days',   obl: 23.4, spin: 0.30 },
+  { key: 'mars',    ar: 'المريخ', en: 'Mars',    R: 7.3,  P: 1.881,  size: 0.40, col: [1.00, 0.38, 0.22], hAr: 'دورة كل 687 يوماً',  hEn: 'Orbits every 687 days',   obl: 25.2, spin: 0.29 },
+  { key: 'jupiter', ar: 'المشتري',en: 'Jupiter', R: 11.2, P: 11.86,  size: 1.25, col: [1.00, 0.68, 0.40], hAr: 'دورة كل 11.9 سنة',   hEn: 'Orbits every 11.9 years', obl: 3.1,  spin: 0.55 },
+  { key: 'saturn',  ar: 'زحل',    en: 'Saturn',  R: 14.8, P: 29.46,  size: 1.05, col: [0.98, 0.86, 0.56], hAr: 'دورة كل 29.5 سنة',   hEn: 'Orbits every 29.5 years', obl: 26.7, spin: 0.50, ring: 2.36 },
+  { key: 'uranus',  ar: 'أورانوس',en: 'Uranus',  R: 18.4, P: 84.0,   size: 0.78, col: [0.48, 0.95, 0.95], hAr: 'دورة كل 84 سنة',     hEn: 'Orbits every 84 years',   obl: 97.8, spin: -0.32, ring: 2.1 },
+  { key: 'neptune', ar: 'نبتون',  en: 'Neptune', R: 21.8, P: 164.8,  size: 0.76, col: [0.36, 0.52, 1.00], hAr: 'دورة كل 165 سنة',    hEn: 'Orbits every 165 years',  obl: 28.3, spin: 0.36 },
 ];
 const SUN_R = 1.7;
 
@@ -73,8 +74,17 @@ const SHOTS = [
   { id: 'symphony', story: 'symphony', tc: 1, frame: 'w', yaw: 0.35, pitch: 0.40, dist: 230, rate: 0.3, trail: 7, gain: 0, drift: 0.30, helio: 0, fabric: 0, grid: 0, ext: 0 },
   { id: 'sizes',    story: 'sizes',    tc: 1, frame: 'w', yaw: 1.5708, pitch: 0.06, dist: 1,  rate: 0.3, trail: 7, gain: 0, drift: 0.05, still: 1, helio: 0, fabric: 0, grid: 0, ext: 0 },
   { id: 'skies',    story: 'skies',    tc: 1, frame: 'w', yaw: 0.9, pitch: 0.12, dist: 44, rate: 0.3, trail: 7, gain: 0, drift: 0.04, still: 1, helio: 0, fabric: 0, grid: 0, ext: 0 },
+  { id: 'odyssey',  story: 'odyssey',  tc: 1, frame: 'w', yaw: 0.9, pitch: 0.16, dist: 44, rate: 0.3, trail: 7, gain: 0, drift: 0.04, still: 1, helio: 0, fabric: 0, grid: 0, ext: 0 },
 ];
-const DIRECTOR_SOLAR = [1, 2, 5, 3, 4, 3, 6], DIRECTOR_ALL = [1, 2, 8, 5, 3, 9, 4, 15, 10, 6, 12, 3, 11, 14, 13];
+const DIRECTOR_SOLAR = [1, 2, 5, 3, 4, 3, 6], DIRECTOR_ALL = [1, 2, 8, 5, 3, 9, 4, 15, 10, 6, 16, 12, 3, 11, 14, 13];
+/* the director's running order; shuffled (never the same shot twice in a row) when the viewer asks for it */
+function shuffled(base) {
+  const a = base.slice();
+  for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
+  for (let i = 1; i < a.length; i++) if (a[i] === a[i - 1]) { const j = (i + 1) % a.length; [a[i], a[j]] = [a[j], a[i]]; }
+  return a;
+}
+const directorBase = () => { const b = S.directorStories ? DIRECTOR_ALL : DIRECTOR_SOLAR; return S.directorShuffle ? shuffled(b) : b; };
 let DIRECTOR_ORDER = DIRECTOR_ALL;
 const storyOf = (i) => (SHOTS[i] && SHOTS[i].story) || null;
 
@@ -82,62 +92,64 @@ const storyOf = (i) => (SHOTS[i] && SHOTS[i].story) || null;
 const T = {
   ar: {
     subtitle: 'رحلة المجموعة الشمسية عبر مجرة درب التبانة',
-    modes: ['المخرج السينمائي', 'الدوامة الحلزونية', 'المنظور الجانبي', 'الرحلة المجرية', 'الثقب الأسود A*', 'الغلاف الشمسي', 'نسيج الزمكان', 'كاميرا حرة', 'النجم الطارق (النابض)', 'ترابيست-1', 'كيلونوفا', 'ثلاثة ثقوب سوداء', 'العملاق TON 618', 'السيمفونية الكونية', 'موكب الأحجام', 'سماوات العوالم'],
+    modes: ['المخرج السينمائي', 'جريان الشمس', 'المنظور الجانبي', 'الرحلة المجرية', 'قلب المجرة', 'الغلاف الشمسي', 'نسيج الزمكان', 'الكاميرا الحرة', 'النجم الطارق (النابض)', 'ترابيست-1', 'كيلونوفا', 'ثلاثة ثقوب سوداء', 'العملاق TON 618', 'السيمفونية الكونية', 'الأحجام الحقيقية', 'سماوات العوالم', 'رحلة لا تتكرر'],
     tabs: ['الرحلة', 'قصص كونية'],
     shots: {
-      vortex: ['الدوامة الحلزونية', 'الشمس لا تقف ساكنة؛ إنها تندفع بنحو 230 كم/ث حول مركز المجرة، فترسم الكواكب حولها لوالب ممتدة بدلاً من دوائر مغلقة.'],
+      vortex: ['جريان الشمس', '﴿وَالشَّمْسُ تَجْرِي لِمُسْتَقَرٍّ لَّهَا﴾ [يس: 38]. تندفع الشمس بنحو 230 كم/ث حول مركز المجرة، فترسم الكواكب حولها لوالب ممتدة بدلاً من دوائر مغلقة.'],
       side: ['المنظور الجانبي', 'يميل مستوى مدارات الكواكب نحو 60° عن قرص المجرة، فيرسم كل كوكب لولباً يتسع كلما ابتعد عن الشمس وأبطأ في دورانه.'],
       galaxy: ['الرحلة المجرية', 'دورة كاملة حول درب التبانة تستغرق قرابة 230 مليون سنة، وتتمايل الشمس خلالها صعوداً وهبوطاً عبر قرص المجرة.'],
-      bh: ['الرامي A* — قلب المجرة', 'ثقب أسود فائق الكتلة (~4.3 مليون كتلة شمسية) يلوي مسار الضوء، فيظهر قرص التراكم من خلفه ملتفاً فوقه وتحته.'],
+      bh: ['الرامي A* — قلب المجرة', 'ثقب أسود هائل كتلته نحو 4.3 مليون شمس، يلوي مسار الضوء حتى يظهر الجزء الخلفي من قرصه ملتفاً فوقه وتحته.'],
       helio: ['فقاعة الغلاف الشمسي', 'تنفخ الرياح الشمسية فقاعة واقية تشقّ الوسط بين النجمي كمقدمة سفينة، تاركةً خلفها ذيلاً طويلاً.'],
-      fabric: ['نسيج الزمكان', 'تمثيل تخيلي: كتلة الشمس تحني الزمكان فتصنع بئراً عميقاً، والكواكب في سقوط حر دائم حوله — وهذا هو المدار.'],
+      fabric: ['نسيج الزمكان', 'تمثيل توضيحي: كتلة الشمس تحني الزمكان فتصنع بئراً عميقة، والكواكب في سقوط حرّ دائم حولها — وهذا هو المدار.'],
       free: ['الكاميرا الحرة', 'اسحب للتدوير • العجلة للتقريب • انقر على كوكب لتتبّعه • نقرتان لإعادة الضبط'],
-      pulsar: ['النجم الطارق — النجم النابض', 'جثة نجم منهار بحجم مدينة وكتلة تفوق الشمس، يدور حول نفسه مرات كثيرة في الثانية، وتكنس حزمتاه الفضاء كمنارة؛ فنلتقط منه طَرْقاً منتظماً أدقّ من أفضل الساعات.'],
+      pulsar: ['النجم الطارق — النجم النابض', 'لبّ نجمٍ منهار بحجم مدينة وكتلة تفوق الشمس، يدور حول نفسه مرات عديدة في الثانية، وتمسح حزمتاه الفضاء كمنارة؛ فيصلنا منه طَرْقٌ منتظم تضاهي دقته الساعات الذرية.'],
       trappist: ['ترابيست-1 — سبعة عوالم', 'على بعد 40 سنة ضوئية فقط، قزم أحمر صغير تدور حوله سبعة كواكب بحجم الأرض، كلها أقرب إليه من عطارد إلى شمسنا، وثلاثة منها في المنطقة الصالحة للحياة.'],
-      kilonova: ['كيلونوفا — مصنع الذهب', 'نجمان نيوترونيان يدوران حول بعضهما، وتحمل أمواج الجاذبية طاقتهما بعيداً فيقتربان ويتسارعان حتى يندمجا في انفجار يصنع الذهب والبلاتين.'],
-      threebody: ['ثلاثة ثقوب سوداء — مسألة الأجسام الثلاثة', 'جسمان يرقصان في مدار منتظم، لكن بإضافة جسم ثالث تصير الحركة فوضوية لا يمكن التنبؤ بها على المدى البعيد، وكثيراً ما تنتهي بقذف أحد الثلاثة بعيداً.'],
+      kilonova: ['كيلونوفا — مصنع الذهب', 'نجمان نيوترونيان يدور كلٌّ منهما حول الآخر، وتحمل أمواج الجاذبية طاقتهما بعيداً فيقتربان ويتسارعان حتى يندمجا في انفجار يصنع الذهب والبلاتين.'],
+      threebody: ['ثلاثة ثقوب سوداء — مسألة الأجسام الثلاثة', 'جسمان يدوران في مدار منتظم، فإذا أُضيف إليهما جسم ثالث صارت الحركة فوضوية يستحيل التنبؤ بها على المدى البعيد، وكثيراً ما تنتهي بقذف أحدها بعيداً.'],
       ton618: ['TON 618 — عملاق الثقوب السوداء', 'ثقب أسود كتلته نحو 66 مليار شمس. أفق حدثه يتسع لمجموعتنا الشمسية أكثر من أربعين مرة؛ مدار نبتون كله يبدو نقطة صغيرة أمامه.'],
-      symphony: ['السيمفونية الكونية', 'كل قوى الكون في مشهد واحد: ثقب أسود يلوي الضوء في القلب، ونجم طارق يكنس الفضاء بحزمتيه، ونجمان نيوترونيان يقتربان حتى يندمجا فيرسلان أمواج الجاذبية عبر نسيج الزمكان، وعوالم تدور على حافة هذا كله.'],
-      skies: ['سماوات العوالم', 'أربعة أغلفة جوية عن قرب، نراقب كلاً منها والشمس تغيب خلفه: هواء الأرض الأزرق، وغبار المريخ الرقيق، وغطاء الزهرة الحارق، ورياح نبتون الزرقاء.'],
-      sizes: ['موكب الأحجام', 'الأحجام الحقيقية جنباً إلى جنب: من عطارد الصغير إلى المشتري الذي يتسع لأكثر من 1300 أرض، ثم الشمس التي تتسع لمليون وثلاثمئة ألف أرض.'],
+      symphony: ['السيمفونية الكونية', 'أعنف ظواهر الكون في مشهد واحد: ثقب أسود يلوي الضوء في القلب، ونجم طارق تمسح حزمتاه الفضاء، ونجمان نيوترونيان يقتربان حتى يندمجا فيرسلان أمواج الجاذبية عبر نسيج الزمكان، وعوالم تدور على حافة هذا كله.'],
+      skies: ['سماوات العوالم', 'أربعة أغلفة جوية عن قرب، نراقب كلاً منها والشمس تغيب خلفه: زرقة هواء الأرض، وغبار المريخ الرقيق، وسحب الزهرة الخانقة، ورياح نبتون الزرقاء.'],
+      odyssey: ['رحلة لا تتكرر', 'في كل مرة يُبنى نظام نجمي جديد من قوانين الفيزياء: نجم ومنطقة صالحة للحياة وكواكب تدور وفق قانون كبلر، ثم نزور أجمل عوالمه.'],
+      sizes: ['الأحجام الحقيقية', 'الكواكب والشمس بمقياس واحد: من عطارد الصغير إلى المشتري الذي يتسع لأكثر من 1300 أرض، ثم الشمس التي تتسع لنحو 1.3 مليون أرض.'],
       follow: ['تتبّع', 'تتبع الكاميرا الآن هذا الكوكب في مساره اللولبي — انقر في الفراغ أو اضغط Esc للعودة.'],
     },
-    tele: 'قياسات الرحلة', speed: 'سرعة الشمس المدارية', height: 'الارتفاع عن قرص المجرة', gtime: 'الزمن المجري المنقضي',
-    dist: 'المسافة المقطوعة', lon: 'الزاوية المجرية', moved: 'قطعتَ منذ فتح الصفحة',
+    tele: 'قياسات الرحلة', speed: 'سرعة الشمس المدارية', height: 'الارتفاع عن قرص المجرة', gtime: 'الزمن المنقضي من الرحلة',
+    dist: 'المسافة المقطوعة', lon: 'الزاوية على المدار المجري', moved: 'مسافتك منذ التشغيل',
     ly: 'سنة ضوئية', kly: 'ألف س.ض', myr: 'مليون سنة', north: 'شمال', south: 'جنوب',
     sun: 'الشمس', sunD: '≈ 230 كم/ث حول المجرة', solar: 'المجموعة الشمسية', bh: 'الرامي A*', bhD: '4.3 مليون كتلة شمسية',
-    dir: 'اتجاه حركة الشمس', today: 'الحاضر', ago: 'م.س مضت',
+    dir: 'اتجاه حركة الشمس', today: 'الحاضر', todayD: 'نحن هنا', ago: (n) => `قبل ${n} مليون سنة`,
     toastPause: 'إيقاف الزمن', toastPlay: 'استئناف الزمن', toastHud: 'الواجهة', toastFollow: 'تتبع: ',
     days: ['الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'],
     months: ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'],
   },
   en: {
     subtitle: 'The Solar System’s voyage through the Milky Way',
-    modes: ['Cinematic Director', 'Helical Vortex', 'Side Profile', 'Galactic Voyage', 'Black Hole A*', 'Heliosphere', 'Spacetime Fabric', 'Free Camera', 'Pulsar (Al-Tariq)', 'TRAPPIST-1', 'Kilonova', 'Three Black Holes', 'Giant TON 618', 'Cosmic Symphony', 'Parade of Sizes', 'Skies of Other Worlds'],
+    modes: ['Cinematic Director', 'The Sun’s Course', 'Side Profile', 'Galactic Voyage', 'Sagittarius A*', 'Heliosphere', 'Spacetime Fabric', 'Free Camera', 'Pulsar (Al-Tariq)', 'TRAPPIST-1', 'Kilonova', 'Three Black Holes', 'Giant TON 618', 'Cosmic Symphony', 'True to Scale', 'Skies of Other Worlds', 'Endless Odyssey'],
     tabs: ['Voyage', 'Cosmic stories'],
     shots: {
-      vortex: ['Helical Vortex', 'The Sun is never still: racing ~230 km/s around the galactic centre, it drags every planet into a stretched helix instead of a closed loop.'],
+      vortex: ['The Sun’s Course', 'The Sun is never still: racing ~230 km/s around the galactic centre, it drags every planet into a stretched helix instead of a closed loop.'],
       side: ['Side Profile', 'The planets’ orbital plane is tilted ~60° to the galactic disc, so each world traces a helix that widens with distance and slower orbits.'],
       galaxy: ['Galactic Voyage', 'One lap around the Milky Way takes ~230 million years, while the Sun bobs up and down through the galactic disc.'],
       bh: ['Sagittarius A*', 'A supermassive black hole (~4.3 million suns) bends light so strongly that the far side of its accretion disc arcs over and under it.'],
       helio: ['The Heliosphere', 'The solar wind inflates a protective bubble that ploughs through the interstellar medium like a bow, trailing a long heliotail.'],
       fabric: ['Spacetime Fabric', 'An illustrative embedding: the Sun’s mass curves spacetime into a deep well — the planets are in endless free fall around it. That is an orbit.'],
       free: ['Free Camera', 'Drag to orbit • Wheel to zoom • Click a planet to follow • Double-click to reset'],
-      pulsar: ['Pulsar — the knocking star', 'The collapsed core of a dead star: city-sized, heavier than the Sun, spinning many times a second. Its twin beams sweep space like a lighthouse, giving a beat steadier than our best clocks.'],
+      pulsar: ['Pulsar — the knocking star', 'The collapsed core of a dead star: city-sized, heavier than the Sun, spinning many times a second. Its twin beams sweep space like a lighthouse, giving a beat that rivals atomic clocks.'],
       trappist: ['TRAPPIST-1 — seven worlds', 'Just 40 light-years away, a tiny red dwarf hosts seven Earth-size planets. All orbit closer than Mercury does to our Sun, and three sit in the habitable zone.'],
       kilonova: ['Kilonova — the gold factory', 'Two neutron stars circle each other. Gravitational waves carry their energy away, so they spiral in faster and faster until they merge in a blast that forges gold and platinum.'],
       threebody: ['Three black holes — the three-body problem', 'Two bodies waltz in a regular orbit. Add a third and the motion turns chaotic and unpredictable in the long run, often ending with one of the three flung away.'],
       ton618: ['TON 618 — the giant', 'A black hole of about 66 billion Suns. Its event horizon could hold our Solar System more than forty times over; Neptune’s whole orbit is a small dot in front of it.'],
-      symphony: ['Cosmic Symphony', 'Every force in one scene: a black hole bending light at the centre, a pulsar sweeping space with its beams, two neutron stars spiralling into a merger that ripples spacetime with gravitational waves, and worlds circling at the edge of it all.'],
+      symphony: ['Cosmic Symphony', 'The cosmos at its most extreme, in one scene: a black hole bending light at the centre, a pulsar sweeping space with its beams, two neutron stars spiralling into a merger that ripples spacetime with gravitational waves, and worlds circling at the edge of it all.'],
       skies: ['Skies of Other Worlds', 'Four atmospheres up close, each watched as its sun sinks behind it: Earth’s blue air, Mars’s thin dust, Venus’s scorching blanket and Neptune’s methane-blue winds.'],
-      sizes: ['Parade of Sizes', 'True sizes side by side: from little Mercury to Jupiter, which could hold more than 1,300 Earths, and then the Sun, which could hold 1.3 million.'],
+      odyssey: ['Endless Odyssey', 'Each time a new star system is built from the laws of physics: a star, its habitable zone and planets that obey Kepler, and then we visit its most striking worlds.'],
+      sizes: ['True to Scale', 'The planets and the Sun on one scale: from little Mercury to Jupiter, which could hold more than 1,300 Earths, and then the Sun, which could hold 1.3 million.'],
       follow: ['Following', 'The camera now rides this planet along its helix — click empty space or press Esc to return.'],
     },
     tele: 'Voyage telemetry', speed: 'Solar orbital speed', height: 'Height above disc', gtime: 'Galactic time elapsed',
-    dist: 'Distance travelled', lon: 'Galactic angle', moved: 'You moved since opening',
+    dist: 'Distance travelled', lon: 'Galactic angle', moved: 'Your distance since start',
     ly: 'ly', kly: 'k ly', myr: 'Myr', north: 'N', south: 'S',
     sun: 'Sun', sunD: '≈ 230 km/s around the galaxy', solar: 'Solar System', bh: 'Sagittarius A*', bhD: '4.3 million solar masses',
-    dir: 'Direction of Sun’s motion', today: 'Present day', ago: 'Myr ago',
+    dir: 'Direction of Sun’s motion', today: 'Present day', todayD: 'You are here', ago: (n) => `${n} Myr ago`,
     toastPause: 'Time paused', toastPlay: 'Time resumed', toastHud: 'HUD', toastFollow: 'Following: ',
     days: ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'],
     months: ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'],
@@ -150,6 +162,11 @@ const bi = () => S.language === 2;
 const canvas = $('gl');
 const gl = canvas.getContext('webgl2', { antialias: false, alpha: false, depth: true, stencil: false, premultipliedAlpha: false, powerPreference: 'high-performance', preserveDrawingBuffer: URLP.has('capture') });
 if (!gl) { $('fallback').hidden = false; $('hud').style.display = 'none'; return; }
+/* rough GPU class from the renderer string: 0 integrated / mobile, 1 mid, 2 discrete high-end */
+// (asked before any shader is queued: the answer is a round trip to the GPU process and would wait behind the builds)
+const GPU_NAME = (() => { try { const e = gl.getExtension('WEBGL_debug_renderer_info'); return e ? String(gl.getParameter(e.UNMASKED_RENDERER_WEBGL)) : ''; } catch (e) { return ''; } })();
+const GPU_TIER = /RTX|GTX 1[06-9]|GTX [2-9]|RX [5-9]\d{3}|Radeon Pro|Arc\(TM\) A|Apple M\d/i.test(GPU_NAME) ? 2 : /Intel.*(HD|UHD)|Mali|Adreno|PowerVR|SwiftShader|llvmpipe|Basic Render/i.test(GPU_NAME) ? 0 : 1;
+const KHR_PAR = gl.getExtension('KHR_parallel_shader_compile');   // lets the driver build programs in the background
 const HAS_FLOAT = !!gl.getExtension('EXT_color_buffer_float');
 const HDR_FMT = HAS_FLOAT ? { internal: gl.RGBA16F, type: gl.HALF_FLOAT } : { internal: gl.RGBA8, type: gl.UNSIGNED_BYTE };
 
@@ -210,7 +227,6 @@ function finishProgram({ p, b }) {
 const programs = (list) => list.map(([vs, fs]) => startProgram(vs, fs)).map(finishProgram);
 const SH = window.SH;
 const P = {
-  nebgen: program(SH.VS_FULL, SH.FS_NEBGEN),
   sky: program(SH.VS_FULL, SH.FS_SKY),
   skyStars: program(SH.VS_SKYSTARS, SH.FS_POINT),
   galaxy: program(SH.VS_GALAXY, SH.FS_GALAXY),
@@ -228,17 +244,57 @@ const P = {
   up: program(SH.VS_FULL, SH.FS_UP),
   comp: program(SH.VS_FULL, SH.FS_COMP),
 };
+/* the deep-sky painter is slow to build on a first visit: where the driver can, it builds in the background and the
+   sky is painted once it is ready (see nebula below) */
+// one build per layer (deep sky, Milky Way band), and the octave loops take their count from a uniform
+const nebSrc = (part) => SH.FS_NEBGEN.replace('#define PI', '#define NEB_PART ' + part + '\nuniform int uFbmOct;\n#define FBM_OCT uFbmOct\n#define PI');
+let nebJobs = null;
+P.nebgen = null;
+if (KHR_PAR) nebJobs = [0, 1].map((k) => startProgram(SH.VS_FULL, nebSrc(k)));
+else P.nebgen = [0, 1].map((k) => program(SH.VS_FULL, nebSrc(k)));
+function nebReady() {
+  if (P.nebgen) return true;
+  if (!nebJobs || nebJobs.some((j) => !gl.getProgramParameter(j.p, KHR_PAR.COMPLETION_STATUS_KHR))) return false;
+  try { P.nebgen = nebJobs.map((j) => finishProgram(j)); } catch (e) { console.warn(e); }
+  nebJobs = null; return !!P.nebgen;
+}
 /* planet bodies: one program per type. A light build is ready at once; the detailed build (8-octave noise, craters,
    relief) takes the driver several seconds the first time, so it is compiled in the background and swapped in when done. */
-const BODY_TYPES = [0, 1, 2, 3, 4, 5, 6, 7, 8];
-const bodySrc = (t, lite) => SH.FS_BODY.replace('#define PI', '#define BT ' + t + (lite ? '\n#define LITE 1' : '') + '\n#define PI');
-P.bodyT = programs(BODY_TYPES.map((t) => [SH.VS_BILL, bodySrc(t, true)]));
-P.body = P.bodyT[2];
-const KHR_PAR = gl.getExtension('KHR_parallel_shader_compile');
+const BODY_TYPES = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9];   // 9 = a generated world, painted from its own baked maps
+// light builds read the noise octave count from a uniform, so the Direct3D compiler keeps the loop instead of unrolling it
+const bodySrc = (t, lite) => SH.FS_BODY.replace('#define PI', '#define BT ' + t + (lite ? '\n#define LITE 1\nuniform int uFbmOct;\n#define FBM_OCT uFbmOct' : '') + '\n#define PI');
+/* On a first visit (empty shader cache) even the light builds take Direct3D ~15 s. Where the driver compiles in the
+   background they are started here and picked up when ready; a plain lit sphere stands in for each body until then. */
+let liteJobs = null, liteNext = 0, liteWait = 3;
+const LITE_ORDER = [8, 2, 4, 5, 3, 1, 0, 6, 7, 9];   // the Sun and the bright planets first, generated worlds last
+if (KHR_PAR) {
+  P.bodyMin = program(SH.VS_BILL, SH.FS_BODY_MIN);
+  liteJobs = BODY_TYPES.map(() => null);
+  P.bodyT = BODY_TYPES.map(() => null);
+  P.body = P.bodyMin;
+} else {
+  P.bodyT = programs(BODY_TYPES.map((t) => [SH.VS_BILL, bodySrc(t, true)]));
+  P.body = P.bodyT[2];
+}
 let fullJobs = null;
 function upgradeBodies() {
+  if (liteJobs) {
+    // one new build per frame: the driver prepares each on its main thread, and a burst of them froze the screen
+    if (liteWait > 0) { liteWait--; return; }
+    if (liteNext < LITE_ORDER.length) { const t = LITE_ORDER[liteNext++]; liteJobs[t] = startProgram(SH.VS_BILL, bodySrc(t, true)); return; }
+    let left = 0;
+    liteJobs.forEach((j, t) => {
+      if (!j) return;
+      if (!gl.getProgramParameter(j.p, KHR_PAR.COMPLETION_STATUS_KHR)) { left++; return; }
+      try { P.bodyT[t] = finishProgram(j); } catch (e) { console.warn(e); }
+      liteJobs[t] = null;
+    });
+    if (left) return;          // the detailed builds start once every light one is in
+    liteJobs = null; P.body = P.bodyT[2] || P.bodyMin;
+  }
   if (fullJobs === 'done' || S.quality === 0 || (!KHR_PAR && S.quality < 2)) return;
-  if (!fullJobs) { fullJobs = BODY_TYPES.map((t) => startProgram(SH.VS_BILL, bodySrc(t, false))); return; }
+  if (!fullJobs) { fullJobs = BODY_TYPES.map(() => null); fullJobs.next = 0; }
+  if (fullJobs.next < LITE_ORDER.length) { const t = LITE_ORDER[fullJobs.next++]; fullJobs[t] = startProgram(SH.VS_BILL, bodySrc(t, false)); return; }
   let left = 0;
   fullJobs.forEach((j, t) => {
     if (!j) return;
@@ -265,8 +321,9 @@ function makeVAO(attribs) {
   return vao;
 }
 
-/* ── background stars: a power-law of brightness, blackbody colours, more of them along the band ── */
-function blackbody(T) {    // approximate sRGB-ish colour of a blackbody, normalised to its brightest channel
+/* ── background stars: a luminosity function N(>F) ~ F^-1.2 (many faint, few bright), blackbody colours, more of them
+      along the band; the few brightest ("heroes") come first in the buffer and carry diffraction spikes ── */
+function blackbody(T) {    // approximate colour of a blackbody, normalised to its brightest channel, linear
   const t = T / 100;
   let r = t <= 66 ? 255 : 329.7 * Math.pow(t - 60, -0.1332);
   let g = t <= 66 ? 99.47 * Math.log(t) - 161.12 : 288.12 * Math.pow(t - 60, -0.0755);
@@ -276,25 +333,127 @@ function blackbody(T) {    // approximate sRGB-ish colour of a blackbody, normal
   return [Math.pow(r / m, 2.2), Math.pow(g / m, 2.2), Math.pow(b / m, 2.2)];
 }
 const sky = (() => {
-  const N = DESK ? 9000 : 15000, rnd = mulberry32(77);
+  const HEROES = DESK ? 6 : 9, N = DESK ? 7000 : 12000, rnd = mulberry32(77);
   const dir = new Float32Array(N * 3), col = new Float32Array(N * 3), par = new Float32Array(N * 3);
   for (let i = 0; i < N; i++) {
+    const hero = i < HEROES;
     let z;
-    if (rnd() < 0.42) { let u = 0; while (!u) u = rnd(); z = clamp(Math.sqrt(-2 * Math.log(u)) * Math.cos(TAU * rnd()) * 0.16, -1, 1); }
-    else z = rnd() * 2 - 1;                                   // 42 % of the stars crowd the band of the galaxy
+    if (rnd() < 0.45) { let u = 0; while (!u) u = rnd(); z = clamp(Math.sqrt(-2 * Math.log(u)) * Math.cos(TAU * rnd()) * 0.15, -1, 1); }
+    else z = rnd() * 2 - 1;
     const a = rnd() * TAU, r = Math.sqrt(1 - z * z);
     dir.set([r * Math.cos(a), z, r * Math.sin(a)], i * 3);
     const u = rnd();
-    const T = u < 0.45 ? 3000 + rnd() * 1800 : u < 0.78 ? 4800 + rnd() * 1400 : u < 0.93 ? 6200 + rnd() * 2500 : 9000 + rnd() * 16000;
+    // the brightest naked-eye stars are often hot blue giants or cool orange giants
+    const T = hero ? (rnd() < 0.55 ? 9000 + rnd() * 16000 : 3600 + rnd() * 1400)
+      : u < 0.45 ? 3000 + rnd() * 1800 : u < 0.78 ? 4800 + rnd() * 1400 : u < 0.93 ? 6200 + rnd() * 2500 : 9000 + rnd() * 16000;
     const c = blackbody(T);
-    const mag = Math.pow(rnd(), 7.0);                         // many faint, a few bright
-    const br = (0.10 + mag * 2.4) * (T > 9000 ? 1.25 : 1);
-    col.set([c[0] * br, c[1] * br, c[2] * br], i * 3);
-    const spike = mag > 0.55 ? clamp((mag - 0.55) / 0.45, 0, 1) : 0;
-    par.set([1.25 + mag * 2.6, rnd(), spike], i * 3);
+    const F = hero ? 14 + rnd() * 40 : Math.min(0.05 * Math.pow(Math.max(rnd(), 1e-4), -1 / 1.2), 10);
+    col.set(c, i * 3);
+    par.set([F, rnd(), hero ? 1 : 0], i * 3);
   }
-  return { vao: makeVAO([[0, dir, 3], [1, col, 3], [2, par, 3]]), count: N };
+  return { vao: makeVAO([[0, dir, 3], [1, col, 3], [2, par, 3]]), count: N, heroes: HEROES };
 })();
+const skyCount = () => sky.heroes + Math.round((sky.count - sky.heroes) * Math.pow(clamp(S.starDensity, 0, 100) / 100, 1.3));
+
+/* ── progressive bakes: weather maps and generated worlds are painted a few rows per frame, so nothing ever stalls ── */
+const bakes = [];
+function makeBakeTarget(w, h, srgb) {
+  const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t);
+  gl.texStorage2D(gl.TEXTURE_2D, 1 + Math.floor(Math.log2(Math.max(w, h))), srgb ? gl.SRGB8_ALPHA8 : gl.RGBA8, w, h);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.REPEAT); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+  const fbo = gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, fbo);
+  gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, t, 0);
+  gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+  return { tex: t, fbo, w, h };
+}
+/* the generators are big shaders: compiled only when first needed, in the background where the driver allows it,
+   so they never hold up the first frame */
+const GEN_SRC = { cloudgen: () => SH.FS_CLOUDGEN, worldgen: () => SH.FS_WORLDGEN }, genJobs = {};
+function genProg(k) {
+  if (P[k]) return P[k];
+  const j = genJobs[k] || (genJobs[k] = startProgram(SH.VS_FULL, GEN_SRC[k]()));
+  if (KHR_PAR && !gl.getProgramParameter(j.p, KHR_PAR.COMPLETION_STATUS_KHR)) return null;
+  try { P[k] = finishProgram(j); } catch (e) { console.warn(e); P[k] = 'failed'; }
+  return P[k];
+}
+const blankTex = (() => {
+  const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t);
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array([0, 0, 0, 255]));
+  return t;
+})();
+/* bake(kind, uniforms, w, h, srgb): a small preview as soon as the generator is ready, then the full size in the
+   background. Returns a handle whose .tex is always bindable, .ready once the preview is in, .done once the full map is. */
+function bake(kind, uni, w, h, srgb) {
+  const job = { kind, uni, srgb, full: null, prev: null, row: 0, w, h, ready: false, done: false, dead: false, tex: blankTex };
+  genProg(kind);
+  bakes.push(job);
+  return job;
+}
+function runRows(job, t, y0, rows) {
+  gl.bindFramebuffer(gl.FRAMEBUFFER, t.fbo); gl.viewport(0, 0, t.w, t.h);
+  gl.disable(gl.DEPTH_TEST); gl.disable(gl.BLEND); gl.enable(gl.SCISSOR_TEST); gl.scissor(0, y0, t.w, rows);
+  gl.bindVertexArray(emptyVAO); use(P[job.kind], Object.assign({ uSize: [t.w, t.h] }, job.uni)); gl.drawArrays(gl.TRIANGLES, 0, 3);
+  gl.disable(gl.SCISSOR_TEST); gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+}
+function finishBake(t) {
+  gl.bindTexture(gl.TEXTURE_2D, t.tex); gl.generateMipmap(gl.TEXTURE_2D);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+  const an = gl.getExtension('EXT_texture_filter_anisotropic');
+  if (an) gl.texParameterf(gl.TEXTURE_2D, an.TEXTURE_MAX_ANISOTROPY_EXT, Math.min(8, gl.getParameter(an.MAX_TEXTURE_MAX_ANISOTROPY_EXT)));
+}
+function freeBake(job) {
+  if (!job) return; job.dead = true;
+  [job.prev, job.full].forEach((t) => { if (t) { gl.deleteTexture(t.tex); gl.deleteFramebuffer(t.fbo); } });
+}
+function stepBakes() {     // ~0.2 Mpx of generator work per frame, shared by whatever is waiting
+  let budget = DESK ? 120000 : 220000;
+  for (let i = 0; i < bakes.length && budget > 0; i++) {
+    const job = bakes[i];
+    if (job.dead) { bakes.splice(i--, 1); continue; }
+    const pg = genProg(job.kind);
+    if (!pg) continue;
+    if (pg === 'failed') { bakes.splice(i--, 1); continue; }
+    if (!job.prev) {
+      const pv = job.prev = makeBakeTarget(Math.max(64, job.w >> 3), Math.max(32, job.h >> 3), job.srgb);
+      runRows(job, pv, 0, pv.h); finishBake(pv); job.tex = pv.tex; job.ready = true; budget -= pv.w * pv.h; continue;
+    }
+    if (!job.full) job.full = makeBakeTarget(job.w, job.h, job.srgb);
+    const rows = Math.max(8, Math.min(job.h - job.row, Math.floor(budget / job.w)));
+    runRows(job, job.full, job.row, rows); job.row += rows; budget -= rows * job.w;
+    if (job.row >= job.h) {
+      finishBake(job.full); job.tex = job.full.tex; job.done = true;
+      gl.deleteTexture(job.prev.tex); gl.deleteFramebuffer(job.prev.fbo); job.prev = null;
+      bakes.splice(i--, 1);
+    }
+  }
+}
+/* storms for a weather map, placed the way worldsmith's cloudStorms() does (MIT): mid-latitude lows in both
+   hemispheres, a few tropical cyclones over the warm belts. Spin sense follows the Coriolis force. */
+function stormSet(rnd, cyc, hur) {
+  const dir = (latDeg, lon) => { const a = latDeg * Math.PI / 180; return [Math.cos(a) * Math.cos(lon), Math.cos(a) * Math.sin(lon), Math.sin(a)]; };
+  const A = [], B = [];
+  for (const hemi of [1, -1]) {
+    const count = Math.round((3.2 + rnd() * 2.2) * cyc), lon0 = rnd() * TAU;
+    for (let i = 0; i < count && A.length < 40; i++) {
+      A.push(...dir(hemi * (36 + rnd() * 26), lon0 + (i / count) * TAU + (rnd() - 0.5) * 0.7), (0.15 + rnd() * 0.12));
+      B.push(hemi, 0, 0.55 + rnd() * 0.45, 0);
+    }
+  }
+  for (let m = 0; m < hur && A.length < 48; m++) {
+    const hemi = rnd() < 0.65 ? 1 : -1;
+    A.push(...dir(hemi * (10 + rnd() * 14), rnd() * TAU), 0.13 + rnd() * 0.07);
+    B.push(hemi, 0.07 + rnd() * 0.03, m === 0 ? 1 : 0.6 + rnd() * 0.3, 1);
+  }
+  return { uCycN: A.length / 4, uCyc: A, uCycB: B };
+}
+function bakeClouds(seed, cover, cyc, hur) {
+  const rnd = mulberry32(seed), w = DESK || GPU_TIER === 0 ? 1024 : 2048;
+  return bake('cloudgen', Object.assign({ uSeed: (seed % 997) * 0.731, uCover: cover }, stormSet(rnd, cyc, hur)), w, w / 2, false);
+}
+let earthWx = null;
+if (S.photoMaps) setTimeout(() => { try { wantMaps(); } catch (e) { /* maps arrive later */ } }, 300);
+const wantWeather = () => { if (!earthWx) earthWx = bakeClouds(7, 0.46, 1.0, 2); };
 
 /* ── the Milky Way ── */
 let galaxy = null;
@@ -452,7 +611,7 @@ const nebula = (() => {
     galP.push(rnd() * TAU, 0.25 + rnd() * 0.7, i === 0 ? 0.30 : 0.14 + rnd() * 0.14, rnd() < 0.75 ? 1 : 0);
   }
   const core = [Math.cos(THETA0 + Math.PI), 0, Math.sin(THETA0 + Math.PI)];   // toward the galactic centre from the Sun
-  const uni = { uNebD: nebD, uNebP: nebP, uNebC: nebC, uGalD: galD, uGalP: galP, uCore: core };
+  const uni = { uNebD: nebD, uNebP: nebP, uNebC: nebC, uGalD: galD, uGalP: galP, uCore: core, uGalN: galD.length / 4, uNebN: nebD.length / 4, uFbmOct: 5 };
   const make = (w, h) => {
     const mk = () => {
       const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t);
@@ -461,19 +620,21 @@ const nebula = (() => {
       gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.REPEAT); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
       return t;
     };
-    const a = mk(), b = mk(), fbo = gl.createFramebuffer();
-    gl.bindFramebuffer(gl.FRAMEBUFFER, fbo);
-    gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, a, 0);
-    gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT1, gl.TEXTURE_2D, b, 0);
-    gl.drawBuffers([gl.COLOR_ATTACHMENT0, gl.COLOR_ATTACHMENT1]);
+    const a = mk(), b = mk();
+    const fbo = [a, b].map((x) => {          // one target per layer, painted by its own build
+      const f = gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, f);
+      gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, x, 0);
+      return f;
+    });
     gl.bindFramebuffer(gl.FRAMEBUFFER, null);
     return { tex: a, band: b, fbo, w, h, row: 0 };
   };
   const bakeRows = (t, rows) => {
-    gl.bindFramebuffer(gl.FRAMEBUFFER, t.fbo); gl.viewport(0, 0, t.w, t.h);
+    gl.viewport(0, 0, t.w, t.h);
     gl.disable(gl.DEPTH_TEST); gl.disable(gl.BLEND); gl.enable(gl.SCISSOR_TEST);
     gl.scissor(0, t.row, t.w, rows);
-    gl.bindVertexArray(emptyVAO); use(P.nebgen, Object.assign({ uSize: [t.w, t.h] }, uni)); gl.drawArrays(gl.TRIANGLES, 0, 3);
+    gl.bindVertexArray(emptyVAO);
+    t.fbo.forEach((f, k) => { gl.bindFramebuffer(gl.FRAMEBUFFER, f); use(P.nebgen[k], Object.assign({ uSize: [t.w, t.h] }, uni)); gl.drawArrays(gl.TRIANGLES, 0, 3); });
     gl.disable(gl.SCISSOR_TEST); gl.bindFramebuffer(gl.FRAMEBUFFER, null);
     t.row += rows;
   };
@@ -484,16 +645,18 @@ const nebula = (() => {
     });
   };
   // a small preview right away, then the full size a few rows per frame
-  const prev = make(512, 256); bakeRows(prev, 256); finish(prev);
-  let full = null;
+  const prev = make(512, 256);
+  let full = null, prevDone = false;
+  const paintPrev = () => { if (!prevDone && nebReady()) { bakeRows(prev, 256); finish(prev); prevDone = true; } return prevDone; };
+  paintPrev();
   const out = { tex: prev.tex, band: prev.band, done: false };
   out.step = () => {
-    if (out.done) return;
+    if (out.done || !paintPrev()) return;
     if (!full) { const fw = DESK || GPU_TIER === 0 ? 2048 : 4096; full = make(fw, fw / 2); }
     bakeRows(full, Math.max(16, Math.round(262144 / full.w)));   // ~0.26 Mpx per frame
     if (full.row >= full.h) {
       finish(full); out.tex = full.tex; out.band = full.band; out.done = true;
-      gl.deleteTexture(prev.tex); gl.deleteTexture(prev.band); gl.deleteFramebuffer(prev.fbo); gl.deleteFramebuffer(full.fbo);
+      gl.deleteTexture(prev.tex); gl.deleteTexture(prev.band); prev.fbo.concat(full.fbo).forEach((f) => gl.deleteFramebuffer(f));
     }
   };
   return out;
@@ -501,12 +664,10 @@ const nebula = (() => {
 
 let W = 1, Hh = 1, pxScale = 1, scene = null, bloom = [];
 const MAX_PIXELS = 3840 * 2160;
-/* rough GPU class from the renderer string: 0 integrated / mobile, 1 mid, 2 discrete high-end */
-const GPU_NAME = (() => { try { const e = gl.getExtension('WEBGL_debug_renderer_info'); return e ? String(gl.getParameter(e.UNMASKED_RENDERER_WEBGL)) : ''; } catch (e) { return ''; } })();
-const GPU_TIER = /RTX|GTX 1[06-9]|GTX [2-9]|RX [5-9]\d{3}|Radeon Pro|Arc\(TM\) A|Apple M\d/i.test(GPU_NAME) ? 2 : /Intel.*(HD|UHD)|Mali|Adreno|PowerVR|SwiftShader|llvmpipe|Basic Render/i.test(GPU_NAME) ? 0 : 1;
 let drs = GPU_TIER === 0 ? 0.7 : 1, fixedSize = null;   // dynamic resolution scale (auto performance) and export override
 function resize() {
   const iw = window.innerWidth, ih = window.innerHeight;
+  if (!(iw >= 2 && ih >= 2) && scene && !fixedSize) return;   // a hidden or minimised window reports 0×0: keep the last good size
   const portrait = iw < ih * 0.8;
   document.documentElement.style.setProperty('--s', (portrait ? clamp(iw / 520, 0.62, 1.1) : clamp(ih / 1080, 0.7, 2.2)).toFixed(3));
   document.body.classList.toggle('portrait', portrait);
@@ -608,13 +769,14 @@ const cam = {
 let activeShot = 1, directorIdx = 0, shotTimer = 0;
 
 function currentShotId() { return S.viewMode === 0 ? DIRECTOR_ORDER[directorIdx % DIRECTOR_ORDER.length] : S.viewMode; }
-let fade = 1, fadeDir = 0, pendingShot = -1, dipCb = null;
+let fade = 1, fadeDir = 0, pendingShot = -1, dipCb = null, skyDim = 1;
 function dip(cb) { if (fadeDir) return false; fadeDir = -1; pendingShot = -2; dipCb = cb; return true; }
 function setShot(id, instant) {
   if (!instant && storyOf(id) !== storyOf(activeShot)) { pendingShot = id; fadeDir = -1; shotTimer = 0; return; }   // cut through black
   activeShot = id; shotTimer = 0; cam.storyDist = 1;
   document.body.classList.toggle('story', !!storyOf(id));
-  if (storyOf(id)) instant = true;
+  // a story owns the camera: a planet clicked during the fade-out must not drag the view off to that planet
+  if (storyOf(id)) { instant = true; cam.followIdx = -1; cam.follow.snap(0); }
   cam.userYaw *= 0.0; cam.userPitch = 0; cam.zoom = 0;
   updateCaption(true);
   updateModeButtons();
@@ -627,6 +789,8 @@ function setShot(id, instant) {
   }
 }
 
+/* how long the director stays on the current shot: a story such as the odyssey may ask for its own length */
+function directorHold() { const st = storyOf(activeShot), h = st && window.OLX_STORIES && window.OLX_STORIES.hold ? window.OLX_STORIES.hold(st) : 0; return h || S.directorInterval; }
 function expK(dt, rate) { return 1 - Math.exp(-dt * rate); }
 
 function updateSim(dt) {
@@ -640,7 +804,11 @@ function updateSim(dt) {
   // director
   if (S.viewMode === 0 && cam.followIdx < 0) {
     shotTimer += dt;
-    if (shotTimer > S.directorInterval) { directorIdx = (directorIdx + 1) % DIRECTOR_ORDER.length; setShot(DIRECTOR_ORDER[directorIdx]); }
+    if (shotTimer > directorHold()) {
+      directorIdx = (directorIdx + 1) % DIRECTOR_ORDER.length;
+      if (directorIdx === 0 && S.directorShuffle) { DIRECTOR_ORDER = directorBase(); if (DIRECTOR_ORDER[0] === activeShot && DIRECTOR_ORDER.length > 1) [DIRECTOR_ORDER[0], DIRECTOR_ORDER[1]] = [DIRECTOR_ORDER[1], DIRECTOR_ORDER[0]]; }
+      setShot(DIRECTOR_ORDER[directorIdx]);
+    }
   } else shotTimer += dt;
   const shot = SHOTS[activeShot];
 
@@ -743,7 +911,7 @@ function computeCamera(F) {
 }
 
 /* ───────────────────────── rendering ───────────────────────── */
-function hexToRgb(h) { const n = parseInt(String(h).replace('#', '').slice(0, 6), 16) || 0xf5b94a; return [(n >> 16 & 255) / 255, (n >> 8 & 255) / 255, (n & 255) / 255]; }
+function hexToRgb(h) { const n = parseInt(String(h).replace('#', '').slice(0, 6), 16) || 0x64d2ff; return [(n >> 16 & 255) / 255, (n >> 8 & 255) / 255, (n & 255) / 255]; }
 function hsl(h, s, l) { const f = (n) => { const k = (n + h * 12) % 12, a = s * Math.min(l, 1 - l); return l - a * Math.max(-1, Math.min(k - 3, 9 - k, 1)); }; return [f(0), f(8), f(4)]; }
 function trailColor(i) {
   if (S.trailColor === 1) return hsl(i / 8 * 0.85, 0.9, 0.6);
@@ -839,7 +1007,7 @@ function hideIdleMoonLabels() {
 /* atmospheres: [thickness, scale height share, strength, aerosol g], molecular and aerosol optical depth (r, g, b) */
 const ATMOS = {
   1: [0.050, 0.30, 2.2, 0.55, [0.30, 0.26, 0.16], [0.55, 0.48, 0.32]],     // Venus: thick sulphuric haze
-  2: [0.034, 0.22, 2.6, 0.76, [0.10, 0.24, 0.58], [0.035, 0.035, 0.035]],   // Earth: blue Rayleigh limb, white aerosols
+  2: [0.045, 0.20, 1.9, 0.76, [0.10, 0.24, 0.58], [0.03, 0.03, 0.03]],   // Earth: blue Rayleigh limb, white aerosols
   3: [0.022, 0.30, 2.0, 0.70, [0.010, 0.012, 0.018], [0.16, 0.09, 0.05]],   // Mars: thin, butterscotch dust
   4: [0.018, 0.30, 1.6, 0.60, [0.04, 0.05, 0.07], [0.07, 0.06, 0.045]],      // Jupiter
   5: [0.020, 0.30, 1.6, 0.60, [0.04, 0.05, 0.06], [0.09, 0.08, 0.05]],       // Saturn
@@ -852,7 +1020,8 @@ function drawBody(center, R, type, extra) {
   const pxR = R * cam.focal / d;
   if (pxR < 0.35) return pxR;
   const cv = mulPoint(cam.view, center);
-  const air = (S.atmospheres && S.planetStyle === 0 && !(extra && extra.uMoonTint) && ATMOS[type]) || null;
+  let air = (S.atmospheres && S.planetStyle === 0 && !(extra && extra.uMoonTint) && ATMOS[type]) || null;
+  if (extra && 'atm' in extra) air = (S.atmospheres && S.planetStyle === 0 && extra.atm) || null;   // a generated world brings its own air, or none
   const Rq = air ? R * (1 + air[0]) : R;                    // the quad must also cover the air around the limb
   let q = Rq * d / Math.sqrt(Math.max(d * d - Rq * Rq, 1e-6)) * 1.06 + 2.5 * d / cam.focal;
   {  // off-axis a sphere projects to an ellipse wider than R: size the quad from the true silhouette, or its sides get cut
@@ -861,12 +1030,28 @@ function drawBody(center, R, type, extra) {
     else q = Math.max(q, R * 40);
   }
   const bodyP = P.bodyT[type] || P.body;
+  const world = extra && extra.world;
   use(bodyP, Object.assign({
     uView: cam.view, uProj: cam.proj, uCenter: center, uQuad: q, uCenterV: cv, uR: R, uFocal: cam.focal,
     uTime: sim.realTime, uType: type, uStyle: S.planetStyle, uAudio: sim.audio,
     uLod: clamp((pxR - 22) / 200, 0, 1) * [0.5, 1, 1, 1][S.quality], uMap: 0, uMap2: 1, uUseMap: 0, uMoonTint: [0, 0, 0],
     uAtm: air ? [air[0], air[1], air[2], air[3]] : [0, 0, 0, 0], uAtmBeta: air ? air[4] : [0, 0, 0], uAtmMie: air ? air[5] : [0, 0, 0],
+    uClouds: 2, uCloudAmt: 0, uCloudRot: sim.realTime * 0.0012, uWorldKind: world ? world.kind : 0,
+    uLightTint: [1, 1, 1], uRingSeed: 0, uGlow: [0, 0, 0], uFbmOct: 5,
   }, extra));
+  if (type === 2 && S.weather && S.planetStyle === 0 && pxR > 3) {
+    wantWeather();
+    gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, earthWx.tex); gl.activeTexture(gl.TEXTURE0);
+    if (bodyP.u.uCloudAmt) gl.uniform1f(bodyP.u.uCloudAmt.loc, 1);
+  }
+  if (world && S.planetStyle === 0) {
+    gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, world.map.tex);
+    if (world.wx) { gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, world.wx.tex); gl.activeTexture(gl.TEXTURE0); }
+    if (bodyP.u.uUseMap) gl.uniform1f(bodyP.u.uUseMap.loc, 1);
+    if (bodyP.u.uCloudAmt) gl.uniform1f(bodyP.u.uCloudAmt.loc, world.wx ? world.clouds : 0);
+    gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+    return pxR;
+  }
   if (S.photoMaps && S.planetStyle === 0 && pxR > 3) {
     wantMaps();
     const m = maps[MAP_NAMES[type]], n = maps.earth_night;
@@ -892,7 +1077,8 @@ function render() {
   const sunPos = v3.sub(F.Sun, v3.mul(F.nF, fabricDepth([0, 0]) * cam.fabric));
   const sunScale = 1 + (S.planetScale - 1) * 0.5;
 
-  if (S.background === 0) nebula.step();   // bakes a few rows of the deep sky into its own target: before the scene target is bound
+  if (S.background === 0) nebula.step();
+  stepBakes();   // bakes a few rows of the deep sky into its own target: before the scene target is bound
   gl.bindFramebuffer(gl.FRAMEBUFFER, scene.fbo);
   gl.viewport(0, 0, W, Hh);
   gl.clearColor(0, 0, 0, 1); gl.clearDepth(1);
@@ -913,14 +1099,16 @@ function render() {
   gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE);
   if (S.background < 2) {
     gl.bindVertexArray(sky.vao);
-    use(P.skyStars, { uView: cam.view, uProj: cam.proj, uTime: sim.realTime, uScale: Math.max(1, pxScale) });
-    gl.drawArrays(gl.POINTS, 0, sky.count);
+    const want = storyOf(activeShot) && window.OLX_STORIES && window.OLX_STORIES.skyDim ? window.OLX_STORIES.skyDim : 1;
+    skyDim += (want - skyDim) * expK(sim.dtReal || 0.016, 1.5);
+    use(P.skyStars, { uView: cam.view, uProj: cam.proj, uTime: sim.realTime, uScale: Math.max(1, pxScale), uGain: (0.55 + 0.45 * S.starDensity / 100) * skyDim });
+    gl.drawArrays(gl.POINTS, 0, skyCount());
     gl.bindVertexArray(emptyVAO);
   }
 
   const story = storyOf(activeShot);
   if (story && window.OLX_STORIES) {
-    screenPlanets.length = 0;
+    screenPlanets.length = 0; hideMainLabels();
     window.OLX_STORIES.draw(story, { fwd, right, up, accent, W, Hh, pxScale, dt: sim.paused ? 0 : (sim.dtReal || 0.016) * S.timeSpeed });
     gl.bindVertexArray(emptyVAO);
   } else {
@@ -975,7 +1163,7 @@ function render() {
   gl.depthMask(false);
   ringJobs.forEach((j) => {
     const p = PLANETS[j.i];
-    use(P.ring, { uVP: cam.vp, uCenter: j.pos, uA1: j.b.a1, uA2: j.b.a2, uR: j.R, uOut: p.ring, uSun: sunPos, uCam: cam.eye, uN: j.b.axis,
+    use(P.ring, { uLightTint: [1, 1, 1], uRingSeed: 0, uVP: cam.vp, uCenter: j.pos, uA1: j.b.a1, uA2: j.b.a2, uR: j.R, uOut: p.ring, uSun: sunPos, uCam: cam.eye, uN: j.b.axis,
       uType: j.i, uStyle: S.planetStyle, uTint: trailColor(j.i) });
     gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
   });
@@ -983,7 +1171,7 @@ function render() {
   // ── galaxy ──
   gl.blendFunc(gl.ONE, gl.ONE);
   gl.bindVertexArray(galaxy.vao);
-  const galU = { uVP: cam.vp, uRot: sim.galRot, uFocal: cam.focal, uTime: sim.realTime, uGain: 1.0 + sim.audio * 0.45, uMaxStar: 4.5, uClear: clamp((1100 - v3.len(cam.eye)) / 600, 0, 1), uPx: Math.max(0.75, pxScale) };
+  const galU = { uVP: cam.vp, uRot: sim.galRot, uFocal: cam.focal, uTime: sim.realTime, uGain: (1.0 + sim.audio * 0.45) * lerp(0.15 + 0.5 * S.starDensity / 100, 1, clamp((cam.dist - 150) / 900, 0, 1)), uMaxStar: 4.5, uClear: clamp((1100 - v3.len(cam.eye)) / 600, 0, 1), uPx: Math.max(0.75, pxScale) };
   use(P.galaxy, galU);
   gl.drawArrays(gl.POINTS, 0, galaxy.nAdd);
   gl.blendFunc(gl.ZERO, gl.ONE_MINUS_SRC_ALPHA);
@@ -1133,11 +1321,17 @@ function setLabelText() {
   labels.bh.querySelector('.d').textContent = l.bhD;
   labels.arrow.querySelector('.tx').textContent = both ? `${T.ar.dir} · ${en.dir}` : l.dir;
   labels.today.querySelector('.n').textContent = both ? `${T.ar.today} · ${en.today}` : l.today;
-  labels.today.querySelector('.d').textContent = '0 ' + l.ago;
+  labels.today.querySelector('.d').textContent = both ? `${T.ar.todayD} · ${en.todayD}` : l.todayD;
   EVENTS.forEach((e, i) => {
     labels.events[i].querySelector('.n').textContent = S.language === 1 ? e.en : both ? `${e.ar} · ${e.en}` : e.ar;
-    labels.events[i].querySelector('.d').textContent = `${e.myr} ${l.ago}`;
+    labels.events[i].querySelector('.d').textContent = l.ago(e.myr);
   });
+}
+// a story draws its own labels: the solar-system ones must go fully dark, not freeze at the alpha of the last frame
+// before the cut (they used to linger at ~3% over every story)
+function hideMainLabels() {
+  const all = [...labels.planets, labels.sun, labels.bh, labels.arrow, labels.today, ...labels.events, ...Object.values(moonLabels)];
+  for (const el of all) if (el.style.opacity !== '0' || el._n) { el.style.opacity = 0; el._n = null; }
 }
 function place(el, p, alpha, dx, dy, center) {
   el._n = p ? { x: p.x / window.innerWidth, y: p.y / window.innerHeight, a: alpha } : null;
@@ -1184,7 +1378,8 @@ function updateLabels(F, sunPos) {
     const pos = frameAt(th).Sun;
     place(labels.events[i], project(vp, pos), extA, 0, 0, true);
     if (i === 0) {
-      labels.today.querySelector('.d').textContent = `${gMyr.toFixed(1)} ${l.myr} →`;
+      const x = gMyr.toFixed(1);   // the present-day marker counts the simulated time that has passed since it
+      labels.today.querySelector('.d').textContent = gMyr < 0.05 ? l.todayD : S.language === 1 ? `${x} Myr since then` : `مرّ عليه ${x} مليون سنة`;
     }
   });
   place(labels.today, project(vp, frameAt(THETA0).Sun), extA, 0, 0, true);
@@ -1201,7 +1396,7 @@ function applyLanguage() {
   $('teleTitle').textContent = bi() ? `${T.ar.tele} · ${T.en.tele}` : l.tele;
   buildModes(); buildLegend(); buildTelemetry(); setLabelText(); updateCaption(true);
 }
-const MODE_ICONS = ['🎬', '🌀', '〰', '🌌', '⚫', '🫧', '🕸', '🖱', '✦', '🔴', '💥', '☯', '🕳', '✶', '📏', '🌅'];
+const MODE_ICONS = ['🎬', '🌀', '〰', '🌌', '⚫', '🫧', '🕸', '🖱', '✦', '🔴', '💥', '☯', '🕳', '✶', '📏', '🌅', '🧭'];
 let modeTab = 0;
 function buildModes() {
   const l = L(), el = $('modes');
@@ -1256,16 +1451,17 @@ function buildTelemetry() {
 }
 let lastCaption = '';
 function updateCaption(force) {
-  const l = L();
   const id = cam.followIdx >= 0 ? 'follow' : SHOTS[activeShot].id;
-  const key = id + S.language + cam.followIdx;
+  const dc = window.OLX_STORIES && window.OLX_STORIES.caption, dyn = id !== 'follow' && dc && dc.id === id ? dc : null;
+  const key = id + S.language + cam.followIdx + (dyn ? '#' + dyn.v : '');
   if (!force && key === lastCaption) return;
   lastCaption = key;
   const cap = $('caption');
-  let name = l.shots[id][0], desc = l.shots[id][1];
+  const ar = dyn ? dyn.ar : T.ar.shots[id], en = dyn ? dyn.en : T.en.shots[id], cur = S.language === 1 ? en : ar;
+  let name = cur[0];
   if (id === 'follow') { const p = PLANETS[cam.followIdx]; name += ' — ' + (S.language === 1 ? p.en : p.ar); }
-  $('shotName').textContent = bi() ? `${T.ar.shots[id][0]}${id === 'follow' ? ' — ' + PLANETS[cam.followIdx].ar : ''}` : name;
-  $('shotDesc').innerHTML = bi() ? `${T.ar.shots[id][1]}<span class="en">${T.en.shots[id][1]}</span>` : desc;
+  $('shotName').textContent = bi() ? `${ar[0]}${id === 'follow' ? ' — ' + PLANETS[cam.followIdx].ar : ''}` : name;
+  $('shotDesc').innerHTML = bi() ? `${ar[1]}<span class="en">${en[1]}</span>` : cur[1];
   const idx = cam.followIdx >= 0 ? '◉' : String(activeShot).padStart(2, '0');
   $('shotIndex').textContent = S.viewMode === 0 ? `DIRECTOR · SHOT ${idx}` : `VIEW ${idx}`;
   cap.classList.remove('swap'); void cap.offsetWidth; cap.classList.add('swap');
@@ -1275,7 +1471,7 @@ let hudTimer = 1, fpsAcc = 0, fpsN = 0, fps = 60;
 function updateHud(dt) {
   fpsAcc += dt; fpsN++;
   hudTimer += dt;
-  $('shotProgress').style.width = (S.viewMode === 0 && cam.followIdx < 0 ? clamp(shotTimer / S.directorInterval, 0, 1) * 100 : 100) + '%';
+  $('shotProgress').style.width = (S.viewMode === 0 && cam.followIdx < 0 ? clamp(shotTimer / directorHold(), 0, 1) * 100 : 100) + '%';
   if (hudTimer < 0.2) return;
   hudTimer = 0;
   if (fpsAcc > 1) { fps = fpsN / fpsAcc; fpsAcc = 0; fpsN = 0; }
@@ -1421,11 +1617,17 @@ window.livelyPropertyListener = function (name, val) {
     case 'background': S.background = clamp(n | 0, 0, 2); break;
     case 'quality': S.quality = clamp(n | 0, 0, 3); buildGalaxy(); break;
     case 'renderScale': S.renderScale = clamp(n / 100, 0.3, 2); resize(); break;
-    case 'directorStories': S.directorStories = bool(val); DIRECTOR_ORDER = S.directorStories ? DIRECTOR_ALL : DIRECTOR_SOLAR; directorIdx = 0; if (S.viewMode === 0) setShot(DIRECTOR_ORDER[0]); break;
+    case 'directorStories': S.directorStories = bool(val); DIRECTOR_ORDER = directorBase(); directorIdx = 0; if (S.viewMode === 0) setShot(DIRECTOR_ORDER[0]); break;
     case 'autoPerf': S.autoPerf = bool(val); if (!S.autoPerf) { drs = 1; resize(); } break;
     case 'photoMaps': S.photoMaps = bool(val); break;
     case 'showMoons': S.showMoons = bool(val); break;
     case 'atmospheres': S.atmospheres = bool(val); break;
+    case 'starDensity': S.starDensity = clamp(n, 0, 100); break;
+    case 'weather': S.weather = bool(val); break;
+    case 'directorShuffle': S.directorShuffle = bool(val); DIRECTOR_ORDER = directorBase(); directorIdx = Math.max(0, DIRECTOR_ORDER.indexOf(activeShot)); break;
+    case 'journeyMode': S.journeyMode = clamp(n | 0, 0, 2); if (window.OLX_STORIES && window.OLX_STORIES.regen) window.OLX_STORIES.regen(); break;
+    case 'journeySeed': S.journeySeed = clamp(Math.round(n), 1, 9999); if (S.journeyMode === 2 && window.OLX_STORIES && window.OLX_STORIES.regen) window.OLX_STORIES.regen(); break;
+    case 'chapterLength': S.chapterLength = clamp(n, 8, 60); break;
     case 'toneMap': S.toneMap = clamp(n | 0, 0, 1); break;
     case 'resolution': S.resolution = clamp(n | 0, 0, 4); drs = S.resolution ? 1 : GPU_TIER === 0 ? 0.7 : 1; resize(); break;
     case 'fpsLimit': S.fpsLimit = clamp(n | 0, 0, 2); break;
@@ -1467,7 +1669,9 @@ function frame(now) {
   const cap = [30, 60, 0][S.fpsLimit];
   if (cap && now - lastDraw < 1000 / cap - 1.5) return;
   lastDraw = now;
-  const dt = Math.min((now - last) / 1000, 0.1);
+  // some hosts hand the first frame a timestamp older than the page clock: a negative step would run the
+  // simulation backwards and freeze the HUD timer for as long as the gap, so never step below zero
+  const dt = clamp((now - last) / 1000, 0, 0.1);
   last = now;
   updateSim(dt);
   render();
@@ -1511,6 +1715,6 @@ if (URLP.has('t')) { const t = +URLP.get('t'); for (let i = 0; i < t * 30; i++) 
 window.__olx = { S, sim, cam, setShot, selectMode, followPlanet, gl, program, use, P, emptyVAO, drawBody, basisMat, mulPoint, mulDir, v3, project,
   fabricMesh, T, SHOTS, labelLayer, hooks, render, resize, canvas, clamp, lerp, PLANETS,
   size: () => [W, Hh], shot: () => activeShot, fade: () => fade, lang: () => S.language,
-  setFixedSize: (sz) => { fixedSize = sz; resize(); }, dip, maps, nebula, renderNow: () => { updateSim(0); render(); }, step: (dt) => { updateSim(dt); render(); } };
+  setFixedSize: (sz) => { fixedSize = sz; resize(); }, dip, maps, nebula, bake, freeBake, bakeClouds, blackbody, mulberry32, ATMOS, desk: DESK, tier: () => GPU_TIER, renderNow: () => { updateSim(0); render(); }, step: (dt) => { updateSim(dt); render(); } };
 requestAnimationFrame(frame);
 })();

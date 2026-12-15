@@ -21,9 +21,10 @@
   Object.keys(PROPS).forEach((k) => { PV[k] = PROPS[k].value; });
 
   const GROUPS = [
-    { ar: 'المشهد والحركة', en: 'Scene & motion', keys: ['language', 'viewMode', 'directorStories', 'directorInterval', 'timeSpeed', 'sunVelocity', 'orbitModel', 'waveAmplitude', 'waveCount'] },
-    { ar: 'المسارات والكواكب', en: 'Trails & planets', keys: ['trailLength', 'trailStyle', 'trailColor', 'planetStyle', 'photoMaps', 'showMoons', 'atmospheres', 'planetScale'] },
-    { ar: 'المظهر', en: 'Look', keys: ['accent', 'background', 'bloom', 'exposure', 'toneMap', 'cinematicFx', 'heliosphere', 'showLabels', 'showDropLines', 'showExtinctions', 'showGalaxyGrid'] },
+    { ar: 'المشهد والحركة', en: 'Scene & motion', keys: ['language', 'viewMode', 'directorStories', 'directorInterval', 'directorShuffle', 'timeSpeed', 'sunVelocity', 'orbitModel', 'waveAmplitude', 'waveCount'] },
+    { ar: 'رحلة لا تتكرر', en: 'Endless Odyssey', keys: ['journeyMode', 'journeySeed', 'chapterLength'] },
+    { ar: 'المسارات والكواكب', en: 'Trails & planets', keys: ['trailLength', 'trailStyle', 'trailColor', 'planetStyle', 'photoMaps', 'showMoons', 'atmospheres', 'weather', 'planetScale'] },
+    { ar: 'المظهر', en: 'Look', keys: ['accent', 'background', 'starDensity', 'bloom', 'exposure', 'toneMap', 'cinematicFx', 'heliosphere', 'showLabels', 'showDropLines', 'showExtinctions', 'showGalaxyGrid'] },
     { ar: 'الواجهة والتفاعل', en: 'Interface', keys: ['hudLayout', 'hudOpacity', 'showClock', 'showTools', 'sound', 'volume', 'audioReactive', 'mouseParallax'] },
     { ar: 'الأداء', en: 'Performance', keys: ['resolution', 'autoPerf', 'quality', 'renderScale', 'fpsLimit'] },
   ];
@@ -104,7 +105,7 @@
   function isOn(v) { return v === true || v === 'true' || v === 'True' || v === 1 || v === '1'; }
   function hex6(v) {
     const s = String(v || '').trim();
-    return /^#[0-9a-f]{6}/i.test(s) ? s.slice(0, 7).toLowerCase() : '#f5b94a';
+    return /^#[0-9a-f]{6}/i.test(s) ? s.slice(0, 7).toLowerCase() : '#64d2ff';
   }
 
   function buildControl(key) {
@@ -140,7 +141,7 @@
       input.type = 'color';
       row.innerHTML = `<label class="set-lab">${label(p.text)}</label>`;
       const sw = document.createElement('div'); sw.className = 'set-colors';
-      ['#f5b94a', '#7fdcff', '#b48cff', '#ff7a8a', '#7dffb5', '#ffffff'].forEach((c) => {
+      ['#64d2ff', '#f5b94a', '#b48cff', '#ff7a8a', '#7dffb5', '#ffffff'].forEach((c) => {
         const b = document.createElement('button'); b.type = 'button'; b.className = 'chip'; b.style.background = c; b.title = c;
         b.addEventListener('click', () => { input.value = c; setFromPanel(key, c); });
         sw.appendChild(b);
