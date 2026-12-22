@@ -344,7 +344,7 @@ void main(){
     a *= smoothstep(0.5, 4.0, w);
     size = clamp(size, mn, uMaxStar * uPx);
   } else {
-    a *= smoothstep(25.0, 220.0, w);
+    a *= smoothstep(25.0, 220.0, w) * mix(1.0, 0.5, uClear);   // from inside the disc hundreds of clouds line up: kept low, so the band stays a backdrop
     if (size > 340.0 * uPx) a *= (340.0 * uPx) / size;
     size = clamp(size, 2.0, 340.0 * uPx);
   }
@@ -403,7 +403,7 @@ void main(){
         dc = mix(dc, cool, smoothstep(0.35, 1.0, x01));
         vec3 vel = normalize(vec3(-x.z, 0.0, x.x)) * sqrt(0.5 / rr);
         float dop = 1.0 / max(0.2, 1.0 - dot(vel, -normalize(v)) * 1.4);
-        float I = temp * (0.45 + 0.75 * swirl) * rings * pow(dop, 2.6) * 1.7 * uBoost;
+        float I = temp * (0.45 + 0.75 * swirl) * rings * pow(dop, 2.6) * 1.25 * uBoost;
         float edge = smoothstep(0.0, 0.06, x01) * smoothstep(1.0, 0.7, x01);
         float da = clamp(edge * (0.55 + 0.45 * swirl) * 0.9, 0.0, 1.0);
         col += (1.0 - a) * dc * I * da;
@@ -414,7 +414,7 @@ void main(){
     p = pn;
   }
   float ring = exp(-pow((minR - 1.55) * 5.0, 2.0));
-  col += (1.0 - a) * vec3(1.0, 0.78, 0.5) * ring * 0.9 * uBoost;
+  col += (1.0 - a) * vec3(1.0, 0.78, 0.5) * ring * 0.7 * uBoost;
   col += (1.0 - a) * vec3(1.0, 0.6, 0.3) * exp(-minR * 0.6) * 0.08;
   o = vec4(col, a);
   gl_FragDepth = a > 0.5 ? uDepth : 1.0;
@@ -436,7 +436,7 @@ const FS_BODY = H + NOISE + `
 in vec3 vPos; out vec4 o;
 uniform mat4 uView, uProj; uniform vec3 uCenterV; uniform float uR, uFocal, uSpin, uTime, uEmis, uAudio;
 uniform mat3 uBasis; uniform int uStyle; uniform vec3 uColor, uSunV, uRingN; uniform vec2 uRingR;
-uniform vec3 uLightTint, uGlow; uniform float uRingSeed;   // star colour (0 = white), thermal glow of hot giants, generated rings (0 = none)
+uniform vec3 uLightTint, uGlow; uniform float uRingSeed, uNight;   // star colour (0 = white), thermal glow of hot giants, generated rings (0 = none), city lights
 // one program per body type (BT set by the engine): a single shader with every surface compiled far too slowly on Direct3D
 #ifdef BT
 #define uType BT
@@ -711,7 +711,7 @@ void main(){
     col *= 1.0 - 0.72 * spot;
     col *= uEmis * (1.0 + uAudio * 0.6);
     if (uUseMap > 0.5) {
-      vec3 t = mapAt(uMap, p);
+      vec3 t = mapAt(uMap, p); t *= mix(vec3(1.0), vec3(0.84, 0.62, 0.42), smoothstep(0.30, 0.95, t.g));      // active regions stay golden: bright white patches tire the eyes
       col = t * (0.55 + 0.6 * limb) * 2.1 * uEmis * (1.0 + (fbmH(p * 52.0 + vec3(0.0, uTime * 0.05, 0.0)) - 0.5) * 0.3 * uLod);
     }
     col *= uColor / vec3(1.0, 0.8, 0.4);
@@ -830,7 +830,7 @@ void main(){
       float F = 0.02 + 0.98 * pow(1.0 - max(dot(V, H2), 0.0), 5.0);
       col += sunT * vec3(1.0, 0.96, 0.9) * (D * F * 0.25 * max(ndl, 0.0) + pow(nh, 12.0) * 0.05) * spec * step(0.0, ndl);
     }
-    col += night * smoothstep(0.1, -0.15, ndl);
+    col += night * uNight * smoothstep(0.1, -0.15, ndl);
     if (!airy) col += atm * atmK * (rim * 1.3 + pow(1.0 - mu, 1.4) * 0.10) * clamp(ndl + 0.45, 0.0, 1.0);
   } else if (uStyle == 1) {
     col = uColor * (0.18 + diff * 0.7) + uColor * pow(rim + 0.05, 1.3) * 3.2;
@@ -884,12 +884,14 @@ void main(){
   float r = length(vQ);
   if (r > 1.0) discard;
   float ang = atan(vQ.y, vQ.x);
-  float rays = fbm3(vec3(cos(ang) * 3.0, sin(ang) * 3.0, uTime * 0.12 - r * 2.0));
-  float core = exp(-r * 13.0) * 4.0;
-  float halo = exp(-r * 5.0) * (0.7 + 0.6 * rays) * 0.9;
-  float wide = exp(-r * 2.2) * 0.12;
-  float st = pow(max(0.0, 1.0 - abs(vQ.y) * 30.0), 2.0) * exp(-abs(vQ.x) * 2.5) * 0.25;
-  float f = (core + halo + wide + st) * (1.0 - smoothstep(0.85, 1.0, r));
+  // a corona, not a lamp: tight around the disc, combed into streamers further out, and gone (with zero slope) at the rim,
+  // so no edge of the glow can ever be seen against the sky
+  float rays = fbm3(vec3(cos(ang) * 2.6, sin(ang) * 2.6, uTime * 0.05 - r * 1.2));
+  float comb = fbm3(vec3(cos(ang) * 9.0, sin(ang) * 9.0, uTime * 0.03));
+  float rim = (1.0 - r) * (1.0 - r); rim *= rim;
+  float core = exp(-r * 15.0) * 1.15;
+  float halo = rim / (1.0 + 46.0 * r * r) * (0.30 + 0.75 * rays * (0.55 + 0.9 * comb));
+  float f = core * (1.0 - r) + halo * 0.95;
   o = vec4(uTint * f * uGain * (1.0 + uAudio * 0.8), 0.0);
 }`;
 
@@ -1003,37 +1005,34 @@ vec3 pathPos(float age, float R, float phase, float w){
 }
 `;
 const VS_TRAIL = H + PATH + `
-uniform mat4 uVP; uniform vec2 uViewport; uniform float uFocal;
+uniform mat4 uVP; uniform vec2 uViewport; uniform float uFocal; uniform vec3 uHeadP;
 uniform float uR, uPhase, uW, uAge0, uAge1, uSegs, uWidth, uWorldW;
 out float vS; out float vSide; out float vD;
+const float NW = 0.02;
+vec4 at(float s, out vec3 p){ p = pathPos(mix(uAge0, uAge1, s), uR, uPhase, uW); return uVP * vec4(p, 1.0); }
+vec2 px(vec4 c){ return c.xy / c.w * uViewport * 0.5; }
+// One strip of four corners per piece. A joint is cut along the bisector of the two pieces that meet there, and both work it
+// out from the same three points, so they share an edge exactly: no gap, and no overlap that would shine twice as bright.
 void main(){
-  int vid = gl_VertexID;
-  float endF = (vid == 1 || vid == 2 || vid == 4) ? 1.0 : 0.0;
-  float side = (vid == 2 || vid == 4 || vid == 5) ? 1.0 : -1.0;
-  float seg = float(gl_InstanceID);
-  float s0 = seg / uSegs, s1 = (seg + 1.0) / uSegs;
-  vec4 c0 = uVP * vec4(pathPos(mix(uAge0, uAge1, s0), uR, uPhase, uW), 1.0);
-  vec4 c1 = uVP * vec4(pathPos(mix(uAge0, uAge1, s1), uR, uPhase, uW), 1.0);
-  const float NW = 0.02;
-  if (c0.w < NW && c1.w < NW) { gl_Position = vec4(2.0, 2.0, 2.0, 1.0); vS = 1.0; vSide = 0.0; vD = 0.0; return; }
-  vec3 headP = pathPos(uAge0, uR, uPhase, uW);
-  vD = distance(pathPos(mix(uAge0, uAge1, endF > 0.5 ? s1 : s0), uR, uPhase, uW), headP);
-  if (c0.w < NW) c0 = mix(c0, c1, (NW - c0.w) / (c1.w - c0.w));
-  if (c1.w < NW) c1 = mix(c1, c0, (NW - c1.w) / (c0.w - c1.w));
-  vec2 p0 = c0.xy / c0.w * uViewport * 0.5, p1 = c1.xy / c1.w * uViewport * 0.5;
-  vec2 d = p1 - p0; float L = length(d);
-  vec2 dir = L > 1e-5 ? d / L : vec2(1.0, 0.0);
-  vec2 nrm = vec2(-dir.y, dir.x);
-  vec4 c = endF > 0.5 ? c1 : c0;
-  float w = max(uWidth, uWorldW * uFocal / c.w);
-  vec2 off = nrm * side * w * 0.5 + dir * (endF > 0.5 ? 0.5 : -0.5) * min(w * 0.3, 2.0);
-  c.xy += off / (uViewport * 0.5) * c.w;
+  float endF = float(gl_VertexID & 1), side = (gl_VertexID & 2) == 0 ? -1.0 : 1.0;
+  float k = float(gl_InstanceID) + endF; vec3 P, q;
+  vec4 a = at((k - 1.0) / uSegs, q), c = at(k / uSegs, P), b = at((k + 1.0) / uSegs, q);
+  vec4 other = endF > 0.5 ? a : b;
+  vS = k / uSegs; vSide = side; vD = distance(P, uHeadP);
+  if (c.w < NW && other.w < NW) { gl_Position = vec4(2.0, 2.0, 2.0, 1.0); return; }
+  if (c.w < NW) c = mix(c, other, (NW - c.w) / (other.w - c.w));
+  if (a.w < NW) a = c; if (b.w < NW) b = c;
+  vec2 pc = px(c), dA = pc - px(a), dB = px(b) - pc; float lA = length(dA), lB = length(dB);
+  dA = lA > 1e-4 ? dA / lA : vec2(0.0); dB = lB > 1e-4 ? dB / lB : dA; if (lA <= 1e-4) dA = dB;
+  if (dot(dB, dB) < 0.5) { dA = dB = vec2(1.0, 0.0); }
+  vec2 t = dA + dB; float lt = length(t); t = lt > 1e-3 ? t / lt : dB;
+  float w = max(uWidth, uWorldW * uFocal / c.w) / max(dot(t, dB), 0.6);
+  c.xy += vec2(-t.y, t.x) * side * w * 0.5 / (uViewport * 0.5) * c.w;
   gl_Position = c;
-  vS = mix(s0, s1, endF); vSide = side;
 }`;
 const FS_TRAIL = H + `
 in float vS; in float vSide; in float vD; out vec4 o;
-uniform vec3 uColor, uColor2; uniform float uGain, uFadePow, uHead, uDash, uStyle, uSegs, uClear;
+uniform vec3 uColor, uColor2; uniform float uGain, uFadePow, uHead, uDash, uStyle, uDots, uClear;
 void main(){
   float x = vSide;
   float core = exp(-x * x * 26.0);
@@ -1042,7 +1041,7 @@ void main(){
   float fade = uFadePow > 0.0 ? pow(max(1.0 - vS, 0.0), uFadePow) : 1.0;
   fade *= smoothstep(1.0, 0.97, vS);
   if (uDash > 0.0) fade *= step(0.45, fract(vS * uDash));
-  if (uStyle == 2.0) { float k = fract(vS * uSegs * 0.125); fade *= pow(1.0 - abs(k - 0.5) * 2.0, 6.0) * 2.5; }
+  if (uStyle == 2.0) { float k = fract(vS * uDots); fade *= pow(1.0 - abs(k - 0.5) * 2.0, 6.0) * 2.5; }
   float head = uHead * exp(-vS * 70.0);
   // a trail is the path of the body's centre: where it runs toward the camera it would show as a bright dot on the body's face
   if (uClear > 0.0) { float k = smoothstep(uClear * 0.95, uClear * 1.9, vD); fade *= k; head *= k; }
@@ -1243,8 +1242,18 @@ void main(){ vec2 h = uTexel;
   s += texture(uTex, vUv + vec2(0.0, -h.y*2.0)).rgb + texture(uTex, vUv + vec2(0.0, h.y*2.0)).rgb;
   s += (texture(uTex, vUv + vec2(-h.x,-h.y)).rgb + texture(uTex, vUv + vec2(h.x,-h.y)).rgb + texture(uTex, vUv + vec2(-h.x,h.y)).rgb + texture(uTex, vUv + vec2(h.x,h.y)).rgb) * 2.0;
   o = vec4(s / 12.0 * uW, 1.0); }`;
+/* Eye comfort: the last step of the bloom pyramid is a tiny picture of all the strong light in view. Its average says how
+   dazzling the frame is, and the exposure comes down with it, the way a pupil closes. Read three times a frame, not per pixel. */
+const VS_COMP = H + `
+out vec2 vUv; flat out float vEye; uniform sampler2D uTiny; uniform float uEye;
+void main(){
+  vec2 p = vec2((gl_VertexID << 1) & 2, gl_VertexID & 2); vUv = p; gl_Position = vec4(p * 2.0 - 1.0, 0.0, 1.0);
+  float g = 0.0;
+  for (int i = 0; i < 9; i++) { vec3 c = textureLod(uTiny, (vec2(float(i % 3), float(i / 3)) + 0.5) / 3.0, 0.0).rgb; g += min(max(c.r, max(c.g, c.b)), 30.0); }
+  g = g / 9.0; vEye = uEye > 0.0 && g >= 0.0 ? 1.0 / (1.0 + uEye * g) : 1.0;
+}`;
 const FS_COMP = H + `
-in vec2 vUv; out vec4 o;
+in vec2 vUv; flat in float vEye; out vec4 o;
 uniform sampler2D uScene, uBloom; uniform float uBloomStr, uExposure, uTime, uGrain, uVig, uCA, uTone; uniform vec2 uRes;
 float hash(vec2 p){ vec3 p3 = fract(vec3(p.xyx)*0.1031); p3 += dot(p3, p3.yzx + 33.33); return fract((p3.x + p3.y) * p3.z); }
 vec3 aces(vec3 x){ return clamp((x*(2.51*x+0.03))/(x*(2.43*x+0.59)+0.14), 0.0, 1.0); }
@@ -1279,7 +1288,7 @@ void main(){
   else col = texture(uScene, vUv).rgb;
   col = (col.r >= 0.0 && col.r < 6.0e4 && col.g >= 0.0 && col.g < 6.0e4 && col.b >= 0.0 && col.b < 6.0e4) ? col : vec3(0.0);
   col += texture(uBloom, vUv).rgb * uBloomStr;
-  col *= uExposure;
+  col *= uExposure * vEye;
   col = uTone > 0.5 ? aces(col) : agx(col * 1.35);
   col *= mix(1.0, smoothstep(0.75, 0.12, r2), uVig);
   col = pow(col, vec3(1.0 / 2.2));
@@ -1293,5 +1302,5 @@ void main(){
 
 window.SH = { VS_FULL, FS_NEBGEN, FS_SKY, VS_SKYSTARS, FS_POINT, VS_GALAXY, FS_GALAXY, FS_BH, VS_BILL, FS_BODY, FS_BODY_MIN, FS_CORONA,
   FS_CLOUDGEN, FS_WORLDGEN, VS_RING, FS_RING, VS_TRAIL, FS_TRAIL, VS_DROP, FS_DROP, VS_PLANE, FS_PLANE, VS_HELIO, FS_HELIO, VS_ISM, FS_ISM,
-  VS_FABRIC, FS_FABRIC, FS_PRE, FS_DOWN, FS_UP, FS_COMP };
+  VS_FABRIC, FS_FABRIC, FS_PRE, FS_DOWN, FS_UP, VS_COMP, FS_COMP };
 })();

@@ -124,7 +124,7 @@ motion is chaotic, so no two runs look the same.
    - rings, trails and glows.
 2. **Bloom**: a bright-pass threshold, then a dual-filter down/up blur chain. Any non-finite pixel is
    discarded first, so a driver glitch cannot spread across the frame.
-3. **Composite**: ACES tone mapping, vignette, film grain and slight chromatic aberration.
+3. **Composite**: AgX tone mapping, vignette, film grain and slight chromatic aberration.
 4. **Dynamic resolution** (*Auto performance*): the render scale drops when frames run long and creeps
    back up when there is headroom, capped at 3840×2160.
 
@@ -144,6 +144,56 @@ engine averages the first 16 bands into a smoothed level `sim.audio` (0 to 1), w
 - the gravitational-wave amplitude on the spacetime fabric.
 
 Turn it off with the *Audio reactive* option.
+
+## 11. The glare of the Sun
+
+A star a few pixels wide has to be brilliant to read as a star. One that fills the view must not be, or it burns the picture and
+tires the eyes. With `p` the radius of the disc in pixels, its emission is
+
+```
+e(p) = 0.98 + 1.4 / (1 + (p / 9)²)
+```
+
+multiplied by the *Sun glow* setting, so up close the granulation and the darker limb stay visible.
+
+## 12. The colour of a sky
+
+For a line of sight through the air of a planet, the light that reaches the eye is the sum over the path of
+
+```
+dL = e^(−τ_view) · [ β_gas p_R(θ) + β_dust p_D(θ) ] · e^(−τ_sun) ds
+```
+
+for red, green and blue, plus a small isotropic term for light scattered more than once. `p_R` is the Rayleigh phase function. For
+dust, `p_D` has a narrow forward lobe whose width grows with wavelength (`θ₀ ∝ λ / size`): blue stays closest to the Sun. On Mars, where
+fine dust does the scattering and also absorbs blue, this gives a dusty sky with a blue glow around the setting Sun. The Earth adds the
+absorption of ozone, and Neptune that of methane, which removes red.
+
+The sums run on the GPU into a 96 × 128 table every frame, and `physics.js` repeats them on the CPU to set the exposure. The dust sizes
+and densities are typical values, chosen to match published descriptions, not a fit to one particular evening. Venus is set by hand:
+light there is scattered so many times that a single pass says nothing.
+
+## 13. The wobble of the Earth's axis
+
+The celestial pole moves around the pole of the ecliptic at a nearly constant angle ε ≈ 23.4°, once in about 26,000 years. Star positions
+are taken in ecliptic axes, carried along by their proper motions, and the pole is moved at the precession rate. The nearest bright star
+to it at each date is the pole star of that age: Thuban at the time of the pyramids, Polaris now, Vega in some 12,000 years.
+
+## 14. Orbits taken from measurements
+
+Halley's Comet, the planets on today's date and the star S2 use their real orbital elements. The eccentric anomaly comes from Kepler's
+equation `M = E − e sin E`, solved by Newton's method. The mass of Sagittarius A\* then follows from S2 alone:
+
+```
+M = a³ / P²        (a in astronomical units, P in years, M in Suns)
+```
+
+## 15. Sound
+
+- **An orbit's note.** A planet of period `P` has the frequency `1/P`. It is raised by whole octaves until it can be heard, then moved to
+  the nearest note of the scale. For TRAPPIST-1 nothing is moved: `f = 880 Hz · P_b / P`, and the notes agree because the periods are close to simple ratios.
+- **An inspiral.** Two stars losing energy to gravitational waves sound as `f ∝ (T − t)^(−3/8)`, with the loudness growing as `f^(2/3)`.
+- **A pulsar.** One click per turn. Above 60 turns a second the clicks merge into a note of that frequency.
 
 ---
 

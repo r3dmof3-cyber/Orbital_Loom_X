@@ -30,7 +30,17 @@
       "✶ السيمفونية الكونية / Cosmic Symphony",
       "📏 الأحجام الحقيقية / True to Scale",
       "🌅 سماوات العوالم / Skies of Other Worlds",
-      "🧭 رحلة لا تتكرر / Endless Odyssey"
+      "🧭 رحلة لا تتكرر / Endless Odyssey",
+      "⭐ نجم الشمال / The North Star",
+      "➰ خرافة الدوامة / The Vortex Myth",
+      "🌑 لو اختفت الشمس / If the Sun Vanished",
+      "☄️ موعد مع هالي / A Date with Halley",
+      "✨ سر ثبات النجوم / Why the Stars Stay Put",
+      "⚖️ ميزان الثقب الأسود / Weighing a Black Hole",
+      "🌅 مصير الشمس / The Fate of the Sun",
+      "⏳ السماء آلة زمن / The Sky Is a Time Machine",
+      "🌌 لقاء أندروميدا / Meeting Andromeda",
+      "🔭 كواكب الليلة / Planets Tonight"
     ]
   },
   "directorStories": {
@@ -247,6 +257,14 @@
       "60 FPS",
       "بلا حد / Unlimited (144Hz+)"
     ]
+  },
+  "sunGlow": {
+    "type": "slider",
+    "value": 100,
+    "min": 0,
+    "max": 250,
+    "step": 5,
+    "text": "وهج الشمس / Sun glow %"
   },
   "bloom": {
     "type": "slider",

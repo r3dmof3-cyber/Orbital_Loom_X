@@ -2,7 +2,7 @@
  * © 2026 Yousif Anwar Alkmali (يوسف أنور الكمالي) — MIT License
  *
  * Nine extra scenes drawn in their own space centred on the origin:
- * pulsar, TRAPPIST-1, kilonova, three black holes, TON 618, cosmic symphony, parade of sizes, skies of other worlds,
+ * pulsar, TRAPPIST-1, kilonova, three black holes, TON 618, cosmic symphony, parade of sizes,
  * and the endless odyssey (a planetary system generated from physics, different every time).
  * The engine (script.js) owns the camera, sky, bloom and HUD; this file only
  * draws the scene and reports a few live facts.
@@ -66,7 +66,7 @@
     void main(){
       float r = length(vQ); if (r > 1.0) discard;
       float edge = 1.0 - smoothstep(0.86, 1.0, r);
-      if (uMode == 0) { float f = exp(-r * 9.0) * 3.0 + exp(-r * 3.2) * 0.5; o = vec4(uTint * f * uGain * edge, 0.0); }
+      if (uMode == 0) { float win = (1.0 - r) * (1.0 - r); float f = exp(-r * 8.0) * 2.4 * (1.0 - r) + win * win * 0.75; o = vec4(uTint * f * uGain, 0.0); }   // reaches zero smoothly: no rim
       else if (uMode == 1) {
         float hole = 1.0 - smoothstep(0.30, 0.33, r);
         float ring = exp(-pow((r - 0.36) / 0.035, 2.0)) * 5.0 + exp(-max(r - 0.36, 0.0) * 7.0) * 0.8 * step(0.33, r);
@@ -108,7 +108,7 @@
 
   /* ── labels (own pool, same styling as the engine's) ── */
   const pool = []; let used = 0;
-  function label(pos, name, sub, color, center) {
+  function label(pos, name, sub, color, center, alpha) {
     let el = pool[used];
     if (!el) { el = document.createElement('div'); el.innerHTML = '<span class="tick"></span><div class="n"></div><div class="d"></div>'; E.labelLayer.appendChild(el); pool.push(el); }
     used++;
@@ -116,15 +116,10 @@
     const nEl = el.children[1], dEl = el.children[2];
     if (nEl.textContent !== name) nEl.textContent = name;
     if (dEl.textContent !== (sub || '')) dEl.textContent = sub || '';
-    el.style.setProperty('--c', color || '#fff');
-    const p = project(cam.vp, pos), a = (S.showLabels && S.hudLayout !== 2) ? E.fade() : 0;
-    el._n = p ? { x: p.x / window.innerWidth, y: p.y / window.innerHeight, a } : null;
-    if (!p || a < 0.02) { el.style.opacity = 0; return; }
-    el.style.transform = center ? `translate(${p.x}px, ${p.y}px) translate(-50%, -100%)` : `translate(${p.x + 10}px, ${p.y}px) translate(0, -50%)`;
-    el.style.opacity = a.toFixed(2);
+    if (el._c !== color) { el._c = color; el.style.setProperty('--c', color || '#fff'); }
+    E.place(el, project(cam.vp, pos), E.immersive() || (S.showLabels && S.hudLayout !== 2) ? E.fade() * (alpha === undefined ? 1 : alpha) : 0, center ? 0 : 6, center ? -4 : 0, center, 100 - used);
   }
-  function endLabels() { for (let i = used; i < pool.length; i++) { pool[i].style.opacity = 0; pool[i]._n = null; } }
-  const tx = (ar, en) => (S.language === 1 ? en : S.language === 2 ? `${ar} · ${en}` : ar);
+  const tx = (ar, en) => (S.language === 1 ? en : S.language === 2 && !E.isPortrait() ? `${ar} · ${en}` : ar);
 
   /* ── fabric helper ── */
   const FAB_L = 62, NO_ORB = new Array(8).fill(1e5);
@@ -146,7 +141,8 @@
   const X = [1, 0, 0], Y = [0, 1, 0], Z = [0, 0, 1];
   const upBasis = () => basisMat({ a1: X, a2: Z, axis: Y });
 
-  const audio = { tick: 0, chirp: 0, boom: 0 };
+  const audio = { tick: 0, chirp: 0, boom: 0, notes: [] };
+  const ping = (hz, pan, vol) => { if (audio.notes.length < 6) audio.notes.push([hz, pan, vol]); };
   let facts = [];
   const st = { id: '', t: 0 };
   let ST0 = +(new URLSearchParams(location.search).get('st') || 0);   // ?st=seconds starts a story part-way in
@@ -186,6 +182,7 @@
   /* ═════════ TRAPPIST-1 ═════════ */
   const TR = [['b', 4.6, 1.51, 1.12, 0], ['c', 6.3, 2.42, 1.10, 1], ['d', 8.9, 4.05, 0.79, 3], ['e', 11.7, 6.10, 0.92, 2], ['f', 15.4, 9.21, 1.05, 2], ['g', 18.8, 12.35, 1.13, 7], ['h', 24.8, 18.77, 0.76, 0]];
   const TRC = ['#c9b8a6', '#e8c98a', '#d98a66', '#7fc4ff', '#8fd6c0', '#9fb4ff', '#b9c2cc'];
+  const trTurns = [];
   function trappist(c) {
     const sunV = mulPoint(cam.view, [0, 0, 0]);
     stateBodies();
@@ -197,7 +194,8 @@
     [10.3, 21.0].forEach((r) => drawPath(circle([0, 0, 0], X, Z, r, 220), [0.3, 1.0, 0.55], 2.2 * c.pxScale, 0.4, { dash: 3 }));
     drawPath(circle([0, 0, 0], X, Z, 155, 300), [1.0, 0.8, 0.5], 1.4 * c.pxScale, 0.35, { dash: 4 });
     corona([0, 0, 0], 16, [1.0, 0.3, 0.12], 0.9);
-    TR.forEach((p, i) => label(pos[i], 'TRAPPIST-1' + p[0], `${p[2]} ${tx('يوم', 'd')} · ${p[3]} R⊕`, TRC[i]));
+    TR.forEach((p, i) => { const n = Math.floor((st.t * TAU / p[2] * 0.55 + i * 2.1) / TAU); if (trTurns[i] !== undefined && n === trTurns[i] + 1) ping(880 * TR[0][2] / p[2], (i - 3) / 4.5, 0.55 + i * 0.09); trTurns[i] = n; });   // one bell per orbit, pitched by its true period
+    TR.forEach((p, i) => label(pos[i], E.isPortrait() ? p[0] : 'TRAPPIST-1' + p[0], `${p[2]} ${tx('يوم', 'd')} · ${p[3]} R⊕`, TRC[i]));
     label([0, 2.4, 0], 'TRAPPIST-1', tx('قزم أحمر', 'red dwarf'), '#ff8a66', true);
     label([0, 0, -21], tx('المنطقة الصالحة للحياة', 'Habitable zone'), '', '#6dffa8', true);
     label([0, 0, -155], tx('مدار عطارد للمقارنة', 'Mercury’s orbit, for scale'), '', '#ffd9a0', true);
@@ -230,9 +228,9 @@
       label(p1, tx('النجم أ', 'Star A'), '1.6 M☉', '#8fe3ff'); label(p2, tx('النجم ب', 'Star B'), '1.2 M☉', '#ff9fe0');
     } else {
       const c0 = [0, -depth(0, 0) * 0.35 + 2, 0], f = Math.exp(-tm * 1.6);
-      sprite(c0, 60, 0, [1.0, 0.95, 0.85], 26 * f + 0.6);
-      sprite(c0, 12 + tm * 11, 2, [0.5, 0.7, 1.0], 2.4 * Math.exp(-tm * 0.35), 0.82);
-      sprite(c0, 9 + tm * 6.5, 2, [1.0, 0.45, 0.2], 3.0 * Math.exp(-tm * 0.25), 0.7);
+      sprite(c0, 52, 0, [1.0, 0.90, 0.74], 3.4 * f * smooth(tm / 0.5) + 0.42);
+      sprite(c0, 12 + tm * 11, 2, [0.38, 0.60, 1.0], 0.95 * Math.exp(-tm * 0.30), 0.82);
+      sprite(c0, 9 + tm * 6.5, 2, [1.0, 0.40, 0.16], 1.25 * Math.exp(-tm * 0.22), 0.7);
       label([0, c0[1] + 6, 0], tx('كيلونوفا', 'Kilonova'), tx('ذهب · بلاتين · يورانيوم', 'gold · platinum · uranium'), '#ffd27a', true);
       if (tm < 0.1) audio.boom = performance.now();
     }
@@ -251,19 +249,35 @@
     const M = tb.m[0] + tb.m[1] + tb.m[2]; let cx = 0, cz = 0, vx = 0, vz = 0;
     tb.m.forEach((m, i) => { cx += m * tb.p[i][0]; cz += m * tb.p[i][1]; vx += m * tb.v[i][0]; vz += m * tb.v[i][1]; });
     tb.p.forEach((p, i) => { p[0] -= cx / M; p[1] -= cz / M; tb.v[i][0] -= vx / M; tb.v[i][1] -= vz / M; });
+    tb.e0 = tbEnergy();
   }
-  function tbStep(h) {
-    const G = 55, acc = [[0, 0], [0, 0], [0, 0]];
-    for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++) if (i !== j) {
-      const dx = tb.p[j][0] - tb.p[i][0], dz = tb.p[j][1] - tb.p[i][1], d2 = dx * dx + dz * dz + 1.4, f = G * tb.m[j] / (d2 * Math.sqrt(d2));
-      acc[i][0] += f * dx; acc[i][1] += f * dz;
+  /* Yoshida's fourth-order symplectic integrator (1990): three leapfrog steps whose errors cancel, so the energy of the
+     system does not drift. The step shrinks as two holes approach each other, where the forces change fastest. */
+  const TBG = 55, TBS = 1.4, Y1 = 1 / (2 - Math.cbrt(2)), Y0 = -Math.cbrt(2) * Y1;
+  function tbKick(h) {
+    for (let i = 0; i < 3; i++) for (let j = i + 1; j < 3; j++) {
+      const dx = tb.p[j][0] - tb.p[i][0], dz = tb.p[j][1] - tb.p[i][1], d2 = dx * dx + dz * dz + TBS, f = TBG * h / (d2 * Math.sqrt(d2));
+      tb.v[i][0] += f * tb.m[j] * dx; tb.v[i][1] += f * tb.m[j] * dz; tb.v[j][0] -= f * tb.m[i] * dx; tb.v[j][1] -= f * tb.m[i] * dz;
     }
-    for (let i = 0; i < 3; i++) { tb.v[i][0] += acc[i][0] * h; tb.v[i][1] += acc[i][1] * h; tb.p[i][0] += tb.v[i][0] * h; tb.p[i][1] += tb.v[i][1] * h; }
+  }
+  const tbDrift = (h) => { for (let i = 0; i < 3; i++) { tb.p[i][0] += tb.v[i][0] * h; tb.p[i][1] += tb.v[i][1] * h; } };
+  function tbStep(h) { [Y1, Y0, Y1].forEach((w) => { tbDrift(w * h / 2); tbKick(w * h); tbDrift(w * h / 2); }); }
+  function tbEnergy() {
+    let e = 0;
+    for (let i = 0; i < 3; i++) { e += 0.5 * tb.m[i] * (tb.v[i][0] ** 2 + tb.v[i][1] ** 2); for (let j = i + 1; j < 3; j++) e -= TBG * tb.m[i] * tb.m[j] / Math.sqrt((tb.p[i][0] - tb.p[j][0]) ** 2 + (tb.p[i][1] - tb.p[j][1]) ** 2 + TBS); }
+    return e;
+  }
+  function tbAdvance(dt) {
+    for (let left = dt, n = 0; left > 1e-7 && n < 400; n++) {
+      let h = 0.02;
+      for (let i = 0; i < 3; i++) for (let j = i + 1; j < 3; j++) { const d2 = (tb.p[i][0] - tb.p[j][0]) ** 2 + (tb.p[i][1] - tb.p[j][1]) ** 2 + TBS; h = Math.min(h, 0.06 * Math.sqrt(d2 * Math.sqrt(d2) / (TBG * (tb.m[i] + tb.m[j])))); }
+      h = Math.min(h, left); tbStep(h); left -= h;
+    }
   }
   const TBC = [[1.0, 0.75, 0.4], [0.5, 0.85, 1.0], [0.95, 0.55, 1.0]], TBH = ['#ffc070', '#8fdcff', '#f09aff'];
   function threebody(c) {
     if (!tb || st.t < 0.05) tbInit();
-    const n = 8; for (let i = 0; i < n; i++) tbStep(c.dt / n);
+    tbAdvance(c.dt);
     tb.t += c.dt;
     let far = 0, minD = 1e9; tb.vmax = 0;
     tb.p.forEach((p, i) => { far = Math.max(far, Math.hypot(p[0], p[1])); tb.vmax = Math.max(tb.vmax, Math.hypot(tb.v[i][0], tb.v[i][1])); for (let j = i + 1; j < 3; j++) minD = Math.min(minD, Math.hypot(p[0] - tb.p[j][0], p[1] - tb.p[j][1])); });
@@ -282,14 +296,14 @@
     audio.tick = 0; audio.chirp = 0;
     facts = [['الزمن', 'Time', `${tb.t.toFixed(1)} <small>s</small>`], ['أقرب مسافة', 'Closest pair', `${(minD * 40).toFixed(0)} <small>km</small>`],
       ['أسرع ثقب', 'Fastest', `${(tb.vmax * 520).toFixed(0)} <small>km/s</small>`], ['الحالة', 'Status', far > 52 ? tx('قُذف أحدها بعيداً!', 'One was flung out!') : tx('حركة فوضوية', 'Chaotic motion')],
-      ['الكتل', 'Masses', '32 · 26 · 20 <small>M☉</small>'], ['قابلية التنبؤ', 'Predictability', tx('معدومة', 'none')]];
+      ['الكتل', 'Masses', '32 · 26 · 20 <small>M☉</small>'], ['انحراف الطاقة في الحساب', 'Energy drift', `${(Math.abs(tbEnergy() / tb.e0 - 1) * 100).toFixed(4)}%`]];
   }
 
   /* ═════════ TON 618 ═════════ */
   const AU = [0.39, 0.72, 1, 1.52, 5.2, 9.58, 19.2, 30.1];
   function ton618(c) {
     const RS = 60, k = RS / 1300, centre = [0, 0, -RS * 1.04];
-    const ph = (st.t % 36) / 36, e = ph < 0.5 ? ph * 2 : 2 - ph * 2, ease = e * e * (3 - 2 * e);
+    const ph = (st.t % 36) / 36, e = ph < 0.5 ? ph * 2 : 2 - ph * 2, ease = E.immersive() ? smooth((st.t - 5) / 13) : e * e * (3 - 2 * e);
     cam.storyDist = Math.exp(lerp(Math.log(7 / 560), 0, clamp(ease * 1.25 - 0.05, 0, 1)));
     stateBodies(); gl.bindVertexArray(E.emptyVAO);
     const cv = mulPoint(cam.view, centre), z = Math.min(cv[2] + RS * 13, -cam.near * 1.05), pr = cam.proj;
@@ -325,7 +339,7 @@
   const smooth = (x) => { x = clamp(x, 0, 1); return x * x * x * (x * (x * 6 - 15) + 10); };
   function sizes(c) {
     szT = st.t;
-    if (szT > SZ_LOOP - 0.55 && !szDip) {      // fade through black and start again from Mercury
+    if (szT > SZ_LOOP - 0.55 && !szDip && !E.immersive()) {      // fade through black and start again from Mercury
       szDip = E.dip(() => { st.t = 0; szT = 0; szDip = false; st.snap = 2; });
     }
     const [W, H] = E.size(), aspect = W / H;
@@ -339,7 +353,7 @@
     // final framing: the whole line-up with the Sun filling the right side
     const sunX = SZX[8], left = SZX[0] - 3, right = sunX + 109 * 1.08;
     const tanX = Math.tan(25 * Math.PI / 180) * aspect;
-    const fxF = (left + right) / 2, distF = Math.max((right - left) / 2 / tanX, 109 * 1.6 / Math.tan(25 * Math.PI / 180)) / portrait;
+    const fxF = (left + right) / 2, distF = Math.max((right - left) / 2 / tanX, 109 * 1.6 / Math.tan(25 * Math.PI / 180)) / portrait * (E.immersive() && aspect > 1 ? 1.22 : 1);
     const k = smooth((szT - SZ_PLAN) / SZ_MOVE);          // 0 → 1 during the reveal
     const hold = clamp((szT - SZ_PLAN - SZ_MOVE) / SZ_HOLD, 0, 1);
     if (k > 0) {
@@ -387,7 +401,8 @@
   let syDip = false, syPhase = 0, syPulse = 0, syOrbit = 0, syTrails = [[], [], [], []];
   function symphony(c) {
     const T = st.t;
-    if (T > SY.loop - 0.55 && !syDip) syDip = E.dip(() => { st.t = 0; syDip = false; syPhase = 0; syTrails = [[], [], [], []]; });
+    if (T < 0.05) { syPhase = 0; syTrails = [[], [], [], []]; }
+    if (T > SY.loop - 0.55 && !syDip && !E.immersive()) syDip = E.dip(() => { st.t = 0; syDip = false; syPhase = 0; syTrails = [[], [], [], []]; });
     const tt = T % SY.loop, au = sim.audio;
     cam.storyDist = 1 + 0.08 * Math.sin(T * 0.11);
     // pulsar on a 46-unit orbit, binary neutron stars on the far side, worlds further out
@@ -441,9 +456,9 @@
       if (sep > 2.5) { drawPath(circle(bc, X, Z, sep * 0.43, 60), [0.5, 0.9, 1.0], 1.0 * c.pxScale, 0.3); drawPath(circle(bc, X, Z, sep * 0.57, 60), [1.0, 0.55, 0.9], 1.0 * c.pxScale, 0.3); }
     } else {
       const fl = Math.exp(-tm * 1.4);
-      sprite(bc, 46, 0, [1.0, 0.95, 0.85], 9 * fl + 0.35);
-      sprite(bc, 12 + tm * 5.5, 2, [0.5, 0.7, 1.0], 1.6 * Math.exp(-tm * 0.3), 0.82);
-      sprite(bc, 9 + tm * 3.4, 2, [1.0, 0.45, 0.2], 2.0 * Math.exp(-tm * 0.25), 0.7);
+      sprite(bc, 40, 0, [1.0, 0.90, 0.74], 3.6 * fl * smooth(tm / 0.5) + 0.30);
+      sprite(bc, 12 + tm * 5.5, 2, [0.38, 0.60, 1.0], 0.85 * Math.exp(-tm * 0.28), 0.82);
+      sprite(bc, 9 + tm * 3.4, 2, [1.0, 0.40, 0.16], 1.1 * Math.exp(-tm * 0.22), 0.7);
       if (tm < 0.1) audio.boom = performance.now();
     }
     // labels
@@ -456,54 +471,6 @@
     facts = [['المشهد', 'Scene', tx('خمس ظواهر معاً', 'five phenomena at once')], ['النابض', 'Pulsar', `1.25 <small>${tx('دورة/ث', 'rev/s')}</small>`],
       ['النجمان', 'Neutron stars', merged ? tx('اندمجا!', 'merged!') : `${(sep * 14).toFixed(0)} <small>km</small>`], ['أمواج الجاذبية', 'Grav. waves', `${Math.min(100, wAmp / 3.4 * 100).toFixed(0)}%`],
       ['العوالم', 'Worlds', '4'], ['تفاعل مع الصوت', 'Audio reactive', au > 0.02 ? `${(au * 100).toFixed(0)}%` : tx('ينتظر الصوت', 'waiting')]];
-  }
-
-  /* ═════════ skies of other worlds: four atmospheres, each seen as its sun sets behind it ═════════ */
-  // [type, sky colour for the label, facts ar/en ...]
-  const SKW = [
-    { type: 2, col: '#8fc4ff', moon: true,
-      ar: 'الأرض', en: 'Earth', capAr: 'سماء زرقاء وغروب أحمر', capEn: 'blue sky, red sunsets',
-      f: [['الضغط', 'Pressure', '1 <small>bar</small>'], ['التركيب', 'Air', 'N₂ 78% · O₂ 21%'], ['لون السماء', 'Sky', ['أزرق', 'blue']], ['لون الغروب', 'Sunset', ['أحمر برتقالي', 'red-orange']], ['السبب', 'Why', ['تشتت رايلي', 'Rayleigh scattering']]] },
-    { type: 3, col: '#ffbf8a', ar: 'المريخ', en: 'Mars', capAr: 'سماء صفراء وغروب أزرق', capEn: 'butterscotch sky, blue sunsets',
-      f: [['الضغط', 'Pressure', '0.006 <small>bar</small>'], ['التركيب', 'Air', 'CO₂ 95%'], ['لون السماء', 'Sky', ['أصفر مغبر', 'dusty tan']], ['لون الغروب', 'Sunset', ['أزرق', 'blue']], ['السبب', 'Why', ['غبار دقيق معلّق', 'fine suspended dust']]] },
-    { type: 1, col: '#ffe0a0', ar: 'الزهرة', en: 'Venus', capAr: 'غلاف خانق يحبس الحرارة', capEn: 'a crushing, scorching blanket',
-      f: [['الضغط', 'Pressure', '92 <small>bar</small>'], ['التركيب', 'Air', 'CO₂ 96.5%'], ['الحرارة', 'Surface', '465 <small>°C</small>'], ['السحب', 'Clouds', ['حمض الكبريتيك', 'sulphuric acid']], ['السبب', 'Why', ['احتباس حراري جامح', 'runaway greenhouse']]] },
-    { type: 7, col: '#7fa8ff', ar: 'نبتون', en: 'Neptune', capAr: 'أسرع رياح في المجموعة الشمسية', capEn: 'the fastest winds in the Solar System',
-      f: [['الضغط', 'Pressure', ['لا سطح صلب', 'no solid surface']], ['التركيب', 'Air', 'H₂ 80% · He 19% · CH₄'], ['الرياح', 'Winds', '2,100 <small>km/h</small>'], ['لون السماء', 'Colour', ['أزرق عميق', 'deep blue']], ['السبب', 'Why', ['الميثان يمتص الأحمر', 'methane absorbs red']]] },
-  ];
-  const SK_SEG = 13, SK_LOOP = SKW.length * SK_SEG;
-  let skDip = false;
-  function skies(c) {
-    const T = st.t;
-    if (T > SK_LOOP - 0.55 && !skDip) skDip = E.dip(() => { st.t = 0; skDip = false; st.snap = 2; });
-    const seg = Math.min(Math.floor(T / SK_SEG), SKW.length - 1), u = (T - seg * SK_SEG) / SK_SEG, w = SKW[seg];
-    // cut through black between worlds: start the fade just before the boundary so the switch happens in the dark
-    if (seg < SKW.length - 1 && T > (seg + 1) * SK_SEG - 0.55 && st.cutSeg !== seg) { st.cutSeg = seg; E.dip(() => {}); }
-    if (T < 0.1) st.cutSeg = -1;
-    const R = 10, pl = E.PLANETS[w.type];
-    cam.storyDist = 1.0 - 0.10 * smooth(u);                        // a slow push in
-    // the light swings from three-quarter front to behind the planet: day side, terminator, then the glowing ring of air
-    const toCam = v3.norm(cam.eye), right = v3.norm(v3.cross(Y, toCam)), up = v3.cross(toCam, right);
-    const a = lerp(0.75, 2.78, smooth(u * 1.08));
-    const ld = v3.norm(v3.add(v3.add(v3.mul(toCam, Math.cos(a)), v3.mul(right, Math.sin(a))), v3.mul(up, 0.16)));
-    const sunPos = v3.mul(ld, 4000);
-    const sunV = mulPoint(cam.view, sunPos);
-    stateBodies();
-    const tilt = (pl.obl || 0) * Math.PI / 180, axis = v3.norm([Math.sin(tilt), Math.cos(tilt), 0]);
-    const a1 = v3.norm(v3.cross(axis, Z)), a2 = v3.cross(axis, a1);
-    drawBody([0, 0, 0], R, w.type, { uBasis: basisMat({ a1, a2, axis }), uSpin: T * 0.05 + seg * 1.7, uEmis: 1, uColor: pl.col, uSunV: sunV, uRingN: mulDir(cam.view, axis) });
-    if (w.moon) {                                                  // the Moon, close to the camera, as in the Apollo 8 view
-      const mp = v3.add(v3.add(v3.mul(toCam, cam.dist * 0.42), v3.mul(right, -cam.dist * 0.58 * Math.min(cam.tanX * 0.55, 0.28))), v3.mul(up, -cam.dist * 0.115));   // stays in frame on a phone too
-      drawBody(mp, 1.5, 0, { uBasis: upBasis(), uSpin: 0.4, uEmis: 1, uColor: [0.62, 0.6, 0.58], uSunV: sunV, uRingN: [0, 1, 0], uMoonTint: [0.62, 0.6, 0.58] });
-    }
-    // the star itself, once it slips behind the limb only its glow is left
-    gl.depthMask(false);
-    const behind = smooth((a - 2.3) / 0.45);
-    corona(v3.mul(ld, 160), 26, [1.0, 0.86, 0.62], 0.9 * (1 - 0.8 * behind));
-    label([0, R * 1.16, 0], tx(w.ar, w.en), tx(w.capAr, w.capEn), w.col, true);
-    audio.tick = 0; audio.chirp = 0;
-    const v = (x) => (Array.isArray(x) ? tx(x[0], x[1]) : x);
-    facts = [['العالم', 'World', `${tx(w.ar, w.en)} <small>${seg + 1}/${SKW.length}</small>`]].concat(w.f.map((r) => [r[0], r[1], v(r[2])]));
   }
 
   /* ═════════ Endless Odyssey: a planetary system composed from real physics, different every time ═════════
@@ -683,15 +650,17 @@
     if (S.journeyMode === 1) { const d = new Date(); return 1 + Math.floor(E.mulberry32(d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate())() * 9999); }
     return 1 + Math.floor(Math.random() * 9999);
   }
+  const odShort = () => (E.immersive() ? 2 : S.viewMode === 0 ? 1 : 0);      // which cut of the journey: whole, for the director, for the story player
   function odPlan() {
-    const sys = OD.sys; OD.short = S.viewMode === 0;
+    const sys = OD.sys; OD.short = odShort();
     let worlds = sys.visit;
-    if (OD.short) {          // inside the director: the system, then as many of the best worlds as fit its rhythm
+    if (OD.short === 2) worlds = worlds.slice().sort((p, q) => q.score - p.score).slice(0, 2).sort((p, q) => p.a - q.a);      // in the story player: the two best worlds
+    else if (OD.short) {          // inside the director: the system, then as many of the best worlds as fit its rhythm
       const k = clamp(Math.round(S.directorInterval / S.chapterLength) - 1, 1, worlds.length);
       worlds = worlds.slice().sort((p, q) => q.score - p.score).slice(0, k).sort((p, q) => p.a - q.a);
     }
     const rnd = E.mulberry32(sys.seed * 31 + 7);
-    OD.plan = (OD.short ? [] : [{ k: 'star' }]).concat([{ k: 'system' }], worlds.map((w) => ({ k: 'world', w })), OD.short ? [] : [{ k: 'finale' }]);
+    OD.plan = (OD.short === 1 ? [] : [{ k: 'star' }]).concat([{ k: 'system' }], worlds.map((w) => ({ k: 'world', w })), OD.short === 1 ? [] : [{ k: 'finale' }]);
     OD.plan.forEach((c) => { c.side = rnd() < 0.5 ? -1 : 1; c.push = rnd() < 0.7; c.r = rnd(); });
     OD.ch = -1; OD.cutCh = -1;
   }
@@ -777,6 +746,7 @@
       say([`رحلة #${sys.seed} · ${nA}`, `Journey #${sys.seed} · ${nE}`],
         [`${about[0]} ذروة ضوئه عند ${pk} نانومتر، ${where[0]} (قانون فين: كلما سخن النجم قصرت موجة ضوئه).`,
          `${about[1]} Its light peaks at ${pk} nm, ${where[1]} (Wien's law: the hotter the star, the shorter the wave).`]);
+      C.fig = { k: ['حرارة سطح النجم', 'Surface of the star'], v: nf(s.T, 0), u: ['كلفن', 'kelvin'] };
       C.facts = [['النجم', 'Star', `${tx(nA, nE)}${sm(s.spec)}`], ['حرارة السطح', 'Surface', `${nf(s.T, 0)}${sm('K')}`], ['الكتلة', 'Mass', `${sig(s.M)}${sm('M☉')}`],
         ['اللمعان', 'Luminosity', `${sig(s.L)}${sm('L☉')}`], ['ذروة الضوء', 'Light peak', `${pk}${sm('nm')}`], ['المنطقة الصالحة', 'Habitable zone', `${sig(sys.hz[0])}–${sig(sys.hz[1])}${sm('AU')}`]];
     } else if (C.k === 'system' || C.k === 'finale') {
@@ -787,6 +757,7 @@
         say([`نظام ${nA}`, `The ${nE} system`],
           [`${n} كواكب تدور حول ${nA}. القريبة تسرع والبعيدة تتمهل: قانون كبلر الثالث، مربع زمن الدوران يتناسب مع مكعب البعد. ${hzS[0]}`,
            `${n} planets circle ${nE}. The inner ones race and the outer ones crawl: Kepler's third law, the square of the year grows as the cube of the distance. ${hzS[1]}`]);
+        C.fig = { k: ['كواكب هذا النظام', 'Planets in this system'], v: String(n), u: ['', ''] };
         C.facts = [['صخرية + عملاقة', 'Rocky + giant', `${rocky} + ${n - rocky}`], ['في المنطقة الصالحة', 'In habitable zone', `${hzW.length}`],
           ['المنطقة الصالحة', 'Habitable zone', `${sig(sys.hz[0])}–${sig(sys.hz[1])}${sm('AU')}`], ['خط الجليد', 'Snow line', `${sig(sys.snow)}${sm('AU')}`],
           ['سنة الأقرب', 'Innermost year', yearFact(sys.worlds[0].P)], ['سنة الأبعد', 'Outermost year', yearFact(sys.worlds[n - 1].P)]];
@@ -798,6 +769,7 @@
           : [`في المرة القادمة يُبنى نظام جديد كلياً. لتعود إلى هذا النظام اختر «رحلة محفوظة» بالرقم ${sys.seed}.`, `Next time a whole new system is built. To come back to this one, choose a saved journey, number ${sys.seed}.`];
         say([`نهاية الرحلة #${sys.seed}`, `End of journey #${sys.seed}`],
           [`أكثر عوالم ${nA} شبهاً بالأرض هو ${nA} ${best.letter}، بمؤشر تشابه ${best.esi.toFixed(2)}. ${tail[0]}`, `The most Earth-like world here is ${nE} ${best.letter}, with a similarity index of ${best.esi.toFixed(2)}. ${tail[1]}`]);
+        C.fig = { k: ['شبه أقرب عوالمه إلى الأرض', 'Likeness of its most Earth-like world'], v: nf(best.esi * 100, 0), u: ['%', '%'] };
         C.facts = [['الرحلة', 'Journey', `#${sys.seed}`], ['النجم', 'Star', `${tx(nA, nE)}${sm(s.spec)}`], ['الكواكب', 'Planets', `${n}`], ['عوالم زرناها', 'Worlds visited', `${sys.visit.length}`],
           ['الأشبه بالأرض', 'Most Earth-like', tx(`${nA} ${best.letter}`, `${nE} ${best.letter}`)], ['مؤشر التشابه', 'Similarity index', best.esi.toFixed(2)]];
       }
@@ -805,6 +777,7 @@
       const w = C.w, kn = w.sud && w.kind === 'giant' ? [`${w.K.ar} · ${w.sud[2]}`, `${w.K.en} · ${w.sud[3]}`] : [w.K.ar, w.K.en];
       const lines = odInsights(sys, w);
       say([`${nA} ${w.letter} · ${kn[0]}`, `${nE} ${w.letter} · ${kn[1]}`], [lines.map((l) => l[0]).join(' '), lines.map((l) => l[1]).join(' ')]);
+      C.fig = { k: w.giant ? ['حرارة أعالي السحب', 'Cloud tops'] : ['حرارة سطحه', 'Surface temperature'], v: String(degC(w.Ts)), u: ['°م', '°C'] };
       C.facts = [['البعد عن النجم', 'Distance', `${sig(w.a)}${sm('AU')}`], ['السنة', 'Year', yearFact(w.P)], [w.giant ? 'حرارة أعالي السحب' : 'الحرارة', w.giant ? 'Cloud tops' : 'Temperature', `${degC(w.Ts)}${sm('°C')}`],
         ['الجاذبية', 'Gravity', `${nf(w.g, 2)}${sm('g')}`], ['القطر', 'Diameter', `${sig(w.R)}${sm(tx('× الأرض', '× Earth'))}`], ['التشابه مع الأرض', 'Earth similarity', w.esi.toFixed(2)]];
     }
@@ -926,10 +899,10 @@
       if (E.dip(() => { OD.endDip = false; odStart(odSeed()); OD.t = 0; st.snap = 2; })) { OD.regenAt = 0; OD.endDip = true; }
     }
     if (!OD.sys) { odStart(odSeed()); OD.t = st.t; }
-    if (OD.short !== (S.viewMode === 0)) { odPlan(); OD.t = 0; }
+    if (OD.short !== odShort()) { odPlan(); OD.t = 0; }
     if (st.seekN !== OD.seekN) { OD.seekN = st.seekN; OD.t = st.t; OD.ch = -1; }
     const LEN = S.chapterLength, plan = OD.plan, total = plan.length * LEN;
-    OD.t += S.timeSpeed > 0 ? c.dt / S.timeSpeed : 0;      // chapters run on real time, so there is time to read
+    OD.t += E.immersive() ? c.dt : S.timeSpeed > 0 ? c.dt / S.timeSpeed : 0;      // chapters run on real time, so there is time to read
     OD.tk += c.dt;                                         // the planets follow the time-speed setting
     if (!OD.short && OD.t > total - 0.55 && !OD.endDip) {   // the end: a new system, or the same one again
       OD.endDip = E.dip(() => { OD.endDip = false; const sd = odSeed(); if (sd !== OD.sys.seed) odStart(sd); else odPlan(); OD.t = 0; st.snap = 2; });
@@ -944,30 +917,105 @@
     audio.tick = 0; audio.chirp = 0;
   }
 
-  const SCENES = { pulsar, trappist, kilonova, threebody, ton618, symphony, sizes, skies, odyssey };
+  const SCENES = { pulsar, trappist, kilonova, threebody, ton618, symphony, sizes, odyssey };
   const LEAVE = { odyssey: odLeave };      // stories that hold GPU memory free it when we leave them
+
+  /* ═════════ stories told in chapters (shorts.js, films.js) ═════════
+     A definition is { q: [ar, en], beats: [{ s: seconds, ar, en }], cam(x) → camera, draw(c, x), count(x), facts(x), enter(), leave() }.
+     x is the moment being told: x.b the chapter, x.u how far through it (0…1), x.s seconds into it, x.t seconds into the
+     story, and x.ease(key, value, rate), which glides toward a value and jumps to it when the story is cut or rewound. */
+  const DEFS = {}, TALES = {};
+  const total = (d) => d.beats.reduce((a, b) => a + b.s, 0);
+  const X0 = { b: 0, u: 0, s: 0, t: 0, dt: 0, id: '', eased: {}, cut: true,
+    ease(key, v, rate) {
+      const e = X0.eased, arr = Array.isArray(v), k = X0.cut || !(key in e) ? 1 : 1 - Math.exp(-X0.dt * (rate || 2.2));
+      e[key] = arr ? v.map((q, i) => (k === 1 ? q : e[key][i] + (q - e[key][i]) * k)) : k === 1 ? v : e[key] + (v - e[key]) * k;
+      return e[key];
+    } };
+  function moment(def, t) {
+    let b = 0, t0 = 0; const n = def.beats.length;
+    while (b < n - 1 && t >= t0 + def.beats[b].s) t0 += def.beats[b++].s;
+    X0.b = b; X0.s = Math.max(0, t - t0); X0.u = clamp(X0.s / def.beats[b].s, 0, 1); X0.t = t;
+    return X0;
+  }
+  function begin(id) {
+    if (st.id === id) return;
+    if (LEAVE[st.id]) LEAVE[st.id]();
+    if (DEFS[st.id] && DEFS[st.id].leave) DEFS[st.id].leave();
+    st.id = id; st.t = ST0; st.snap = ST0 > 0 ? 3 : 0; ST0 = 0; st.dip = false; audio.tick = 0; audio.chirp = 0; audio.cue = ''; facts = [];
+    X0.id = id; X0.eased = {}; X0.cut = true; X0.beat = -1; cam.lensSnap = true;
+    if (DEFS[id] && DEFS[id].enter) DEFS[id].enter();
+  }
   let factsKey = '';
+  const odTale = () => ({ q: ['كيف يبدو نظام كوكبي لم يره أحد؟', 'What does a planetary system nobody has seen look like?'], kind: 'film', beats: (OD.sys && OD.plan ? OD.plan : [0, 0, 0, 0]).map(() => ({ s: S.chapterLength, ar: '', en: '' })) });
+  const say = (d, b) => (d.text ? d.text(b) : d.beats[b]);
+  /* the wallpaper has room for the whole account; the story player takes its opening sentences */
+  const brief = (t, n) => { const p = t.replace(/([.؟?!])\s+/g, '$1\n').split('\n'); let o = p[0]; for (let i = 1; i < p.length && (o + p[i]).length < n; i++) o += ' ' + p[i]; return o; };
   window.OLX_STORIES = {
     audio,
+    /* the camera of a story that brings its own; asked for before anything is drawn */
+    rig(id, dt) {
+      const d = DEFS[id]; if (!d) return null;
+      begin(id); X0.dt = dt; return d.cam(moment(d, st.t));
+    },
     draw(id, c) {
-      if (st.id !== id) { if (LEAVE[st.id]) LEAVE[st.id](); st.id = id; st.t = ST0; st.snap = ST0 > 0 ? 3 : 0; ST0 = 0; audio.tick = 0; audio.chirp = 0; }
+      if (!DEFS[id] && !SCENES[id]) return;                  // its file has not arrived yet (the first frames of a visit)
+      begin(id);
       used = 0;
-      SCENES[id](c);
-      if (st.snap) { st.snap--; cam.logDist.snap(Math.log(E.SHOTS[E.shot()].dist * (cam.storyDist || 1))); }
-      st.t += c.dt;
-      endLabels();
+      const d = DEFS[id];
+      if (d) {
+        const x = moment(d, st.t), dt = E.immersive() || !S.timeSpeed ? c.dt : c.dt / S.timeSpeed;   // chapters run on real time, so there is time to read
+        if (x.beat !== x.b) { audio.cue = x.b === 0 ? 'open' : 'turn'; audio.cueN = (audio.cueN || 0) + 1; x.beat = x.b; }
+        d.draw(c, x); facts = d.facts ? d.facts(x) : [];
+        X0.cut = false; st.t += dt;
+        // on its own in the wallpaper a story starts over; the director and the story player move on by themselves
+        if (S.viewMode !== 0 && !E.immersive() && st.t > total(d) - 0.5 && !st.dip) st.dip = E.dip(() => { st.t = 0; st.dip = false; X0.cut = true; X0.beat = -1; cam.lensSnap = true; });
+      } else {
+        SCENES[id](c);
+        if (st.snap) { st.snap--; cam.logDist.snap(Math.log(E.SHOTS[E.shot()].dist * (cam.storyDist || 1))); }
+        const q = TALES[id], b = id === 'odyssey' ? OD.ch : q ? moment(q, st.t % total(q)).b : -1;
+        if (b >= 0 && X0.beat !== b) { audio.cue = b === 0 ? 'open' : 'turn'; audio.cueN = (audio.cueN || 0) + 1; X0.beat = b; }
+        X0.cut = false; st.t += c.dt;
+      }
       gl.depthMask(true); gl.disable(gl.DEPTH_TEST); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE);
     },
-    seek(t) { st.t = t; st.snap = 2; st.seekN = (st.seekN || 0) + 1; },   // jump to a moment of the current story (testing, export)
-    idle() { if (st.id) { if (LEAVE[st.id]) LEAVE[st.id](); st.id = ''; used = 0; endLabels(); audio.tick = 0; audio.chirp = 0; factsKey = ''; } },
-    get caption() { return CAP.cur; },
-    get skyDim() { const C = st.id === 'odyssey' && OD.sys && OD.plan[OD.ch]; return C ? (C.k === 'world' ? 0.75 : C.k === 'star' ? 0.4 : 0.26) : 1; },     // a story that narrates as it goes (read by the engine's caption)
+    seek(t) { st.t = t; st.snap = 2; st.seekN = (st.seekN || 0) + 1; st.dip = false; X0.beat = -1; if (DEFS[st.id] && DEFS[st.id].seek) DEFS[st.id].seek(t); },   // jump to a moment of the current story
+    idle() { if (st.id) { if (LEAVE[st.id]) LEAVE[st.id](); if (DEFS[st.id] && DEFS[st.id].leave) DEFS[st.id].leave(); st.id = ''; used = 0; audio.tick = 0; audio.chirp = 0; factsKey = ''; } },
+    get caption() {
+      const d = DEFS[st.id]; if (!d) return CAP.cur;
+      const b = moment(d, st.t).b, w = say(d, b); return { id: st.id, v: b + w.ar, ar: [d.q[0], plain(w.ar)], en: [d.q[1], plain(w.en)] };
+    },
+    get skyDim() {
+      const d = DEFS[st.id]; if (d) return typeof d.sky === 'function' ? d.sky(X0) : d.sky === undefined ? 0.5 : d.sky;
+      const C = st.id === 'odyssey' && OD.sys && OD.plan[OD.ch]; return C ? (C.k === 'world' ? 0.75 : C.k === 'star' ? 0.4 : 0.26) : 1;
+    },
+    /* brightness of the painted nebulae behind a story */
+    get nebGain() { const d = DEFS[st.id]; return d ? (typeof d.neb === 'function' ? d.neb(X0) : d.neb === undefined ? 0.6 : d.neb) : 1; },
     regen() { if (st.id === 'odyssey') OD.regenAt = performance.now() + 700; else if (OD.sys) odLeave(); },
-    hold(id) { return id === 'odyssey' && OD.sys && OD.short ? OD.plan.length * S.chapterLength : 0; },
+    hold(id) { if (DEFS[id]) return total(DEFS[id]); return id === 'odyssey' && OD.sys && OD.short ? OD.plan.length * S.chapterLength : 0; },
+    /* what the story player shows: the question, the chapters, the running figure */
+    tale(id) { return id === 'odyssey' ? odTale() : DEFS[id] || TALES[id] || null; },
+    state(id) {
+      if (id === 'odyssey') {
+        if (st.id !== id || !OD.sys || OD.ch < 0 || !CAP.cur) return null;
+        const LEN = S.chapterLength, T = OD.plan.length * LEN, C = CAP.cur;
+        const say1 = (k, j) => `*${C[k][0].replace(' · ', OD.ch ? j : ': ')}*. ${brief(C[k][1], k === 'ar' ? 125 : 150)}`;
+        return { id, def: odTale(), b: OD.ch, u: clamp(OD.t / LEN - OD.ch, 0, 1), s: OD.t - OD.ch * LEN, t: OD.t, total: T, done: OD.t >= T - 0.05, count: OD.plan[OD.ch].fig || null, text: { ar: say1('ar', '، '), en: say1('en', ', ') } };
+      }
+      const d = DEFS[id] || TALES[id]; if (!d || st.id !== id) return null;
+      const T = total(d), old = !DEFS[id], t = old ? st.t % T : st.t, x = moment(d, t), w = say(d, x.b);
+      return { id, def: d, b: x.b, u: x.u, s: x.s, t, total: T, text: w, done: st.t >= T - 0.02, count: d.count && !X0.cut ? d.count(x) : null };
+    },
+    startOf(id, b) { if (id === 'odyssey') return b * S.chapterLength + 0.01; const d = DEFS[id] || TALES[id]; let t = 0; for (let i = 0; i < b && i < d.beats.length; i++) t += d.beats[i].s; return t; },
+    add(id, def) { DEFS[id] = def; }, addTale(id, def) { TALES[id] = def; },
+    total(id) { const d = DEFS[id] || TALES[id]; return d ? total(d) : 0; },
+    get facts() { return facts; },
+    kit: { st, X: X0, drawPath, circle, sprite, corona, label, tx, setMasses, depth, setWell: (L) => { fabL = L; }, drawFabric, stateBodies, stateGlow, upBasis, smooth, HDR, audio, TAU },
     odyssey: { build: odBuild, get sys() { return OD.sys; }, get chapter() { return OD.ch; }, get plan() { return OD.plan; } },
     hud(id, grid, lang) {
       const html = facts.map((f) => `<div class="tv"><div class="l">${lang === 1 ? f[1] : lang === 2 ? f[0] + ' · ' + f[1] : f[0]}</div><div class="v">${f[2]}</div></div>`).join('');
       if (html !== factsKey) { factsKey = html; grid.innerHTML = html; }
     },
   };
+  const plain = (t) => t.replace(/[*]/g, '');     // *…* marks the words the story player brings forward
 })();

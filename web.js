@@ -2,7 +2,7 @@
  * export, fullscreen and the settings panel are web-only (window.OLX_DESKTOP hides them).
  * © 2026 Yousif Anwar Alkmali (يوسف أنور الكمالي) — MIT License
  *
- * Toolbar · clean-view eye · procedural sound · PNG / video export · fullscreen.
+ * Toolbar · clean-view eye · sound switch (sound.js makes the sound) · PNG / video export · fullscreen.
  */
 (() => {
   'use strict';
@@ -47,73 +47,23 @@
   const wake = () => { document.body.classList.add('awake'); clearTimeout(wakeT); wakeT = setTimeout(() => document.body.classList.remove('awake'), 2600); };
   window.addEventListener('pointermove', wake, { passive: true }); window.addEventListener('pointerdown', wake, { passive: true });
 
-  /* ───────── sound: everything is synthesised, no audio files ───────── */
+  /* ───────── sound: made by sound.js as it plays, no audio files ───────── */
   const A = { ctx: null, on: false, vol: 0.7 };
-  const SCN = {
-    vortex: [0.50, 0.10, 0.00, 55.0], side: [0.45, 0.14, 0.00, 61.7], galaxy: [0.40, 0.30, 0.05, 49.0], bh: [0.22, 0.10, 0.70, 41.2], helio: [0.30, 0.60, 0.00, 55.0],
-    fabric: [0.55, 0.05, 0.25, 65.4], free: [0.50, 0.10, 0.00, 55.0], pulsar: [0.22, 0.14, 0.05, 61.7], trappist: [0.55, 0.08, 0.00, 73.4], kilonova: [0.28, 0.10, 0.30, 55.0],
-    threebody: [0.20, 0.06, 0.80, 43.6], ton618: [0.14, 0.05, 1.00, 32.7], sizes: [0.55, 0.05, 0.00, 65.4], symphony: [0.42, 0.12, 0.55, 49.0], skies: [0.50, 0.35, 0.00, 58.3],
-    odyssey: [0.46, 0.24, 0.04, 51.9],
-  };
   function initAudio() {
     const C = new (window.AudioContext || window.webkitAudioContext)();
-    A.ctx = C;
-    A.master = C.createGain(); A.master.gain.value = 0; A.master.connect(C.destination);
+    A.ctx = C; A.master = C.createGain(); A.master.gain.value = 0; A.out = C.createGain(); A.master.connect(A.out); A.out.connect(C.destination);
     A.rec = C.createMediaStreamDestination(); A.master.connect(A.rec);
-    const g = (v) => { const n = C.createGain(); n.gain.value = v; return n; };
-    const osc = (type, f) => { const o = C.createOscillator(); o.type = type; o.frequency.value = f; o.start(); return o; };
-    // drone: three partials through a slowly breathing low-pass
-    A.lp = C.createBiquadFilter(); A.lp.type = 'lowpass'; A.lp.frequency.value = 380; A.lp.Q.value = 0.7;
-    A.gDrone = g(0); A.lp.connect(A.gDrone); A.gDrone.connect(A.master);
-    A.dr = [osc('sawtooth', 55), osc('sine', 82.5), osc('triangle', 110.3)];
-    [0.16, 0.5, 0.22].forEach((v, i) => { const n = g(v); A.dr[i].connect(n); n.connect(A.lp); });
-    const lfo = osc('sine', 0.06), lg = g(140); lfo.connect(lg); lg.connect(A.lp.frequency);
-    // wind: looped noise through a wandering band-pass
-    const len = C.sampleRate * 3, buf = C.createBuffer(1, len, C.sampleRate), d = buf.getChannelData(0);
-    let b0 = 0; for (let i = 0; i < len; i++) { b0 = 0.985 * b0 + 0.15 * (Math.random() * 2 - 1); d[i] = b0; }
-    A.noise = buf;
-    const ns = C.createBufferSource(); ns.buffer = buf; ns.loop = true; ns.start();
-    const bp = C.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 520; bp.Q.value = 0.5;
-    A.gWind = g(0); ns.connect(bp); bp.connect(A.gWind); A.gWind.connect(A.master);
-    const lfo2 = osc('sine', 0.09), lg2 = g(260); lfo2.connect(lg2); lg2.connect(bp.frequency);
-    // rumble, chirp (inspiral) and tone (millisecond pulsars)
-    A.gRumble = g(0); const r1 = osc('sine', 33), r2 = osc('sine', 49.7), r2g = g(0.4); r1.connect(A.gRumble); r2.connect(r2g); r2g.connect(A.gRumble); A.gRumble.connect(A.master);
-    A.chirp = osc('sine', 40); A.gChirp = g(0); A.chirp.connect(A.gChirp); A.gChirp.connect(A.master);
-    A.tone = osc('square', 716); const tl = C.createBiquadFilter(); tl.type = 'lowpass'; tl.frequency.value = 1800; A.gTone = g(0); A.tone.connect(tl); tl.connect(A.gTone); A.gTone.connect(A.master);
-    A.nextTick = 0; A.lastBoom = 0;
-    setInterval(audioTick, 60);
-  }
-  function click(t) {
-    const C = A.ctx, o = C.createOscillator(), n = C.createGain();
-    o.type = 'triangle'; o.frequency.setValueAtTime(1500, t); o.frequency.exponentialRampToValueAtTime(260, t + 0.02);
-    n.gain.setValueAtTime(0.0001, t); n.gain.exponentialRampToValueAtTime(0.5, t + 0.002); n.gain.exponentialRampToValueAtTime(0.0001, t + 0.03);
-    o.connect(n); n.connect(A.master); o.start(t); o.stop(t + 0.04);
-  }
-  function boom() {
-    const C = A.ctx, t = C.currentTime, o = C.createOscillator(), n = C.createGain();
-    o.frequency.setValueAtTime(90, t); o.frequency.exponentialRampToValueAtTime(24, t + 2.5);
-    n.gain.setValueAtTime(0.9, t); n.gain.exponentialRampToValueAtTime(0.0001, t + 4);
-    o.connect(n); n.connect(A.master); o.start(t); o.stop(t + 4.1);
-    const s = C.createBufferSource(), f = C.createBiquadFilter(), m = C.createGain(); s.buffer = A.noise; f.type = 'lowpass'; f.frequency.setValueAtTime(3000, t); f.frequency.exponentialRampToValueAtTime(120, t + 2.5);
-    m.gain.setValueAtTime(1.2, t); m.gain.exponentialRampToValueAtTime(0.0001, t + 3); s.connect(f); f.connect(m); m.connect(A.master); s.start(t); s.stop(t + 3.1);
+    A.score = window.OLX_SOUND.create(C, A.master); audioTick(); setInterval(audioTick, 60);
   }
   function audioTick() {
-    if (!A.ctx) return;
-    const C = A.ctx, t = C.currentTime, set = (p, v, k) => p.setTargetAtTime(v, t, k || 0.6);
-    const p = SCN[shotId()] || SCN.vortex, f = E.fade(), live = A.on && !E.sim.paused ? 1 : 0;
-    set(A.master.gain, A.on ? A.vol * 0.55 : 0, 0.25);
-    set(A.gDrone.gain, p[0] * f * 0.6); set(A.gWind.gain, p[1] * f); set(A.gRumble.gain, p[2] * f * 0.5);
-    [1, 1.5, 2.005].forEach((m, i) => set(A.dr[i].frequency, p[3] * m, 1.2));
-    const s = (window.OLX_STORIES && window.OLX_STORIES.audio) || { tick: 0, chirp: 0, boom: 0 };
-    const story = !!E.SHOTS[E.shot()].story;
-    const hz = story ? s.tick : 0, ch = story ? s.chirp : 0;
-    set(A.gTone.gain, hz > 60 ? 0.05 * live * f : 0, 0.08); if (hz > 60) set(A.tone.frequency, hz, 0.05);
-    set(A.gChirp.gain, ch > 0 ? (0.05 + 0.3 * ch) * live * f : 0, 0.1); if (ch > 0) set(A.chirp.frequency, 36 + 760 * ch * ch * ch, 0.08);
-    if (hz > 0 && hz <= 60 && live && f > 0.5) {
-      if (A.nextTick < t) A.nextTick = t + 0.02;
-      while (A.nextTick < t + 0.15) { click(A.nextTick); A.nextTick += 1 / hz; }
-    }
-    if (story && s.boom > A.lastBoom) { A.lastBoom = s.boom; if (live) boom(); }
+    if (!A.ctx || A.ctx.state !== 'running') return;
+    const s = (window.OLX_STORIES && window.OLX_STORIES.audio) || {}, story = !!E.SHOTS[E.shot()].story, live = A.on && !E.sim.paused;
+    A.master.gain.setTargetAtTime(live ? A.vol * 0.75 : 0, A.ctx.currentTime, live ? 0.25 : 0.12);
+    A.score.step({ shot: shotId(), fade: E.fade(), live, tick: story ? s.tick : 0, chirp: story ? s.chirp : 0, boom: s.boom || 0, cueN: s.cueN || 0, cue: s.cue, notes: s.notes, phases: story && shotId() !== 'tonight' && shotId() !== 'vortexmyth' ? null : E.sim.phases });
+  }
+  /* a video always carries its sound; if the visitor had it off, it is recorded without being heard */
+  function hush(on) {
+    if (on) { A.was = A.on; toggleSound(true); if (A.out) A.out.gain.value = A.was ? 1 : 0; } else if (A.was !== undefined) { toggleSound(A.was); if (A.out) setTimeout(() => { A.out.gain.value = 1; }, 700); A.was = undefined; }
   }
   const sndBtn = tbtn('mute', 'الصوت · Sound (M)', toggleSound);
   function toggleSound(force) {
@@ -144,7 +94,7 @@
   function toggleFull() { if (document.fullscreenElement) document.exitFullscreen(); else if (document.documentElement.requestFullscreen) document.documentElement.requestFullscreen().catch(() => {}); }
 
   const dlg = mk('div'); dlg.id = 'xdlg';
-  const sceneIds = [1, 2, 3, 4, 5, 6, 8, 9, 10, 11, 12, 13, 14, 15, 16];
+  const sceneIds = E.SHOTS.map((s, i) => i).filter((i) => i > 0 && i !== 7);
   dlg.innerHTML = `<div class="xbox" dir="rtl">
     <header><div class="set-title">تصدير <span>· Export</span></div><button type="button" class="set-x" data-x>✕</button></header>
     <div class="xrow"><label>النوع · Type</label><select id="xKind"><option value="video">فيديو · Video</option><option value="png">صورة PNG · Image</option></select></div>
@@ -186,23 +136,29 @@
     if (line) lines.push(line); return lines;
   }
   const FONT = '"Segoe UI Variable Display","Segoe UI",Tahoma,"Noto Sans Arabic",sans-serif';
+  /* the names in the scene, drawn on the picture exactly where the page shows them */
+  function drawNames(w, h) {
+    const k = w / E.view()[0], px = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--s')) || 1;
+    cx.save(); cx.shadowColor = '#000'; cx.textBaseline = 'alphabetic';
+    document.querySelectorAll('#labels .lbl').forEach((el) => {
+      const n = el._n; if (!n || n.a < 0.06) return;
+      const nE = el.querySelector('.n'), dE = el.querySelector('.d'), name = nE ? nE.textContent : el.textContent; if (!name) return;
+      const cs = getComputedStyle(nE || el), fs = parseFloat(cs.fontSize) * k, planet = el.classList.contains('planet'), pad = planet ? 22 * px * k : 0;
+      const x0 = n.x * w, y0 = n.y * h, x1 = x0 + n.w * w, x = planet ? (n.flip ? x1 - pad : x0 + pad) : (x0 + x1) / 2;
+      cx.globalAlpha = Math.min(1, n.a); cx.shadowBlur = 7 * k; cx.textAlign = planet ? (n.flip ? 'right' : 'left') : 'center'; cx.direction = /[\u0600-\u06ff]/.test(name) ? 'rtl' : 'ltr';
+      if (planet) { const X = n.flip ? x1 : x0, e = n.flip ? -1 : 1, G = cx.createLinearGradient(X, 0, X + e * 18 * px * k, 0); G.addColorStop(0, 'transparent'); G.addColorStop(1, cs.color); cx.fillStyle = G; cx.fillRect(Math.min(X, X + e * 18 * px * k), y0 + 0.65 * fs, 18 * px * k, Math.max(1, k * 0.8)); }
+      cx.font = `650 ${fs}px ${FONT}`; cx.fillStyle = cs.color; cx.fillText(name, x, y0 + 0.98 * fs);
+      if (dE && dE.textContent && getComputedStyle(dE).display !== 'none') { cx.font = `${fs * 0.8}px ${FONT}`; cx.fillStyle = 'rgba(214,224,244,.78)'; cx.fillText(dE.textContent, x, y0 + 1.98 * fs); }
+    });
+    cx.restore();
+  }
   function compose(caps) {
     const w = comp.width, h = comp.height, u = Math.min(w, h * 1.2) / 1080 * (h > w ? 1.4 : 1);
     cx.setTransform(1, 0, 0, 1, 0, 0); cx.globalAlpha = 1; cx.shadowBlur = 0;
     cx.drawImage(E.canvas, 0, 0, w, h);
     if (!caps) return;
     cx.textAlign = 'center'; cx.textBaseline = 'alphabetic'; cx.shadowColor = '#000';
-    // labels
-    document.querySelectorAll('#labels .lbl').forEach((el) => {
-      const n = el._n; if (!n || n.a < 0.06) return;
-      const nE = el.querySelector('.n'), dE = el.querySelector('.d'), name = nE ? nE.textContent : el.textContent, sub = dE ? dE.textContent : ''; if (!name) return;
-      const x = n.x * w, y = n.y * h; if (x < 0 || x > w || y < 0 || y > h) return;
-      cx.globalAlpha = Math.min(1, n.a); cx.shadowBlur = 8 * u;
-      cx.font = `600 ${15 * u}px ${FONT}`; cx.fillStyle = el.style.getPropertyValue('--c') || '#fff'; cx.textAlign = el.classList.contains('planet') ? 'left' : 'center';
-      const ox = el.classList.contains('planet') ? 14 * u : 0, oy = el.classList.contains('planet') ? 4 * u : -14 * u;
-      cx.fillText(name, x + ox, y + oy);
-      if (sub) { cx.font = `${11.5 * u}px ${FONT}`; cx.fillStyle = 'rgba(225,232,248,.75)'; cx.fillText(sub, x + ox, y + oy + 15 * u); }
-    });
+    drawNames(w, h);
     cx.globalAlpha = 1; cx.textAlign = 'center';
     // caption block
     const g = cx.createLinearGradient(0, h * 0.62, 0, h); g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(0,0,0,.72)');
@@ -222,9 +178,9 @@
     cx.fillText('Orbital Loom X  ·  Developed by Y.A Al-Kmali  ·  r3dmof3@gmail.com', w / 2, h - 22 * u);
     cx.shadowBlur = 0;
   }
-  function download(blob, ext) {
+  function download(blob, ext, name) {
     const a = document.createElement('a'), d = new Date(), p = (n) => String(n).padStart(2, '0');
-    a.href = URL.createObjectURL(blob); a.download = `orbital-loom-x_${shotId()}_${d.getFullYear()}${p(d.getMonth() + 1)}${p(d.getDate())}-${p(d.getHours())}${p(d.getMinutes())}.${ext}`;
+    a.href = URL.createObjectURL(blob); a.download = `orbital-loom-x_${name || shotId()}_${d.getFullYear()}${p(d.getMonth() + 1)}${p(d.getDate())}-${p(d.getHours())}${p(d.getMinutes())}.${ext}`;
     document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 20000);
   }
   const wait = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -273,6 +229,34 @@
       E.setFixedSize(null); document.body.classList.remove('exporting');
     }
   }
+
+  /* ───────── the story player's pictures and videos: the scene, its names and whatever `paint` lays over them ───────── */
+  const page = (w, h) => (h > w ? [390, 390 * h / w] : [1600, 1600 * h / w]);
+  function shoot(o) { cx.setTransform(1, 0, 0, 1, 0, 0); cx.globalAlpha = 1; cx.shadowBlur = 0; cx.drawImage(E.canvas, 0, 0, o.w, o.h); drawNames(o.w, o.h); if (o.paint) o.paint(cx, o.w, o.h); }
+  const MIME = ['video/mp4;codecs=avc1.640033,mp4a.40.2', 'video/mp4', 'video/webm;codecs=vp9,opus', 'video/webm;codecs=vp8,opus', 'video/webm'].find((m) => window.MediaRecorder && MediaRecorder.isTypeSupported(m));
+  const settle = (n) => { for (let i = 0; i < n; i++) E.renderNow(); };
+  async function still(o) {
+    comp.width = o.w; comp.height = o.h; document.body.classList.add('exporting'); E.setFixedSize([o.w, o.h, ...page(o.w, o.h)]);
+    try { settle(2); shoot(o); download(await new Promise((r) => comp.toBlob(r, 'image/png')), 'png', o.name); }
+    finally { E.setFixedSize(null); document.body.classList.remove('exporting'); }
+  }
+  /* o: { w, h, name, host, paint, start(), done(), tick() }; returns true when a file was saved */
+  async function film(o) {
+    const job = { stop: false, drop: false }; film.job = job;
+    comp.width = o.w; comp.height = o.h; document.body.classList.add('exporting'); E.setFixedSize([o.w, o.h, ...page(o.w, o.h)]);
+    if (o.host) o.host.appendChild(comp);
+    try {
+      hush(true);
+      E.hooks.onFrame = () => shoot(o); o.start(); await wait(120);
+      const stream = comp.captureStream(60); if (A.rec) A.rec.stream.getAudioTracks().forEach((t) => stream.addTrack(t));
+      const rec = new MediaRecorder(stream, { mimeType: MIME, videoBitsPerSecond: Math.round(o.w * o.h * 5) }), chunks = [], end = new Promise((r) => { rec.onstop = r; });
+      rec.ondataavailable = (e) => { if (e.data.size) chunks.push(e.data); }; rec.start(500);
+      while (!job.stop && !job.drop && !o.done()) { await wait(80); if (o.tick) o.tick(); }
+      rec.stop(); await end; stream.getVideoTracks().forEach((t) => t.stop());
+      if (job.drop) return false;
+      download(new Blob(chunks, { type: MIME.split(';')[0] }), MIME.includes('mp4') ? 'mp4' : 'webm', o.name); return true;
+    } finally { E.hooks.onFrame = null; film.job = null; comp.remove(); hush(false); E.setFixedSize(null); document.body.classList.remove('exporting'); }
+  }
   $('xGo').addEventListener('click', startExport);
   $('xStop').addEventListener('click', () => { if (recording) recording.stop = true; });
 
@@ -288,5 +272,5 @@
   // a wallpaper host may start the audio context suspended until the first input: resume it then
   const resume = () => { if (A.ctx && A.ctx.state === 'suspended') A.ctx.resume(); };
   window.addEventListener('pointerdown', resume, { passive: true }); window.addEventListener('keydown', resume);
-  window.OLX_WEB = { audio: A, toggleSound, openExport };
+  window.OLX_WEB = { audio: A, toggleSound, openExport, still, film, canFilm: CAN_EXPORT && !!MIME, canSave: CAN_EXPORT };
 })();

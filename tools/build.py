@@ -30,7 +30,7 @@ with io.open('props.js', 'w', encoding='utf-8', newline='\n') as f:
 
 html = io.open('index.html', encoding='utf-8').read()
 desk = re.sub(r'\s*<!-- web-only:start.*?web-only:end -->', '', html, flags=re.S)
-assert 'settings.js' not in desk and 'web.js' in desk
+assert 'settings.js' not in desk and 'web.js' in desk and 'player.' not in desk
 # WebGL will not accept images loaded from file://, so the wallpaper carries the maps as data URIs
 import base64
 maps = {}
@@ -47,7 +47,39 @@ assert desk.count('OLX_DESKTOP = true') == 1
 desk_props = json.loads(json.dumps(props))
 desk_props['fpsLimit']['value'] = 0
 
-FILES = ['style.css', 'shaders.js', 'script.js', 'stories.js', 'web.js',
+# every story gets a small page of its own, so a shared link shows its question and picture and then opens the story itself
+from html import escape
+SITE = 'https://r3dmof3-cyber.github.io/Orbital_Loom_X/'
+for q in json.load(io.open('tools/stories.json', encoding='utf-8')):
+    os.makedirs(os.path.join('s', q['id']), exist_ok=True)
+    assert os.path.exists(f"posters/{q['id']}.jpg"), q['id']
+    title, lead = escape(q['ar']), escape(q['lead_ar'] or 'قصة تفاعلية من Orbital Loom X، محسوبة ومرسومة أمامك.')
+    with io.open(os.path.join('s', q['id'], 'index.html'), 'w', encoding='utf-8', newline='\n') as f:
+        f.write(f'''<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{title}</title>
+<meta name="description" content="{lead}">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Orbital Loom X">
+<meta property="og:title" content="{title}">
+<meta property="og:description" content="{escape(q['en'])}">
+<meta property="og:image" content="{SITE}posters/{q['id']}.jpg">
+<meta property="og:image:width" content="540">
+<meta property="og:image:height" content="780">
+<meta property="og:url" content="{SITE}s/{q['id']}/">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="{SITE}s/{q['id']}/">
+<script>location.replace('../../?story={q['id']}' + (location.search ? '&' + location.search.slice(1) : ''));</script>
+<style>body {{ margin: 0; min-height: 100vh; display: grid; place-content: center; background: #000; color: #e9eef8; font: 20px/1.7 system-ui, sans-serif; text-align: center }} a {{ color: #64d2ff }}</style>
+</head>
+<body><p>{title}</p><p><a href="../../?story={q['id']}">افتح القصة</a></p></body>
+</html>
+''')
+
+FILES = ['style.css', 'shaders.js', 'physics.js', 'script.js', 'stories.js', 'shorts.js', 'films.js', 'skies.js', 'sound.js', 'web.js',
          'LivelyInfo.json', 'thumbnail.jpg', 'preview.gif',
          'README_AR.txt', 'LICENSE']
 os.makedirs('release', exist_ok=True)
@@ -59,4 +91,9 @@ with zipfile.ZipFile(out, 'w', zipfile.ZIP_DEFLATED, compresslevel=9) as z:
     z.write(os.path.join('textures', 'CREDITS.txt'), 'textures/CREDITS.txt')
     for name in FILES:
         z.write(name, name)
+# every script and style the page asks for must be inside
+with zipfile.ZipFile(out) as z:
+    inside = set(z.namelist())
+    asked = {m.split('?')[0] for m in re.findall(r'(?:src|href)="([^":]+)"', desk)}
+    assert asked <= inside, asked - inside
 print('props.js written;', out, os.path.getsize(out), 'bytes')

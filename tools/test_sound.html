@@ -1,0 +1,35 @@
+<!doctype html>
+<!-- Renders sound.js offline and measures it: peak, loudness, and what each moment looks like. Serve the repository and open tools/test_sound.html -->
+<meta charset="utf-8"><title>Orbital Loom X, sound check</title>
+<style>body { background: #04060b; color: #dfe7f7; font: 14px/1.5 system-ui; margin: 20px } section { margin-bottom: 14px } canvas { display: block; width: 100%; height: 118px; image-rendering: pixelated } b { color: #64d2ff }</style>
+<body></body>
+<script src="../sound.js"></script>
+<script>
+const P = [0.2408, 0.6152, 1, 1.881, 11.86, 29.46, 84, 164.8], TAU = Math.PI * 2, TR = [1.51, 2.42, 4.05, 6.10, 9.21, 12.35, 18.77];
+const RUNS = {
+  vortex: [36, (t) => ({ shot: 'vortex', phases: P.map((p, i) => (i * 0.8 + TAU * t * 0.3 / p) % TAU) })],
+  trappist: [30, (t, m) => ({ shot: 'trappist', notes: TR.flatMap((p, i) => { const n = Math.floor((t * TAU / p * 0.55 + i * 2.1) / TAU), hit = m[i] !== undefined && n !== m[i]; m[i] = n; return hit ? [[880 * TR[0] / p, (i - 3) / 4.5, 0.55 + i * 0.09]] : []; }) })],
+  kilonova: [32, (t) => ({ shot: 'kilonova', chirp: t < 22 ? 0.02 + t / 22 : 0, boom: t >= 22 ? 1 : 0 })],
+  pulsar: [24, (t) => ({ shot: 'pulsar', tick: [1.4, 11, 30, 716][Math.min(Math.floor(t / 6), 3)] })],
+  ton618: [20, () => ({ shot: 'ton618' })],
+  skies: [26, (t) => ({ shot: 'skies', cueN: t < 1 ? 0 : t < 14 ? 1 : 2, cue: t < 14 ? 'open' : 'turn' })],
+  symphony: [30, (t) => ({ shot: 'symphony', tick: 1.25, chirp: t < 22 ? 0.03 + t / 22 * 0.9 : 0, boom: t >= 22 ? 1 : 0 })],
+};
+function fft(re, im) { const n = re.length; for (let i = 1, j = 0; i < n; i++) { let b = n >> 1; for (; j & b; b >>= 1) j ^= b; j ^= b; if (i < j) { [re[i], re[j]] = [re[j], re[i]]; [im[i], im[j]] = [im[j], im[i]]; } }
+  for (let l = 2; l <= n; l <<= 1) { const a = -TAU / l; for (let i = 0; i < n; i += l) for (let k = 0; k < l / 2; k++) { const c = Math.cos(a * k), s = Math.sin(a * k), x = re[i + k + l / 2] * c - im[i + k + l / 2] * s, y = re[i + k + l / 2] * s + im[i + k + l / 2] * c; re[i + k + l / 2] = re[i + k] - x; im[i + k + l / 2] = im[i + k] - y; re[i + k] += x; im[i + k] += y; } } }
+const dB = (v) => 20 * Math.log10(Math.max(v, 1e-6));
+async function run(name) {
+  const [len, f] = RUNS[name], C = new OfflineAudioContext(2, len * 32000, 32000), g = C.createGain(); g.gain.value = 0.7 * 0.75; g.connect(C.destination);
+  const A = OLX_SOUND.create(C, g), mem = {}, base = { fade: 1, live: true, tick: 0, chirp: 0, boom: 0, cueN: 0 }, step = (t) => A.step({ ...base, ...f(t, mem) });
+  step(0); for (let t = 0.0625; t < len; t += 0.0625) C.suspend(t).then(() => { step(C.currentTime); C.resume(); });
+  const buf = await C.startRendering(), L = buf.getChannelData(0), R = buf.getChannelData(1), sr = C.sampleRate; let peak = 0; const rms = []; let jump = 0;
+  for (let i = 0; i < L.length; i++) { peak = Math.max(peak, Math.abs(L[i]), Math.abs(R[i])); }
+  for (let s = 2; s < len; s++) { let e = 0; for (let i = s * sr - sr; i < s * sr; i++) e += (L[i] * L[i] + R[i] * R[i]) / 2; rms.push(dB(Math.sqrt(e / sr))); }
+  const W = 1000, H = 118, cv = document.createElement('canvas'), x = cv.getContext('2d'); cv.width = W; cv.height = H; const im = x.createImageData(W, H), N = 4096;
+  for (let c = 0; c < W; c++) { const at = Math.floor(c / W * (L.length - N)), re = new Float32Array(N), ii = new Float32Array(N); for (let i = 0; i < N; i++) re[i] = (L[at + i] + R[at + i]) / 2 * (0.5 - 0.5 * Math.cos(TAU * i / N)); fft(re, ii);
+    for (let y = 0; y < H; y++) { const hz = 25 * Math.pow(400, 1 - y / H), k = Math.min(Math.round(hz / sr * N), N / 2), v = Math.max(0, Math.min(1, (dB(Math.hypot(re[k], ii[k]) / N * 4) + 92) / 76)), o = (y * W + c) * 4; im.data[o] = 255 * v * v; im.data[o + 1] = 235 * Math.pow(v, 1.4); im.data[o + 2] = 90 * v + 165 * Math.sqrt(v) * v; im.data[o + 3] = 255; } }
+  x.putImageData(im, 0, 0); const s = document.createElement('section'), r = { name, peak: +dB(peak).toFixed(1), loudest: +Math.max(...rms).toFixed(1), quietest: +Math.min(...rms).toFixed(1), broken: L.some((v) => !Number.isFinite(v)) };
+  s.innerHTML = `<b>${name}</b>, peak ${r.peak} dBFS, loudest second ${r.loudest}, quietest ${r.quietest}`; s.append(cv); document.body.append(s); return r;
+}
+window.results = Promise.all(Object.keys(RUNS).map(run)).then((r) => { console.log(JSON.stringify(r)); document.title = 'done'; return r; });
+</script>

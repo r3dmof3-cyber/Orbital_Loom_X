@@ -20,7 +20,7 @@ const DESK = !!window.OLX_DESKTOP;   // the Lively wallpaper build: lighter defa
 const S = {
   language: 2, viewMode: 0, directorInterval: 30, timeSpeed: 1, sunVelocity: 10, trailLength: 1,
   trailStyle: 0, trailColor: 0, orbitModel: 0, planetStyle: 0, planetScale: 1, waveAmplitude: 40, waveCount: 4,
-  background: 0, quality: 1, renderScale: 1, fpsLimit: DESK ? 0 : 1, bloom: 1, exposure: 1, cinematicFx: true,
+  background: 0, quality: 1, renderScale: 1, fpsLimit: DESK ? 0 : 1, bloom: 1, exposure: 1, sunGlow: 1, cinematicFx: true,
   showLabels: true, showDropLines: true, showExtinctions: true, showGalaxyGrid: true, heliosphere: 0,
   hudLayout: 0, hudOpacity: 0.9, showClock: true, accent: '#64D2FF', audioReactive: true, mouseParallax: true, directorStories: true, autoPerf: true, resolution: 0, photoMaps: true, showMoons: true, atmospheres: true, toneMap: 0, starDensity: 45, weather: true,
   directorShuffle: false, journeyMode: 0, journeySeed: 2026, chapterLength: 15,
@@ -29,7 +29,9 @@ const S = {
 /* ───────────────────────── world constants ───────────────────────── */
 const RG = 600;                 // galactocentric radius of the Sun (world units)
 const TILT = 60.2 * Math.PI / 180;
-const COS_T = Math.cos(TILT), SIN_T = Math.sin(TILT);
+// The ecliptic north pole points 30° above the galactic plane (galactic latitude +29.8°) and almost along the Sun's motion, so
+// the side of the ecliptic that rises above the disc is the one that trails: e2 = up·sin 60.2° − forward·cos 60.2°
+const COS_T = -Math.cos(TILT), SIN_T = Math.sin(TILT);
 const THETA0 = 1.75;            // initial galactic longitude of the Sun
 const PATTERN = 0.82;           // spiral-pattern speed relative to the Sun
 const RS = 8;                   // Sgr A* Schwarzschild radius (world units, exaggerated)
@@ -75,8 +77,14 @@ const SHOTS = [
   { id: 'sizes',    story: 'sizes',    tc: 1, frame: 'w', yaw: 1.5708, pitch: 0.06, dist: 1,  rate: 0.3, trail: 7, gain: 0, drift: 0.05, still: 1, helio: 0, fabric: 0, grid: 0, ext: 0 },
   { id: 'skies',    story: 'skies',    tc: 1, frame: 'w', yaw: 0.9, pitch: 0.12, dist: 44, rate: 0.3, trail: 7, gain: 0, drift: 0.04, still: 1, helio: 0, fabric: 0, grid: 0, ext: 0 },
   { id: 'odyssey',  story: 'odyssey',  tc: 1, frame: 'w', yaw: 0.9, pitch: 0.16, dist: 44, rate: 0.3, trail: 7, gain: 0, drift: 0.04, still: 1, helio: 0, fabric: 0, grid: 0, ext: 0 },
+  /* questions, told in short chapters (shorts.js and films.js): each one moves its own camera */
+  ...['polestar', 'vortexmyth', 'nosun', 'comet', 'samestars', 's2', 'sundeath', 'timemachine', 'andromeda', 'tonight']
+    .map((id) => ({ id, story: id, tc: 1, frame: 'w', yaw: 0.6, pitch: 0.3, dist: 60, rate: 0.3, trail: 7, gain: 0, drift: 0, still: 1, helio: 0, fabric: 0, grid: 0, ext: 0 })),
 ];
-const DIRECTOR_SOLAR = [1, 2, 5, 3, 4, 3, 6], DIRECTOR_ALL = [1, 2, 8, 5, 3, 9, 4, 15, 10, 6, 16, 12, 3, 11, 14, 13];
+const DIRECTOR_SOLAR = [1, 2, 5, 3, 4, 3, 6];
+const DIRECTOR_ALL = [1, 26, 2, 17, 8, 5, 19, 3, 25, 9, 4, 22, 15, 10, 18, 6, 16, 20, 12, 3, 21, 11, 14, 23, 13, 24];
+/* the three shelves of the scene list */
+const TAB_FROM = [0, 8, 17], tabOf = (i) => (i >= TAB_FROM[2] ? 2 : i >= TAB_FROM[1] ? 1 : 0);
 /* the director's running order; shuffled (never the same shot twice in a row) when the viewer asks for it */
 function shuffled(base) {
   const a = base.slice();
@@ -92,8 +100,9 @@ const storyOf = (i) => (SHOTS[i] && SHOTS[i].story) || null;
 const T = {
   ar: {
     subtitle: 'رحلة المجموعة الشمسية عبر مجرة درب التبانة',
-    modes: ['المخرج السينمائي', 'جريان الشمس', 'المنظور الجانبي', 'الرحلة المجرية', 'قلب المجرة', 'الغلاف الشمسي', 'نسيج الزمكان', 'الكاميرا الحرة', 'النجم الطارق (النابض)', 'ترابيست-1', 'كيلونوفا', 'ثلاثة ثقوب سوداء', 'العملاق TON 618', 'السيمفونية الكونية', 'الأحجام الحقيقية', 'سماوات العوالم', 'رحلة لا تتكرر'],
-    tabs: ['الرحلة', 'قصص كونية'],
+    modes: ['المخرج السينمائي', 'جريان الشمس', 'المنظور الجانبي', 'الرحلة المجرية', 'قلب المجرة', 'الغلاف الشمسي', 'نسيج الزمكان', 'الكاميرا الحرة', 'النجم الطارق (النابض)', 'ترابيست-1', 'كيلونوفا', 'ثلاثة ثقوب سوداء', 'العملاق TON 618', 'السيمفونية الكونية', 'الأحجام الحقيقية', 'سماوات العوالم', 'رحلة لا تتكرر',
+      'نجم الشمال', 'خرافة الدوامة', 'لو اختفت الشمس', 'موعد مع هالي', 'سر ثبات النجوم', 'ميزان الثقب الأسود', 'مصير الشمس', 'السماء آلة زمن', 'لقاء أندروميدا', 'كواكب الليلة'],
+    tabs: ['الرحلة', 'قصص كونية', 'سؤال وجواب'],
     shots: {
       vortex: ['جريان الشمس', '﴿وَالشَّمْسُ تَجْرِي لِمُسْتَقَرٍّ لَّهَا﴾ [يس: 38]. تندفع الشمس بنحو 230 كم/ث حول مركز المجرة، فترسم الكواكب حولها لوالب ممتدة بدلاً من دوائر مغلقة.'],
       side: ['المنظور الجانبي', 'يميل مستوى مدارات الكواكب نحو 60° عن قرص المجرة، فيرسم كل كوكب لولباً يتسع كلما ابتعد عن الشمس وأبطأ في دورانه.'],
@@ -110,6 +119,16 @@ const T = {
       symphony: ['السيمفونية الكونية', 'أعنف ظواهر الكون في مشهد واحد: ثقب أسود يلوي الضوء في القلب، ونجم طارق تمسح حزمتاه الفضاء، ونجمان نيوترونيان يقتربان حتى يندمجا فيرسلان أمواج الجاذبية عبر نسيج الزمكان، وعوالم تدور على حافة هذا كله.'],
       skies: ['سماوات العوالم', 'أربعة أغلفة جوية عن قرب، نراقب كلاً منها والشمس تغيب خلفه: زرقة هواء الأرض، وغبار المريخ الرقيق، وسحب الزهرة الخانقة، ورياح نبتون الزرقاء.'],
       odyssey: ['رحلة لا تتكرر', 'في كل مرة يُبنى نظام نجمي جديد من قوانين الفيزياء: نجم ومنطقة صالحة للحياة وكواكب تدور وفق قانون كبلر، ثم نزور أجمل عوالمه.'],
+      polestar: ['نجم الشمال', 'محور الأرض يترنّح كالبلبل، فيتبدّل نجم الشمال كل بضعة آلاف سنة.'],
+      vortexmyth: ['خرافة الدوامة', 'أين تقع الكواكب حقًا والشمس تسير بها حول المجرة؟'],
+      nosun: ['لو اختفت الشمس', 'الضوء والجاذبية يحملان الخبر إلى الكواكب بالسرعة نفسها.'],
+      comet: ['موعد مع هالي', 'مدار مذنب هالي وذيلاه، وموعد عودته في 28 يوليو 2061.'],
+      samestars: ['سر ثبات النجوم', 'بنات نعش بأبعادها الحقيقية، ومئة ألف سنة من حركتها.'],
+      s2: ['ميزان الثقب الأسود', 'مدار النجم S2 يكشف كتلة ما لا يُرى في قلب المجرة.'],
+      sundeath: ['مصير الشمس', 'من يومنا هذا إلى العملاق الأحمر ثم جمرة بحجم الأرض.'],
+      timemachine: ['السماء آلة زمن', 'كلما نظرت أبعد رأيت أقدم: من ثانية إلى 13 مليار سنة.'],
+      andromeda: ['لقاء أندروميدا', 'محاكاة للقاء مجرتنا بأندروميدا، واحتمال حدوثه نحو النصف.'],
+      tonight: ['كواكب الليلة', 'المواقع الحقيقية للكواكب والقمر في تاريخ اليوم.'],
       sizes: ['الأحجام الحقيقية', 'الكواكب والشمس بمقياس واحد: من عطارد الصغير إلى المشتري الذي يتسع لأكثر من 1300 أرض، ثم الشمس التي تتسع لنحو 1.3 مليون أرض.'],
       follow: ['تتبّع', 'تتبع الكاميرا الآن هذا الكوكب في مساره اللولبي — انقر في الفراغ أو اضغط Esc للعودة.'],
     },
@@ -124,8 +143,9 @@ const T = {
   },
   en: {
     subtitle: 'The Solar System’s voyage through the Milky Way',
-    modes: ['Cinematic Director', 'The Sun’s Course', 'Side Profile', 'Galactic Voyage', 'Sagittarius A*', 'Heliosphere', 'Spacetime Fabric', 'Free Camera', 'Pulsar (Al-Tariq)', 'TRAPPIST-1', 'Kilonova', 'Three Black Holes', 'Giant TON 618', 'Cosmic Symphony', 'True to Scale', 'Skies of Other Worlds', 'Endless Odyssey'],
-    tabs: ['Voyage', 'Cosmic stories'],
+    modes: ['Cinematic Director', 'The Sun’s Course', 'Side Profile', 'Galactic Voyage', 'Sagittarius A*', 'Heliosphere', 'Spacetime Fabric', 'Free Camera', 'Pulsar (Al-Tariq)', 'TRAPPIST-1', 'Kilonova', 'Three Black Holes', 'Giant TON 618', 'Cosmic Symphony', 'True to Scale', 'Skies of Other Worlds', 'Endless Odyssey',
+      'The North Star', 'The Vortex Myth', 'If the Sun Vanished', 'A Date with Halley', 'Why the Stars Stay Put', 'Weighing a Black Hole', 'The Fate of the Sun', 'The Sky Is a Time Machine', 'Meeting Andromeda', 'Planets Tonight'],
+    tabs: ['Voyage', 'Stories', 'Questions'],
     shots: {
       vortex: ['The Sun’s Course', 'The Sun is never still: racing ~230 km/s around the galactic centre, it drags every planet into a stretched helix instead of a closed loop.'],
       side: ['Side Profile', 'The planets’ orbital plane is tilted ~60° to the galactic disc, so each world traces a helix that widens with distance and slower orbits.'],
@@ -142,6 +162,16 @@ const T = {
       symphony: ['Cosmic Symphony', 'The cosmos at its most extreme, in one scene: a black hole bending light at the centre, a pulsar sweeping space with its beams, two neutron stars spiralling into a merger that ripples spacetime with gravitational waves, and worlds circling at the edge of it all.'],
       skies: ['Skies of Other Worlds', 'Four atmospheres up close, each watched as its sun sinks behind it: Earth’s blue air, Mars’s thin dust, Venus’s scorching blanket and Neptune’s methane-blue winds.'],
       odyssey: ['Endless Odyssey', 'Each time a new star system is built from the laws of physics: a star, its habitable zone and planets that obey Kepler, and then we visit its most striking worlds.'],
+      polestar: ['The North Star', 'The Earth’s axis wobbles like a top, so the North Star changes every few thousand years.'],
+      vortexmyth: ['The Vortex Myth', 'Where the planets really are while the Sun carries them around the galaxy.'],
+      nosun: ['If the Sun Vanished', 'Light and gravity carry the news to the planets at the same speed.'],
+      comet: ['A Date with Halley', 'The orbit of Halley’s Comet, its two tails, and its return on 28 July 2061.'],
+      samestars: ['Why the Stars Stay Put', 'The Big Dipper at its true distances, and 100,000 years of its motion.'],
+      s2: ['Weighing a Black Hole', 'The orbit of the star S2 reveals the mass of what cannot be seen.'],
+      sundeath: ['The Fate of the Sun', 'From today to a red giant, and then an ember the size of the Earth.'],
+      timemachine: ['The Sky Is a Time Machine', 'The farther you look, the older the light: from one second to 13 billion years.'],
+      andromeda: ['Meeting Andromeda', 'A simulation of our galaxy meeting Andromeda, and why it is about a coin toss.'],
+      tonight: ['Planets Tonight', 'The real positions of the planets and the Moon on today’s date.'],
       sizes: ['True to Scale', 'The planets and the Sun on one scale: from little Mercury to Jupiter, which could hold more than 1,300 Earths, and then the Sun, which could hold 1.3 million.'],
       follow: ['Following', 'The camera now rides this planet along its helix — click empty space or press Esc to return.'],
     },
@@ -242,7 +272,7 @@ const P = {
   pre: program(SH.VS_FULL, SH.FS_PRE),
   down: program(SH.VS_FULL, SH.FS_DOWN),
   up: program(SH.VS_FULL, SH.FS_UP),
-  comp: program(SH.VS_FULL, SH.FS_COMP),
+  comp: program(SH.VS_COMP, SH.FS_COMP),
 };
 /* the deep-sky painter is slow to build on a first visit: where the driver can, it builds in the background and the
    sky is painted once it is ready (see nebula below) */
@@ -333,10 +363,18 @@ function blackbody(T) {    // approximate colour of a blackbody, normalised to i
   return [Math.pow(r / m, 2.2), Math.pow(g / m, 2.2), Math.pow(b / m, 2.2)];
 }
 const sky = (() => {
-  const HEROES = DESK ? 6 : 9, N = DESK ? 7000 : 12000, rnd = mulberry32(77);
+  /* the brightest stars are the real ones, where they stand around the Sun: Orion, the Big Dipper and the Southern Cross are there
+     to be found. Galactic axes in this scene: toward the centre is -r, along the rotation is t, the north pole is +y */
+  const real = window.OLX_PHYS ? window.OLX_PHYS.BRIGHT : [], HEROES = real.length ? 8 : 6, N = DESK ? 7000 : 12000, rnd = mulberry32(77), ct0 = Math.cos(THETA0), st0 = Math.sin(THETA0);
   const dir = new Float32Array(N * 3), col = new Float32Array(N * 3), par = new Float32Array(N * 3);
   for (let i = 0; i < N; i++) {
     const hero = i < HEROES;
+    if (i < real.length) {
+      const [ra, dec, V, T] = real[i], g = window.OLX_PHYS.galDir(ra, dec);
+      dir.set([-ct0 * g[0] - st0 * g[1], g[2], -st0 * g[0] + ct0 * g[1]], i * 3);
+      col.set(blackbody(T), i * 3); par.set([Math.min(13 * Math.pow(10, -0.4 * (V - 1)), 46), rnd(), hero ? 1 : 0], i * 3);
+      continue;
+    }
     let z;
     if (rnd() < 0.45) { let u = 0; while (!u) u = rnd(); z = clamp(Math.sqrt(-2 * Math.log(u)) * Math.cos(TAU * rnd()) * 0.15, -1, 1); }
     else z = rnd() * 2 - 1;
@@ -347,11 +385,11 @@ const sky = (() => {
     const T = hero ? (rnd() < 0.55 ? 9000 + rnd() * 16000 : 3600 + rnd() * 1400)
       : u < 0.45 ? 3000 + rnd() * 1800 : u < 0.78 ? 4800 + rnd() * 1400 : u < 0.93 ? 6200 + rnd() * 2500 : 9000 + rnd() * 16000;
     const c = blackbody(T);
-    const F = hero ? 14 + rnd() * 40 : Math.min(0.05 * Math.pow(Math.max(rnd(), 1e-4), -1 / 1.2), 10);
+    const F = hero ? 14 + rnd() * 40 : Math.min(0.05 * Math.pow(Math.max(rnd(), 1e-4), -1 / 1.2), real.length ? 2.6 : 10);
     col.set(c, i * 3);
     par.set([F, rnd(), hero ? 1 : 0], i * 3);
   }
-  return { vao: makeVAO([[0, dir, 3], [1, col, 3], [2, par, 3]]), count: N, heroes: HEROES };
+  return { vao: makeVAO([[0, dir, 3], [1, col, 3], [2, par, 3]]), count: N, heroes: Math.max(HEROES, real.length) };
 })();
 const skyCount = () => sky.heroes + Math.round((sky.count - sky.heroes) * Math.pow(clamp(S.starDensity, 0, 100) / 100, 1.3));
 
@@ -665,9 +703,11 @@ const nebula = (() => {
 let W = 1, Hh = 1, pxScale = 1, scene = null, bloom = [];
 const MAX_PIXELS = 3840 * 2160;
 let drs = GPU_TIER === 0 ? 0.7 : 1, fixedSize = null;   // dynamic resolution scale (auto performance) and export override
+let viewW = window.innerWidth || 1, viewH = window.innerHeight || 1;   // the page in CSS pixels; while a video is recorded, a page with the video's shape
 function resize() {
-  const iw = window.innerWidth, ih = window.innerHeight;
+  const virt = fixedSize && fixedSize[2], iw = virt ? fixedSize[2] : window.innerWidth, ih = virt ? fixedSize[3] : window.innerHeight;
   if (!(iw >= 2 && ih >= 2) && scene && !fixedSize) return;   // a hidden or minimised window reports 0×0: keep the last good size
+  viewW = iw; viewH = ih;
   const portrait = iw < ih * 0.8;
   document.documentElement.style.setProperty('--s', (portrait ? clamp(iw / 520, 0.62, 1.1) : clamp(ih / 1080, 0.7, 2.2)).toFixed(3));
   document.body.classList.toggle('portrait', portrait);
@@ -681,6 +721,7 @@ function resize() {
   const cap = Math.sqrt(MAX_PIXELS / (w * h));           // never exceed a 4K frame
   if (cap < 1) { w = Math.round(w * cap); h = Math.round(h * cap); }
   if (fixedSize) { w = fixedSize[0]; h = fixedSize[1]; }
+  labelEpoch++;
   if (w === W && h === Hh && scene) return;
   W = w; Hh = h; canvas.width = w; canvas.height = h;
   pxScale = Math.min(h, w * 0.9) / 1080;
@@ -724,12 +765,20 @@ function project(vp, p) {
   const y = vp[1] * p[0] + vp[5] * p[1] + vp[9] * p[2] + vp[13];
   const w = vp[3] * p[0] + vp[7] * p[1] + vp[11] * p[2] + vp[15];
   if (w <= 0.01) return null;
-  return { x: (x / w * 0.5 + 0.5) * window.innerWidth, y: (0.5 - y / w * 0.5) * window.innerHeight, w };
+  return { x: (x / w * 0.5 + 0.5) * viewW, y: (0.5 - y / w * 0.5) * viewH, w };
 }
 
 /* ───────────────────────── simulation state ───────────────────────── */
+/* The voyage starts with every planet where it really is today. Angles are counted from the direction away from the galactic
+   centre (ecliptic longitude 86.8°), which is the engine's reference axis in the plane of the planets. */
+const PHYS = window.OLX_PHYS || null, ANTICENTRE_LON = 86.84;
+function phasesToday() {
+  if (!PHYS) return PLANETS.map((p, i) => i * 2.399 + 0.6);
+  const jd = PHYS.jdOf(Date.now());
+  return PLANETS.map((p, i) => PHYS.mod((PHYS.eclLonLat(PHYS.planetPos(i, jd))[0] - ANTICENTRE_LON) * Math.PI / 180, TAU));
+}
 const sim = {
-  T: 0, theta: THETA0, thetaU: THETA0, galRot: 0, phases: PLANETS.map((p, i) => i * 2.399 + 0.6),
+  T: 0, theta: THETA0, thetaU: THETA0, galRot: 0, phases: phasesToday(),
   paused: false, audio: 0, audioT: 0, realTime: 0, scrollY: 0,
 };
 const omega = () => S.sunVelocity / RG;
@@ -743,7 +792,7 @@ function frameAt(theta) {
   const r = [c, 0, s], t = [-s, 0, c];
   const e2 = [-s * COS_T, SIN_T, c * COS_T];
   const n = v3.cross(r, e2);                       // ecliptic normal
-  const nF = [-t[0] * SIN_T, COS_T, -t[2] * SIN_T]; // fabric "up"
+  const nF = [t[0] * SIN_T, -COS_T, t[2] * SIN_T];  // the same normal: ecliptic north, also the fabric's "up"
   const m = v3.norm([-RG * s, amp * K * Math.cos(K * theta), RG * c]);
   return { Sun, r, t, e2, n, nF, m };
 }
@@ -765,15 +814,30 @@ const cam = {
   userYaw: 0, userPitch: 0, zoom: 0, idle: 99, hoverX: 0, hoverY: 0, pX: 0, pY: 0,
   rate: 0.3, trail: 7, gain: 1, helio: 0, fabric: 0, grid: 0, ext: 0, labels: 1,
   view: null, proj: null, vp: null, eye: [0, 0, 0], basis: null, focal: 1, tanX: 1, tanY: 1, near: 0.1,
+  sx: 0, sy: 0, uy: 0, up: 0,      // lens shift now in use; the viewer's own turn of the camera, smoothed
 };
+/* Where the subject sits on the screen. Captions take part of the picture, so the image is moved away from them with an
+   off-centre lens (like the shift lens of an architect's camera: nothing tilts or stretches). sx, sy: shift in half-screens;
+   fw, fh: share of the screen a scene may fill. The story player and the phone layout set it. */
+const FRAME0 = { sx: 0, sy: 0, fw: 0.84, fh: 0.74 }, FRAME_TALL = { sx: 0, sy: 0.16, fw: 0.92, fh: 0.56 };
+let frameBox = null;
+const frameNow = () => frameBox || (W < Hh * 0.8 ? FRAME_TALL : FRAME0);
+function setLens(fov, near, far) {
+  const aspect = W / Hh, f = frameNow(), k = cam.lensSnap ? 1 : expK(sim.dtReal || 0, 2.6);
+  cam.lensSnap = false; cam.sx += (f.sx - cam.sx) * k; cam.sy += (f.sy - cam.sy) * k;
+  cam.proj = perspective(fov, aspect, near, far); cam.proj[8] = -cam.sx; cam.proj[9] = -cam.sy;
+  cam.vp = mat4mul(cam.proj, cam.view); cam.near = near;
+  cam.tanY = Math.tan(fov / 2); cam.tanX = cam.tanY * aspect; cam.focal = Hh / (2 * cam.tanY);
+}
 let activeShot = 1, directorIdx = 0, shotTimer = 0;
 
 function currentShotId() { return S.viewMode === 0 ? DIRECTOR_ORDER[directorIdx % DIRECTOR_ORDER.length] : S.viewMode; }
-let fade = 1, fadeDir = 0, pendingShot = -1, dipCb = null, skyDim = 1;
+let fade = 1, fadeDir = 0, pendingShot = -1, dipCb = null, skyDim = 1, nebDim = 1, immersive = false;   // immersive: the story player is open
 function dip(cb) { if (fadeDir) return false; fadeDir = -1; pendingShot = -2; dipCb = cb; return true; }
 function setShot(id, instant) {
   if (!instant && storyOf(id) !== storyOf(activeShot)) { pendingShot = id; fadeDir = -1; shotTimer = 0; return; }   // cut through black
-  activeShot = id; shotTimer = 0; cam.storyDist = 1;
+  if (!instant && fadeDir < 0 && pendingShot >= 0) { pendingShot = -1; fadeDir = 1; }      // back to the scene we were just leaving: call the change off
+  activeShot = id; shotTimer = 0; cam.storyDist = 1; cam.lensSnap = instant || !!storyOf(id);
   document.body.classList.toggle('story', !!storyOf(id));
   // a story owns the camera: a planet clicked during the fade-out must not drag the view off to that planet
   if (storyOf(id)) { instant = true; cam.followIdx = -1; cam.follow.snap(0); }
@@ -834,7 +898,7 @@ function updateSim(dt) {
   sim.thetaU += om * sdt;
   sim.galRot = (sim.galRot + om * PATTERN * sdt) % TAU;
   PLANETS.forEach((p, i) => { sim.phases[i] = (sim.phases[i] + wOf(p) * sdt) % TAU; });
-  sim.scrollY = (sim.scrollY + S.sunVelocity * COS_T * sdt) % 1000;
+  sim.scrollY = (sim.scrollY - S.sunVelocity * COS_T * sdt) % 1000;
   sim.realTime += dt;
   sim.audio = lerp(sim.audio, S.audioReactive ? sim.audioT : 0, expK(dt, 10));
 
@@ -844,6 +908,7 @@ function updateSim(dt) {
     const d = expK(dt, 0.25);
     cam.userYaw *= 1 - d; cam.userPitch *= 1 - d; cam.zoom *= 1 - d;
   }
+  cam.uy = lerp(cam.uy, cam.userYaw, expK(dt, 9)); cam.up = lerp(cam.up, cam.userPitch, expK(dt, 9));
   cam.pX = lerp(cam.pX, S.mouseParallax ? cam.hoverX : 0, expK(dt, 2));
   cam.pY = lerp(cam.pY, S.mouseParallax ? cam.hoverY : 0, expK(dt, 2));
   const drift = Math.sin(sim.realTime * 0.045) * shot.drift + (shot.frame === 'w' && !shot.still ? sim.realTime * 0.02 : 0);
@@ -879,6 +944,13 @@ function fabricWell(q) { let d = 0; for (let i = 0; i < 9; i++) { const dx = q[0
 function fabricDepth(q) { return Math.max(fabricWell(q) - fabricWell([FAB_L, 0]), 0); }
 
 function computeCamera(F) {
+  const story = storyOf(activeShot), rig = story && window.OLX_STORIES && window.OLX_STORIES.rig ? window.OLX_STORIES.rig(story, sim.dtReal || 0) : null;
+  if (rig) {                                      // a story that moves its own camera
+    const la = lookAt(rig.eye, rig.target, rig.up || [0, 1, 0]), d = rig.dist || v3.len(v3.sub(rig.eye, rig.target));
+    cam.view = la.m; cam.eye = rig.eye; cam.basis = la; cam.dist = d; cam.target = rig.target;
+    setLens(rig.fov, rig.near || clamp(d * 0.004, 0.03, 6), rig.far || d * 6 + 7000);
+    return;
+  }
   fabM = fabricMasses();
   // in the fabric view aim at the middle of the well so the rim and the Sun at its throat are both framed
   const sunR = v3.sub(F.Sun, v3.mul(F.nF, fabricDepth([0, 0]) * cam.fabric * 0.55));
@@ -903,11 +975,8 @@ function computeCamera(F) {
   const dir = v3.add(v3.add(v3.mul(X, Math.cos(p) * Math.cos(y)), v3.mul(Z, Math.cos(p) * Math.sin(y))), v3.mul(U, Math.sin(p)));
   const eye = v3.add(target, v3.mul(dir, d));
   const la = lookAt(eye, target, U);
-  const fov = 50 * Math.PI / 180, aspect = W / Hh;
-  const near = clamp(d * 0.004, 0.03, 6), far = d * 6 + 7000;
-  cam.view = la.m; cam.proj = perspective(fov, aspect, near, far); cam.vp = mat4mul(cam.proj, cam.view);
-  cam.eye = eye; cam.basis = la; cam.near = near; cam.dist = d; cam.target = target;
-  cam.tanY = Math.tan(fov / 2); cam.tanX = cam.tanY * aspect; cam.focal = Hh / (2 * cam.tanY);
+  cam.view = la.m; cam.eye = eye; cam.basis = la; cam.dist = d; cam.target = target;
+  setLens(50 * Math.PI / 180, clamp(d * 0.004, 0.03, 6), d * 6 + 7000);
 }
 
 /* ───────────────────────── rendering ───────────────────────── */
@@ -923,9 +992,11 @@ function pathUniforms(F) {
   return { uTheta: sim.theta, uOmega: omega(), uRg: RG, uAmp: S.waveAmplitude, uK: S.waveCount, uCosT: COS_T, uSinT: SIN_T };
 }
 
+/* a helix needs about 60 segments a turn to look round, and the arc of a slow outer planet far fewer than Mercury's coils */
+const segsFor = (years, w, cap) => clamp(Math.ceil((years * Math.abs(w) / TAU) * 60 + years * 1.5 + 90), 160, cap);
 function drawTrail(base, extra, segs) {
-  use(P.trail, Object.assign({}, base, extra, { uSegs: segs }));
-  gl.drawArraysInstanced(gl.TRIANGLES, 0, 6, segs);
+  use(P.trail, Object.assign({ uHeadP: [0, 0, 0], uDots: 0 }, base, extra, { uSegs: segs }));
+  gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, segs);
 }
 
 function bodyBasis(i, F) {
@@ -978,7 +1049,6 @@ const MOONS = {
   7: [['تريتون', 'Triton', 0.17, 2.6, -5.88, [1.08, 1.0, 1.04]]],
 };
 const moonLabels = {};
-let moonLabelsUsed = new Set();
 function drawMoons(i, pos, R, b, F, sunV, parentPx) {
   const list = MOONS[i], following = cam.followIdx === i;
   list.forEach((m, k) => {
@@ -995,14 +1065,9 @@ function drawMoons(i, pos, R, b, F, sunV, parentPx) {
       let el = moonLabels[key];
       if (!el) { el = moonLabels[key] = mkLabel('planet moon'); el.style.setProperty('--c', '#cfd8e8'); }
       el.querySelector('.n').textContent = S.language === 1 ? m[1] : bi() ? `${m[0]} · ${m[1]}` : m[0];
-      place(el, project(cam.vp, mp), px > 0.3 ? 0.85 : 0, Math.max(px / (window.devicePixelRatio || 1), 2) + 5, 0, false);
-      moonLabelsUsed.add(key);
+      place(el, project(cam.vp, mp), px > 0.3 ? 0.85 : 0, Math.max(px / (window.devicePixelRatio || 1), 2) + 5, 0, false, 1);
     }
   });
-}
-function hideIdleMoonLabels() {
-  for (const key in moonLabels) if (!moonLabelsUsed.has(key)) { moonLabels[key].style.opacity = 0; moonLabels[key]._n = null; }
-  moonLabelsUsed = new Set();
 }
 /* atmospheres: [thickness, scale height share, strength, aerosol g], molecular and aerosol optical depth (r, g, b) */
 const ATMOS = {
@@ -1037,12 +1102,12 @@ function drawBody(center, R, type, extra) {
     uLod: clamp((pxR - 22) / 200, 0, 1) * [0.5, 1, 1, 1][S.quality], uMap: 0, uMap2: 1, uUseMap: 0, uMoonTint: [0, 0, 0],
     uAtm: air ? [air[0], air[1], air[2], air[3]] : [0, 0, 0, 0], uAtmBeta: air ? air[4] : [0, 0, 0], uAtmMie: air ? air[5] : [0, 0, 0],
     uClouds: 2, uCloudAmt: 0, uCloudRot: sim.realTime * 0.0012, uWorldKind: world ? world.kind : 0,
-    uLightTint: [1, 1, 1], uRingSeed: 0, uGlow: [0, 0, 0], uFbmOct: 5,
+    uLightTint: [1, 1, 1], uRingSeed: 0, uGlow: [0, 0, 0], uFbmOct: 5, uNight: 1,
   }, extra));
   if (type === 2 && S.weather && S.planetStyle === 0 && pxR > 3) {
     wantWeather();
     gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, earthWx.tex); gl.activeTexture(gl.TEXTURE0);
-    if (bodyP.u.uCloudAmt) gl.uniform1f(bodyP.u.uCloudAmt.loc, 1);
+    if (bodyP.u.uCloudAmt) gl.uniform1f(bodyP.u.uCloudAmt.loc, extra && extra.cloudAmt !== undefined ? extra.cloudAmt : 1);
   }
   if (world && S.planetStyle === 0) {
     gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, world.map.tex);
@@ -1073,7 +1138,9 @@ function render() {
   const F = frameAt(sim.theta);
   computeCamera(F);
   const accent = hexToRgb(S.accent);
-  const fwd = v3.mul(cam.basis.z, -1), right = cam.basis.x, up = cam.basis.y;
+  const right = cam.basis.x, up = cam.basis.y;
+  // the ray through the middle of the picture: straight ahead, moved by the lens shift (the full-screen shaders add x and y to it)
+  const fwd = v3.sub(v3.mul(cam.basis.z, -1), v3.add(v3.mul(right, cam.sx * cam.tanX), v3.mul(up, cam.sy * cam.tanY)));
   const sunPos = v3.sub(F.Sun, v3.mul(F.nF, fabricDepth([0, 0]) * cam.fabric));
   const sunScale = 1 + (S.planetScale - 1) * 0.5;
 
@@ -1092,8 +1159,9 @@ function render() {
     gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, nebula.tex);
     gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, nebula.band); gl.activeTexture(gl.TEXTURE0);
     const inDisc = clamp((1250 - Math.hypot(cam.eye[0], cam.eye[2])) / 500, 0, 1) * clamp(1 - Math.abs(cam.eye[1]) / 420, 0, 1);
-    use(P.sky, { uNeb: 0, uBandT: 1, uFwd: fwd, uRight: right, uUp: up, uTan: [cam.tanX, cam.tanY], uGain: 1.0,
-      uBand: storyOf(activeShot) ? 0.35 : 0.25 + 0.75 * inDisc });
+    nebDim += ((storyOf(activeShot) && window.OLX_STORIES ? window.OLX_STORIES.nebGain : 1) - nebDim) * expK(sim.dtReal || 0.016, 2.2);
+    use(P.sky, { uNeb: 0, uBandT: 1, uFwd: fwd, uRight: right, uUp: up, uTan: [cam.tanX, cam.tanY], uGain: nebDim,
+      uBand: storyOf(activeShot) ? 0.35 : 0.18 + 0.44 * inDisc });
     gl.drawArrays(gl.TRIANGLES, 0, 3);
   }
   gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE);
@@ -1108,8 +1176,8 @@ function render() {
 
   const story = storyOf(activeShot);
   if (story && window.OLX_STORIES) {
-    screenPlanets.length = 0; hideMainLabels();
-    window.OLX_STORIES.draw(story, { fwd, right, up, accent, W, Hh, pxScale, dt: sim.paused ? 0 : (sim.dtReal || 0.016) * S.timeSpeed });
+    screenPlanets.length = 0;
+    window.OLX_STORIES.draw(story, { fwd, right, up, accent, W, Hh, pxScale, dt: sim.paused ? 0 : (sim.dtReal || 0) * (immersive ? 1 : S.timeSpeed) });
     gl.bindVertexArray(emptyVAO);
   } else {
   if (window.OLX_STORIES) window.OLX_STORIES.idle();
@@ -1119,7 +1187,11 @@ function render() {
   const sunV = mulPoint(cam.view, sunPos);
   const sunRadius = SUN_R * sunScale;
   const sunBasis = { a1: F.r, a2: F.e2, axis: F.n };
-  drawBody(sunPos, sunRadius, 8, { uBasis: basisMat(sunBasis), uSpin: sim.realTime * 0.03, uEmis: 6.0, uColor: [1, 0.8, 0.4], uSunV: sunV, uRingN: [0, 1, 0] });
+  /* A star that is a few pixels wide has to be brilliant to read as a star; one that fills the view must not be, or it burns
+     the picture and tires the eyes. Up close it settles to a level where its granulation and dark limb can be seen. */
+  const sunPx = sunRadius * cam.focal / Math.max(v3.len(v3.sub(sunPos, cam.eye)), 1e-3) / pxScale;
+  const sunEmis = (0.98 + 1.4 / (1 + (sunPx / 9) ** 2)) * (0.45 + 0.55 * S.sunGlow);
+  drawBody(sunPos, sunRadius, 8, { uBasis: basisMat(sunBasis), uSpin: sim.realTime * 0.03, uEmis: sunEmis, uColor: [1, 0.8, 0.4], uSunV: sunV, uRingN: [0, 1, 0] });
   screenPlanets.length = 0;
   const ringJobs = [];
   gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
@@ -1135,7 +1207,6 @@ function render() {
     if (p.ring && pxR > 0.6) ringJobs.push({ i, pos, R, b });
     if (S.showMoons && MOONS[i] && pxR > 1.5) drawMoons(i, pos, R, b, F, sunV, pxR);
   });
-  hideIdleMoonLabels();
 
   // ── black hole ──
   const bhD = v3.len(cam.eye);
@@ -1204,9 +1275,9 @@ function render() {
   // ── sun path: past (fading) and ahead (dashed) ──
   const sunCol = [1.0, 0.78, 0.42];
   drawTrail(base, { uR: 0, uPhase: 0, uW: 0, uAge0: 0, uAge1: trailYears * 1.25, uWidth: 2.2 * pxScale, uWorldW: 0.16, uColor: sunCol, uColor2: [1, 0.5, 0.2],
-    uGain: 0.9 * (1 - cam.fabric), uFadePow: 1.3, uHead: 0, uDash: 0, uStyle: 0, uClear: SUN_R * sunScale * 1.6 }, 1024);
+    uGain: 0.9 * (1 - cam.fabric), uFadePow: 1.3, uHead: 0, uDash: 0, uStyle: 0, uHeadP: sunPos, uClear: SUN_R * sunScale * 1.6 }, 420);
   drawTrail(base, { uR: 0, uPhase: 0, uW: 0, uAge0: 0, uAge1: -trailYears * 0.6, uWidth: 1.6 * pxScale, uWorldW: 0.1, uColor: sunCol, uColor2: sunCol,
-    uGain: 0.45 * (1 - cam.fabric), uFadePow: 1.0, uHead: 0, uDash: 38, uStyle: 1, uClear: SUN_R * sunScale * 1.6 }, 512);
+    uGain: 0.45 * (1 - cam.fabric), uFadePow: 1.0, uHead: 0, uDash: 38, uStyle: 1, uHeadP: sunPos, uClear: SUN_R * sunScale * 1.6 }, 380);
 
   // ── planet helices ──
   const tGain = cam.gain * (1 - cam.fabric) * (1 + sim.audio * 0.35);
@@ -1216,7 +1287,7 @@ function render() {
       const c = trailColor(i);
       drawTrail(base, { uR: p.R, uPhase: sim.phases[i], uW: wOf(p), uAge0: 0, uAge1: trailYears, uWidth: width, uWorldW: S.trailStyle === 1 ? 0.06 : 0.16,
         uColor: c, uColor2: v3.lerp(c, [0.35, 0.2, 0.6], 0.55), uGain: tGain * (S.trailStyle === 1 ? 2.2 : 1.35), uFadePow: 1.15, uHead: 1.2, uDash: 0, uStyle: S.trailStyle,
-        uClear: p.size * S.planetScale * (p.ring ? p.ring : 1) }, segs);
+        uHeadP: planetRenderPos(i, F), uDots: trailYears * (Math.abs(wOf(p)) / TAU * 14 + 5), uClear: p.size * S.planetScale * (p.ring ? p.ring : 1) }, segsFor(trailYears, wOf(p), segs));
     });
   }
 
@@ -1248,8 +1319,8 @@ function render() {
   // ── sun corona ──
   {
     const d = v3.len(v3.sub(sunPos, cam.eye));
-    const q = Math.max(sunRadius * 9, 26 * pxScale * d / cam.focal);
-    use(P.corona, { uView: cam.view, uProj: cam.proj, uCenter: sunPos, uQuad: q, uTime: sim.realTime, uGain: 1.0, uAudio: sim.audio, uTint: [1.0, 0.72, 0.38] });
+    const q = clamp(sunRadius * 7.5, 30 * pxScale * d / cam.focal, Math.max(sunRadius * 2.2, 0.30 * Hh * d / cam.focal));   // never wider than a third of the view
+    use(P.corona, { uView: cam.view, uProj: cam.proj, uCenter: sunPos, uQuad: q, uTime: sim.realTime, uGain: S.sunGlow, uAudio: sim.audio, uTint: [1.0, 0.72, 0.38] });
     gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
   }
 
@@ -1260,7 +1331,7 @@ function render() {
 
   // ── bloom ──
   gl.disable(gl.BLEND);
-  const fx = S.bloom > 0.001;
+  const fx = S.bloom > 0.001, BLOOM_REACH = 0.74;   // each wider ring of the bloom carries less light than the one inside it, so the glow stays near its source
   if (fx) {
     const b0 = bloom[0];
     gl.bindFramebuffer(gl.FRAMEBUFFER, b0.fbo); gl.viewport(0, 0, b0.w, b0.h);
@@ -1279,7 +1350,7 @@ function render() {
       const src = bloom[i], dst = bloom[i - 1];
       gl.bindFramebuffer(gl.FRAMEBUFFER, dst.fbo); gl.viewport(0, 0, dst.w, dst.h);
       gl.bindTexture(gl.TEXTURE_2D, src.tex);
-      use(P.up, { uTex: 0, uTexel: [0.5 / src.w, 0.5 / src.h], uW: 1.0 });
+      use(P.up, { uTex: 0, uTexel: [0.5 / src.w, 0.5 / src.h], uW: BLOOM_REACH });
       gl.drawArrays(gl.TRIANGLES, 0, 3);
     }
     gl.disable(gl.BLEND);
@@ -1290,12 +1361,14 @@ function render() {
   gl.viewport(0, 0, W, Hh);
   gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, scene.tex);
   gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, bloom[0].tex);
-  use(P.comp, { uScene: 0, uBloom: 1, uBloomStr: fx ? S.bloom * 0.16 : 0, uExposure: S.exposure * 1.05 * fade * fade, uTone: S.toneMap, uTime: sim.realTime,
-    uGrain: S.cinematicFx ? 1 : 0, uVig: S.cinematicFx ? 0.55 : 0.15, uCA: S.cinematicFx ? 0.012 : 0, uRes: [W, Hh] });
+  gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, bloom[bloom.length - 1].tex);
+  use(P.comp, { uScene: 0, uBloom: 1, uTiny: 2, uEye: fx ? 0.55 : 0, uBloomStr: fx ? S.bloom * 0.16 : 0, uExposure: S.exposure * 1.05 * fade * fade, uTone: S.toneMap, uTime: sim.realTime,
+    uGrain: S.cinematicFx ? 1 : 0, uVig: S.cinematicFx ? 0.55 : 0.15, uCA: S.cinematicFx ? 0.0035 : 0, uRes: [W, Hh] });
   gl.drawArrays(gl.TRIANGLES, 0, 3);
   gl.activeTexture(gl.TEXTURE0);
 
-  updateLabels(F, sunPos);
+  if (!storyOf(activeShot)) updateLabels(F, sunPos);
+  layoutLabels(sim.dtReal || 0);
   if (hooks.onFrame) hooks.onFrame();
 }
 const hooks = { onFrame: null };
@@ -1327,28 +1400,65 @@ function setLabelText() {
     labels.events[i].querySelector('.d').textContent = l.ago(e.myr);
   });
 }
-// a story draws its own labels: the solar-system ones must go fully dark, not freeze at the alpha of the last frame
-// before the cut (they used to linger at ~3% over every story)
-function hideMainLabels() {
-  const all = [...labels.planets, labels.sun, labels.bh, labels.arrow, labels.today, ...labels.events, ...Object.values(moonLabels)];
-  for (const el of all) if (el.style.opacity !== '0' || el._n) { el.style.opacity = 0; el._n = null; }
+/* Labels are asked for while the scene is drawn and laid out together at the end of the frame, so none covers another:
+   each one tries its usual side, then the other sides, and fades out if there is no room. The interface panels count as
+   taken space too. A label keeps the side it has as long as that side works, and glides when it has to move. */
+const askedLabels = [], everLabels = new Set();
+let labelEpoch = 0, panelBoxes = [], panelT = 0;
+function place(el, p, alpha, dx, dy, center, pri) {
+  if (!p || alpha < 0.02) return;
+  el._ask = { x: p.x, y: p.y, a: alpha, gap: Math.max(dx || 0, 0), up: dy || 0, center: !!center, pri: pri || 0 };
+  askedLabels.push(el);
 }
-function place(el, p, alpha, dx, dy, center) {
-  el._n = p ? { x: p.x / window.innerWidth, y: p.y / window.innerHeight, a: alpha } : null;
-  if (!p || alpha < 0.02) { el.style.opacity = 0; return; }
-  const x = p.x + (dx || 0), y = p.y + (dy || 0);
-  el.style.transform = center ? `translate(${x}px, ${y}px) translate(-50%, -100%)` : `translate(${x}px, ${y}px) translate(0, -50%)`;
-  el.style.opacity = alpha.toFixed(3);
+function layoutLabels(dt) {
+  const iw = viewW, ih = viewH, k = dt > 0 ? 1 - Math.exp(-dt * 8) : 1;
+  panelT -= dt;
+  if (panelT <= 0) {
+    panelT = 0.4; panelBoxes = [];
+    document.querySelectorAll('.modes, .legend, .telemetry, .caption, .clock, [data-solid]').forEach((e) => {
+      const st = getComputedStyle(e); if (st.display === 'none' || st.visibility === 'hidden' || +st.opacity < 0.1 || (e.closest('#hud') && hud.classList.contains('hidden'))) return;
+      const b = e.getBoundingClientRect(); if (b.width > 4 && b.height > 4) panelBoxes.push([b.left - 4, b.top - 4, b.right + 4, b.bottom + 4]);
+    });
+  }
+  const boxes = panelBoxes.slice(), hit = (b) => boxes.some((q) => b[0] < q[2] && b[2] > q[0] && b[1] < q[3] && b[3] > q[1]);
+  askedLabels.sort((a, b) => b._ask.pri - a._ask.pri);
+  const live = new Set(askedLabels);
+  for (const el of askedLabels) {
+    const q = el._ask, key = labelEpoch + '|' + el.className;
+    if (el._txt !== el.textContent.length || el._key !== key) { el._txt = el.textContent.length; el._key = key; el._w = el.offsetWidth; el._h = el.offsetHeight; }
+    const w = el._w, h = el._h, g = q.gap + 4;
+    // [left edge, top edge, tick on the right-hand side?]
+    const spots = q.center
+      ? [[q.x - w / 2, q.y + q.up - h, 0], [q.x - w / 2, q.y - q.up + 14, 0], [q.x + 14, q.y - h / 2, 0], [q.x - w - 14, q.y - h / 2, 1]]
+      : [[q.x + g, q.y - h / 2, 0], [q.x - g - w, q.y - h / 2, 1], [q.x + g, q.y - h * 1.15, 0], [q.x + g, q.y + h * 0.15, 0], [q.x - g - w, q.y - h * 1.15, 1], [q.x - g - w, q.y + h * 0.15, 1]];
+    let pick = -1; const order = el._spot > 0 && el._spot < spots.length ? [el._spot].concat(spots.map((_, i) => i).filter((i) => i !== el._spot)) : spots.map((_, i) => i);
+    for (const i of order) {
+      const s = spots[i], b = [s[0] - 3, s[1] - 1, s[0] + w + 3, s[1] + h + 1];
+      if (b[0] < 2 || b[2] > iw - 2 || b[1] < 2 || b[3] > ih - 2 || hit(b)) continue;
+      pick = i; boxes.push(b); break;
+    }
+    const seen = el._a > 0.02, spot = pick < 0 ? (el._spot || 0) : pick, s = spots[spot] || spots[0], ox = s[0] - q.x, oy = s[1] - q.y;
+    el._spot = spot;
+    el._ox = seen ? el._ox + (ox - el._ox) * k : ox; el._oy = seen ? el._oy + (oy - el._oy) * k : oy;
+    el._a = pick < 0 ? 0 : q.a;
+    el.classList.toggle('flip', !!s[2]);
+    el.style.transform = `translate(${(q.x + el._ox).toFixed(1)}px, ${(q.y + el._oy).toFixed(1)}px)`;
+    const op = el._a.toFixed(2); if (el._op !== op) { el._op = op; el.style.opacity = op; }
+    el._n = el._a > 0.02 ? { x: (q.x + el._ox) / iw, y: (q.y + el._oy) / ih, w: w / iw, h: h / ih, a: el._a, flip: !!s[2] } : null;
+    everLabels.add(el);
+  }
+  everLabels.forEach((el) => { if (!live.has(el)) { el._a = 0; el._n = null; if (el._op !== '0') { el._op = '0'; el.style.opacity = 0; } everLabels.delete(el); } });
+  askedLabels.length = 0;
 }
 function updateLabels(F, sunPos) {
-  const show = S.showLabels && S.hudLayout !== 2 && !storyOf(activeShot) ? fade : 0;
+  const show = S.showLabels && S.hudLayout !== 2 ? fade : 0;
   const vp = cam.vp, d = cam.dist;
   const near = show * clamp((620 - d) / 260, 0, 1);
-  const s = Math.max(0.75, window.innerHeight / 1080);
+  const s = Math.max(0.75, viewH / 1080);
   screenPlanets.forEach((sp) => {
     const pr = project(vp, sp.pos);
-    const off = Math.max(sp.pxR / (window.devicePixelRatio || 1) / S.renderScale, 3) + 6 * s;
-    place(labels.planets[sp.i], pr, near * (cam.followIdx >= 0 && cam.followIdx !== sp.i ? 0.45 : 1), off, 0, false);
+    const off = Math.max(sp.pxR * viewW / W, 3) + 6 * s;
+    place(labels.planets[sp.i], pr, near * (cam.followIdx >= 0 && cam.followIdx !== sp.i ? 0.45 : 1), off, 0, false, cam.followIdx === sp.i ? 9 : 5);
   });
   const sp = project(vp, sunPos);
   const sunName = labels.sun.querySelector('.n'), sunD = labels.sun.querySelector('.d');
@@ -1357,7 +1467,7 @@ function updateLabels(F, sunPos) {
   const name = far ? (bi() ? `${T.ar.solar} · ${T.en.solar}` : l.solar) : (bi() ? `${T.ar.sun} · ${T.en.sun}` : l.sun);
   if (sunName.textContent !== name) sunName.textContent = name;
   if (sunD.textContent !== l.sunD) sunD.textContent = l.sunD;
-  place(labels.sun, sp, show * (1 - cam.fabric * 0.5), 14 * s, -18 * s, false);
+  place(labels.sun, sp, show * (1 - cam.fabric * 0.5), 0, -16 * s, true, 7);
   // direction of motion arrow
   const ahead = frameAt(sim.theta + Math.min(cam.trail * 0.45, 400) * omega());
   const ap = project(vp, ahead.Sun);
@@ -1365,10 +1475,10 @@ function updateLabels(F, sunPos) {
     const ang = Math.atan2(ap.y - sp.y, ap.x - sp.x);
     labels.arrow.querySelector('.ar').style.transform = `rotate(${ang}rad)`;
   }
-  place(labels.arrow, ap, show * (1 - cam.fabric) * 0.9, 0, -10 * s, true);
+  place(labels.arrow, ap, show * (1 - cam.fabric) * 0.9, 0, -10 * s, true, 3);
   // black hole
   const bp = project(vp, [0, RS * 7, 0]);
-  place(labels.bh, bp, show * clamp((cam.grid + (activeShot === 4 ? 1 : 0)), 0, 1), 0, -8 * s, true);
+  place(labels.bh, bp, show * clamp((cam.grid + (activeShot === 4 ? 1 : 0)), 0, 1), 0, -8 * s, true, 6);
   // extinction markers along the past galactic orbit
   const extA = show * cam.ext;
   const tNow = sim.thetaU;
@@ -1376,13 +1486,13 @@ function updateLabels(F, sunPos) {
   EVENTS.forEach((e, i) => {
     const th = THETA0 - TAU * e.myr / GAL_YEAR_MYR;
     const pos = frameAt(th).Sun;
-    place(labels.events[i], project(vp, pos), extA, 0, 0, true);
+    place(labels.events[i], project(vp, pos), extA, 0, 0, true, 2);
     if (i === 0) {
       const x = gMyr.toFixed(1);   // the present-day marker counts the simulated time that has passed since it
       labels.today.querySelector('.d').textContent = gMyr < 0.05 ? l.todayD : S.language === 1 ? `${x} Myr since then` : `مرّ عليه ${x} مليون سنة`;
     }
   });
-  place(labels.today, project(vp, frameAt(THETA0).Sun), extA, 0, 0, true);
+  place(labels.today, project(vp, frameAt(THETA0).Sun), extA, 0, 0, true, 4);
 }
 
 /* ───────────────────────── HUD ───────────────────────── */
@@ -1396,7 +1506,37 @@ function applyLanguage() {
   $('teleTitle').textContent = bi() ? `${T.ar.tele} · ${T.en.tele}` : l.tele;
   buildModes(); buildLegend(); buildTelemetry(); setLabelText(); updateCaption(true);
 }
-const MODE_ICONS = ['🎬', '🌀', '〰', '🌌', '⚫', '🫧', '🕸', '🖱', '✦', '🔴', '💥', '☯', '🕳', '✶', '📏', '🌅', '🧭'];
+/* one drawn sign per scene, all on the same 24-unit grid and line weight */
+const MODE_ICONS = [
+  'M4 10h16v9H4zM4 10l1-4.500 15.500-1.500.500 3.500zM9 5.200l1.500 3.900M14 4.700l1.500 3.900',
+  'M7.500 12a2.700 2.700 0 1 1-5.400 0 2.700 2.700 0 0 1 5.400 0M8 12c1.300-6 3.200-6 4.500 0s3 6 4.300 0 2.700-5 4.700-3',
+  'M2 12c1.700-6 3.300-6 5 0s3.300 6 5 0 3.300-6 5 0 3.300 6 5 0',
+  'M12 12.500c-1.500-1.600.6-3.600 2.500-2.300 2.700 1.900.7 6-2.900 5.600-5-.500-6.200-6.500-2.200-9.200 5.200-3.400 12 .400 11.800 6.400M12 11.500c1.500 1.600-.6 3.600-2.500 2.300-2.700-1.900-.7-6 2.900-5.600',
+  'M15.800 12a3.800 3.800 0 1 1-7.600 0 3.800 3.800 0 0 1 7.600 0M8.300 11c-3.700.500-6.300 1.300-6.300 2.300 0 1.500 4.500 2.400 10 2.400s10-.9 10-2.400c0-1-2.600-1.800-6.300-2.300',
+  'M21 7.500C18 5.200 15 4 11.500 4a8 8 0 0 0 0 16c3.500 0 6.500-1.200 9.500-3.500M13 12a1.500 1.500 0 1 1-3 0 1.500 1.500 0 0 1 3 0',
+  'M2 7c5 0 7 10 10 10S17 7 22 7M2 12c3.500 0 5 6.500 10 8.500M22 12c-3.500 0-5 6.500-10 8.500M7 7.500 6 16M17 7.500l1 8.500M13.500 8.500a1.500 1.500 0 1 1-3 0 1.500 1.500 0 0 1 3 0',
+  'M12 2.500v19M2.500 12h19M9.500 5 12 2.500 14.500 5M9.500 19l2.500 2.500 2.500-2.500M5 9.500 2.500 12 5 14.500M19 9.500l2.500 2.500-2.500 2.500',
+  'M14 12a2 2 0 1 1-4 0 2 2 0 0 1 4 0M13.200 10.200 18 2.500l3.500 3.500-7.700 4.800M10.800 13.800 6 21.500 2.500 18l7.700-4.800',
+  'M13.500 12a1.500 1.500 0 1 1-3 0 1.500 1.500 0 0 1 3 0M17 12c0 1.700-2.200 3-5 3s-5-1.300-5-3 2.200-3 5-3 5 1.300 5 3M22 12c0 3.300-4.500 6-10 6S2 15.300 2 12s4.500-6 10-6 10 2.700 10 6',
+  'M12 2v5M12 17v5M2 12h5M17 12h5M4.900 4.900l3.600 3.600M15.500 15.500l3.600 3.600M4.900 19.100l3.600-3.600M15.500 8.500l3.600-3.600M13.200 12a1.200 1.200 0 1 1-2.400 0 1.200 1.200 0 0 1 2.400 0',
+  'M15.300 6.500a3.300 3.300 0 1 1-6.600 0 3.300 3.300 0 0 1 6.600 0M9.300 16.500a3.300 3.300 0 1 1-6.600 0 3.300 3.300 0 0 1 6.600 0M21.300 16.500a3.300 3.300 0 1 1-6.600 0 3.300 3.300 0 0 1 6.600 0',
+  'M19 12a7 7 0 1 1-14 0 7 7 0 0 1 14 0M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0M22 12h.010',
+  'M13.500 12a1.500 1.500 0 1 1-3 0 1.500 1.500 0 0 1 3 0M8.200 8.200a5.400 5.400 0 0 0 0 7.600M15.800 8.200a5.400 5.400 0 0 1 0 7.600M5 5a9.900 9.900 0 0 0 0 14M19 5a9.900 9.900 0 0 1 0 14',
+  'M4.500 14.500a1.200 1.200 0 1 1-2.400 0 1.200 1.200 0 0 1 2.400 0M11 13.200a2.500 2.500 0 1 1-5 0 2.500 2.500 0 0 1 5 0M22 10.500a5 5 0 1 1-10 0 5 5 0 0 1 10 0M2 19h20',
+  'M2 17h20M5.500 17a6.500 6.500 0 0 1 13 0M12 4v3M4.200 8.200l2 2M19.800 8.200l-2 2M6 21h12',
+  'M21.500 12a9.500 9.500 0 1 1-19 0 9.500 9.500 0 0 1 19 0M15.800 8.200l-2.300 5.300-5.300 2.300 2.300-5.300z',
+  'M12 3l1.700 5.300L19 10l-5.300 1.700L12 17l-1.700-5.300L5 10l5.300-1.700zM4 19.500c4.500 2 11.500 2 16 0',
+  'M14.300 12.500a2.300 2.300 0 1 1-4.600 0 2.300 2.300 0 0 1 4.600 0M20 5.500c1.500 2-1.300 6.500-6.200 10.100S4 20.500 2.800 19s1.300-6.500 6.200-10.100 9.500-5.400 11-3.400M12 6V2M10 3.700 12 1.700l2 2',
+  'M12 5v-.010M16.900 7.100l.010-.010M19 12h.010M16.900 16.900l.010.010M12 19v.010M7.100 16.900l-.010.010M5 12h-.010M7.100 7.100l-.010-.010M12 1.500v1M12 21.500v1M1.500 12h1M21.500 12h1M4.500 4.500l.700.700M18.800 18.800l.700.700M4.500 19.500l.700-.700M18.800 5.200l.700-.700',
+  'M9.500 17.500a3 3 0 1 1-6 0 3 3 0 0 1 6 0M8 14.500 21 3M10 17 19.500 10.500M5.500 13.500 12 4.500',
+  'M2.500 8 8 6.500l3.500 3L10.500 14l-5-1.500zM11.500 9.500 16 9l5.500-3.500M2.500 8h.010M8 6.500h.010M10.500 14h.010M5.500 12.500h.010M16 9h.010M21.500 5.500h.010M4 20h16',
+  'M20.500 6.500c2.300 3-.5 8-6 11.300s-10.700 3.700-12 .7 2-7.700 7-11 9.500-3.500 11-1M7.500 15.500a1 1 0 1 1-2 0 1 1 0 0 1 2 0M19.500 5h.010',
+  'M21.500 12a9.500 9.500 0 1 1-19 0 9.500 9.500 0 0 1 19 0M13.200 12a1.200 1.200 0 1 1-2.400 0 1.200 1.200 0 0 1 2.400 0M12 6.500v.010M12 17.500v.010M6.500 12h.010M17.500 12h.010',
+  'M21.500 12a9.500 9.500 0 1 1-9.500-9.500M12 6.500V12l4 2.500M18.500 2.500l.8 2.200 2.200.800-2.200.800-.8 2.200-.8-2.200-2.200-.8 2.200-.800z',
+  'M13.500 8.500c1.500 2.500-.3 5.500-3.500 7s-6.500 1.200-7.500-1 .500-5 3.700-6.500 6-1.700 7.300.500M10.500 15.500c-1.500-2.500.3-5.500 3.500-7s6.500-1.200 7.500 1-.5 5-3.700 6.500-6 1.700-7.300-.500',
+  'M19.500 14.500A8 8 0 1 1 10 4a6.500 6.500 0 0 0 9.500 10.500M17.500 4l.7 1.800 1.800.7-1.800.7-.7 1.800-.7-1.800-1.800-.7 1.800-.7z',
+];
+const modeIcon = (i) => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${MODE_ICONS[i]}"/></svg>`;
 let modeTab = 0;
 function buildModes() {
   const l = L(), el = $('modes');
@@ -1409,11 +1549,11 @@ function buildModes() {
   });
   el.appendChild(tabs);
   l.modes.forEach((name, i) => {
-    if ((i >= 8 ? 1 : 0) !== modeTab) return;
+    if (tabOf(i) !== modeTab) return;
     const b = document.createElement('button');
     b.className = 'mode-btn';
     b.dataset.mode = i;
-    b.innerHTML = `<span class="ic">${MODE_ICONS[i]}</span><span class="lb">${bi() ? `${T.ar.modes[i]}<em class="en2">${T.en.modes[i]}</em>` : name}</span><span class="k">${i < 8 ? i : ''}</span>`;
+    b.innerHTML = `<span class="ic">${modeIcon(i)}</span><span class="lb">${bi() ? `${T.ar.modes[i]}<em class="en2">${T.en.modes[i]}</em>` : name}</span><span class="k">${i < 8 ? i : ''}</span>`;
     b.addEventListener('click', (e) => { e.stopPropagation(); selectMode(i); });
     el.appendChild(b);
   });
@@ -1422,7 +1562,8 @@ function buildModes() {
 function updateModeButtons() {
   document.querySelectorAll('.mode-btn').forEach((b) => {
     const m = +b.dataset.mode;
-    b.classList.toggle('active', m === S.viewMode);
+    const on = m === S.viewMode; if (on && !b.classList.contains('active') && b.offsetTop + b.offsetHeight > b.parentNode.clientHeight) b.parentNode.scrollTop = b.offsetTop - 80;
+    b.classList.toggle('active', on);
     b.classList.toggle('playing', S.viewMode === 0 && m === activeShot);
   });
 }
@@ -1462,14 +1603,14 @@ function updateCaption(force) {
   if (id === 'follow') { const p = PLANETS[cam.followIdx]; name += ' — ' + (S.language === 1 ? p.en : p.ar); }
   $('shotName').textContent = bi() ? `${ar[0]}${id === 'follow' ? ' — ' + PLANETS[cam.followIdx].ar : ''}` : name;
   $('shotDesc').innerHTML = bi() ? `${ar[1]}<span class="en">${en[1]}</span>` : cur[1];
-  const idx = cam.followIdx >= 0 ? '◉' : String(activeShot).padStart(2, '0');
-  $('shotIndex').textContent = S.viewMode === 0 ? `DIRECTOR · SHOT ${idx}` : `VIEW ${idx}`;
+  $('shotIndex').textContent = S.viewMode === 0 ? (S.language === 1 ? T.en : T.ar).modes[0] : '';
   cap.classList.remove('swap'); void cap.offsetWidth; cap.classList.add('swap');
 }
 function fmt(n, d) { return n.toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d }); }
 let hudTimer = 1, fpsAcc = 0, fpsN = 0, fps = 60;
 function updateHud(dt) {
   fpsAcc += dt; fpsN++;
+  if (immersive) return;                       // the story player has its own text; the panels underneath are hidden
   hudTimer += dt;
   $('shotProgress').style.width = (S.viewMode === 0 && cam.followIdx < 0 ? clamp(shotTimer / directorHold(), 0, 1) * 100 : 100) + '%';
   if (hudTimer < 0.2) return;
@@ -1537,7 +1678,7 @@ function applyHud() {
 function selectMode(i) {
   S.viewMode = clamp(i | 0, 0, SHOTS.length - 1);
   cam.followIdx = -1;
-  const tab = S.viewMode >= 8 ? 1 : 0; if (tab !== modeTab && S.viewMode !== 0) { modeTab = tab; buildModes(); }
+  const tab = tabOf(S.viewMode); if (tab !== modeTab && S.viewMode !== 0) { modeTab = tab; buildModes(); }
   if (S.viewMode === 0) { directorIdx = 0; setShot(DIRECTOR_ORDER[0]); } else setShot(S.viewMode);
   window.dispatchEvent(new CustomEvent('olx:prop', { detail: { name: 'viewMode', value: S.viewMode } }));
 }
@@ -1633,6 +1774,7 @@ window.livelyPropertyListener = function (name, val) {
     case 'fpsLimit': S.fpsLimit = clamp(n | 0, 0, 2); break;
     case 'bloom': S.bloom = clamp(n / 100, 0, 3); break;
     case 'exposure': S.exposure = clamp(n / 100, 0.2, 3); break;
+    case 'sunGlow': S.sunGlow = clamp(n / 100, 0, 3); break;
     case 'cinematicFx': S.cinematicFx = bool(val); break;
     case 'showLabels': S.showLabels = bool(val); break;
     case 'showDropLines': S.showDropLines = bool(val); break;
@@ -1707,14 +1849,15 @@ applyHud();
 applyLanguage();
 if (URLP.has('lang')) window.livelyPropertyListener('language', +URLP.get('lang'));
 if (URLP.has('hud')) window.livelyPropertyListener('hudLayout', +URLP.get('hud'));
-if (URLP.has('shot')) { S.viewMode = +URLP.get('shot'); modeTab = S.viewMode >= 8 ? 1 : 0; buildModes(); setShot(S.viewMode === 0 ? DIRECTOR_ORDER[0] : S.viewMode, true); }
+if (URLP.has('shot')) { S.viewMode = +URLP.get('shot'); modeTab = tabOf(S.viewMode); buildModes(); setShot(S.viewMode === 0 ? DIRECTOR_ORDER[0] : S.viewMode, true); }
 else setShot(DIRECTOR_ORDER[0], true);
 if (URLP.has('set')) URLP.get('set').split(',').forEach((kv) => { const [k, v] = kv.split(':'); if (k && v !== undefined) window.livelyPropertyListener(k, isNaN(+v) ? v : +v); });   // ?set=bloom:0,showMoons:0
 if (URLP.has('follow')) { followPlanet(clamp(+URLP.get('follow') | 0, 0, 7)); cam.zoom = clamp(+(URLP.get('zoom') || 0), -2.2, 2.4); if (URLP.has('zoom')) cam.idle = -1e9; }
 if (URLP.has('t')) { const t = +URLP.get('t'); for (let i = 0; i < t * 30; i++) updateSim(1 / 30); }
 window.__olx = { S, sim, cam, setShot, selectMode, followPlanet, gl, program, use, P, emptyVAO, drawBody, basisMat, mulPoint, mulDir, v3, project,
   fabricMesh, T, SHOTS, labelLayer, hooks, render, resize, canvas, clamp, lerp, PLANETS,
-  size: () => [W, Hh], shot: () => activeShot, fade: () => fade, lang: () => S.language,
-  setFixedSize: (sz) => { fixedSize = sz; resize(); }, dip, maps, nebula, bake, freeBake, bakeClouds, blackbody, mulberry32, ATMOS, desk: DESK, tier: () => GPU_TIER, renderNow: () => { updateSim(0); render(); }, step: (dt) => { updateSim(dt); render(); } };
+  size: () => [W, Hh], view: () => [viewW, viewH], place, shot: () => activeShot, fade: () => fade, lang: () => S.language,
+  setFixedSize: (sz) => { fixedSize = sz; resize(); }, setFrame: (f, snap) => { frameBox = f; if (snap) cam.lensSnap = true; }, frame: frameNow,
+  setImmersive: (on) => { immersive = !!on; }, immersive: () => immersive, galaxy: () => galaxy, GAL: { RG, THETA0, RS }, hsl, tabOf, modeIcon, isPortrait: () => W < Hh * 0.8, dip, maps, nebula, bake, freeBake, bakeClouds, blackbody, mulberry32, ATMOS, desk: DESK, tier: () => GPU_TIER, renderNow: () => { updateSim(0); render(); }, step: (dt) => { updateSim(dt); render(); } };
 requestAnimationFrame(frame);
 })();
