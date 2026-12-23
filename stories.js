@@ -107,12 +107,21 @@
     }`);
 
   /* ── labels (own pool, same styling as the engine's) ── */
-  const pool = []; let used = 0;
+  /* a name keeps its own element for as long as it is on the screen, so no word ever turns into another one in place */
+  const pool = [], byName = new Map(); let used = 0, tickNo = 0, asked = new Map();
   function label(pos, name, sub, color, center, alpha) {
-    let el = pool[used];
-    if (!el) { el = document.createElement('div'); el.innerHTML = '<span class="tick"></span><div class="n"></div><div class="d"></div>'; E.labelLayer.appendChild(el); pool.push(el); }
+    if (!used) { tickNo++; asked = new Map(); }
     used++;
-    const cls = 'lbl ' + (center ? 'bh' : 'planet'); if (el.className !== cls) el.className = cls;
+    const base = st.id + name.replace(/[\d.,\u0660-\u0669]+/g, '#'), nth = asked.get(base) || 0, key = base + '|' + nth; asked.set(base, nth + 1);
+    let el = byName.get(key);
+    if (!el) {
+      el = pool.find((e) => tickNo - e._tick > 1 && !(e._a > 0.02));
+      if (el) byName.delete(el._name); else { el = document.createElement('div'); el.innerHTML = '<span class="tick"></span><div class="n"></div><div class="d"></div>'; E.labelLayer.appendChild(el); pool.push(el); }
+      el._name = key; el._spot = 0; el._a = 0; byName.set(key, el);
+      el.style.transition = 'none'; el.style.opacity = 0; el._op = '0'; void el.offsetWidth; el.style.transition = '';
+    }
+    el._tick = tickNo;
+    const cls = 'lbl ' + (center ? 'bh' : 'planet'); if (el._cls !== cls) { el._cls = cls; el.className = cls; }
     const nEl = el.children[1], dEl = el.children[2];
     if (nEl.textContent !== name) nEl.textContent = name;
     if (dEl.textContent !== (sub || '')) dEl.textContent = sub || '';
@@ -904,7 +913,7 @@
     const LEN = S.chapterLength, plan = OD.plan, total = plan.length * LEN;
     OD.t += E.immersive() ? c.dt : S.timeSpeed > 0 ? c.dt / S.timeSpeed : 0;      // chapters run on real time, so there is time to read
     OD.tk += c.dt;                                         // the planets follow the time-speed setting
-    if (!OD.short && OD.t > total - 0.55 && !OD.endDip) {   // the end: a new system, or the same one again
+    if (!OD.short && !E.immersive() && OD.t > total - 0.55 && !OD.endDip) {   // the end: a new system, or the same one again
       OD.endDip = E.dip(() => { OD.endDip = false; const sd = odSeed(); if (sd !== OD.sys.seed) odStart(sd); else odPlan(); OD.t = 0; st.snap = 2; });
     }
     const ch = clamp(Math.floor(OD.t / LEN), 0, plan.length - 1), u = clamp(OD.t / LEN - ch, 0, 1), C = plan[ch];
@@ -991,6 +1000,7 @@
     },
     /* brightness of the painted nebulae behind a story */
     get nebGain() { const d = DEFS[st.id]; return d ? (typeof d.neb === 'function' ? d.neb(X0) : d.neb === undefined ? 0.6 : d.neb) : 1; },
+    undip() { st.dip = false; OD.endDip = false; },
     regen() { if (st.id === 'odyssey') OD.regenAt = performance.now() + 700; else if (OD.sys) odLeave(); },
     hold(id) { if (DEFS[id]) return total(DEFS[id]); return id === 'odyssey' && OD.sys && OD.short ? OD.plan.length * S.chapterLength : 0; },
     /* what the story player shows: the question, the chapters, the running figure */
@@ -1014,7 +1024,7 @@
     odyssey: { build: odBuild, get sys() { return OD.sys; }, get chapter() { return OD.ch; }, get plan() { return OD.plan; } },
     hud(id, grid, lang) {
       const html = facts.map((f) => `<div class="tv"><div class="l">${lang === 1 ? f[1] : lang === 2 ? f[0] + ' · ' + f[1] : f[0]}</div><div class="v">${f[2]}</div></div>`).join('');
-      if (html !== factsKey) { factsKey = html; grid.innerHTML = html; }
+      if (html !== factsKey || grid._by !== id || (html && !grid.firstChild)) { factsKey = html; grid._by = id; grid.innerHTML = html; }
     },
   };
   const plain = (t) => t.replace(/[*]/g, '');     // *…* marks the words the story player brings forward

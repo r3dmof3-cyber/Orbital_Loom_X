@@ -7,20 +7,36 @@
 <script>
 const P = [0.2408, 0.6152, 1, 1.881, 11.86, 29.46, 84, 164.8], TAU = Math.PI * 2, TR = [1.51, 2.42, 4.05, 6.10, 9.21, 12.35, 18.77];
 const RUNS = {
-  vortex: [36, (t) => ({ shot: 'vortex', phases: P.map((p, i) => (i * 0.8 + TAU * t * 0.3 / p) % TAU) })],
+  vortex: [64, (t) => ({ shot: 'vortex', phases: P.map((p, i) => (i * 0.8 + TAU * t * 0.3 / p) % TAU), cueN: t < 1 ? 0 : t < 30 ? 1 : 2, cue: t < 30 ? 'open' : 'turn' })],
+  comet: [60, (t) => ({ shot: 'comet', cueN: t < 1 ? 0 : 1, cue: 'open' })],
+  bh: [46, () => ({ shot: 'bh' })],
+  galaxy: [40, () => ({ shot: 'galaxy' })],
   trappist: [30, (t, m) => ({ shot: 'trappist', notes: TR.flatMap((p, i) => { const n = Math.floor((t * TAU / p * 0.55 + i * 2.1) / TAU), hit = m[i] !== undefined && n !== m[i]; m[i] = n; return hit ? [[880 * TR[0] / p, (i - 3) / 4.5, 0.55 + i * 0.09]] : []; }) })],
   kilonova: [32, (t) => ({ shot: 'kilonova', chirp: t < 22 ? 0.02 + t / 22 : 0, boom: t >= 22 ? 1 : 0 })],
   pulsar: [24, (t) => ({ shot: 'pulsar', tick: [1.4, 11, 30, 716][Math.min(Math.floor(t / 6), 3)] })],
   ton618: [20, () => ({ shot: 'ton618' })],
-  skies: [26, (t) => ({ shot: 'skies', cueN: t < 1 ? 0 : t < 14 ? 1 : 2, cue: t < 14 ? 'open' : 'turn' })],
   symphony: [30, (t) => ({ shot: 'symphony', tick: 1.25, chirp: t < 22 ? 0.03 + t / 22 * 0.9 : 0, boom: t >= 22 ? 1 : 0 })],
 };
 function fft(re, im) { const n = re.length; for (let i = 1, j = 0; i < n; i++) { let b = n >> 1; for (; j & b; b >>= 1) j ^= b; j ^= b; if (i < j) { [re[i], re[j]] = [re[j], re[i]]; [im[i], im[j]] = [im[j], im[i]]; } }
   for (let l = 2; l <= n; l <<= 1) { const a = -TAU / l; for (let i = 0; i < n; i += l) for (let k = 0; k < l / 2; k++) { const c = Math.cos(a * k), s = Math.sin(a * k), x = re[i + k + l / 2] * c - im[i + k + l / 2] * s, y = re[i + k + l / 2] * s + im[i + k + l / 2] * c; re[i + k + l / 2] = re[i + k] - x; im[i + k + l / 2] = im[i + k] - y; re[i + k] += x; im[i + k] += y; } } }
 const dB = (v) => 20 * Math.log10(Math.max(v, 1e-6));
+/* every plucked note against the pitch it was asked for, by the strongest repeat in the wave */
+async function tuning() {
+  const out = [], sr = 48000;
+  for (const [who, oct] of [['oud', 2], ['qanun', 4], ['ney', 4]]) for (const m of ['rast', 'hijaz', 'bayati']) for (const d of [0, 1, 2, 4, 6]) {
+    const C = new OfflineAudioContext(1, sr * 1.3, sr), A = OLX_SOUND.create(C, C.createGain()); const g = C.createGain(); A.tap(g); g.connect(C.destination); A.prepare(); A.step({ shot: 'trappist', fade: 1, live: false });
+    const f = 73.4 * oct * Math.pow(2, OLX_SOUND.degree(m, d) / 12); A[who](f, 0.05, 0.8, who === 'ney' ? 1.2 : 0); const x = (await C.startRendering()).getChannelData(0), at = Math.round(sr * 0.45), N = 12000, T = sr / f;
+    const cor = (L) => { let a = 0, e = 0, h = 0; const q = Math.floor(L), r = L - q; for (let i = 0; i < N; i++) { const y = x[at + i + q] * (1 - r) + x[at + i + q + 1] * r; a += x[at + i] * y; e += x[at + i] ** 2; h += y * y; } return a / Math.sqrt(e * h || 1); };
+    const k = 8; let best = 0, bl = T * k; for (let L = T * k * 0.985; L < T * k * 1.015; L += 0.05) { const v = cor(L); if (v > best) { best = v; bl = L; } } out.push({ who, m, d, cents: +(1200 * Math.log2(T * k / bl)).toFixed(1), clear: +best.toFixed(2) });
+  }
+  return out;
+}
+/* the rendered piece as a 16-bit WAV file, for listening */
+function wav(buf) { const n = buf.length, v = new DataView(new ArrayBuffer(44 + n * 4)), w = (o, t) => [...t].forEach((c, i) => v.setUint8(o + i, c.charCodeAt(0))); w(0, 'RIFF'); v.setUint32(4, 36 + n * 4, true); w(8, 'WAVEfmt '); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 2, true); v.setUint32(24, buf.sampleRate, true); v.setUint32(28, buf.sampleRate * 4, true); v.setUint16(32, 4, true); v.setUint16(34, 16, true); w(36, 'data'); v.setUint32(40, n * 4, true);
+  for (let i = 0; i < n; i++) for (let c = 0; c < 2; c++) v.setInt16(44 + i * 4 + c * 2, Math.max(-1, Math.min(1, buf.getChannelData(c)[i])) * 32767, true); return new Blob([v.buffer], { type: 'audio/wav' }); }
 async function run(name) {
   const [len, f] = RUNS[name], C = new OfflineAudioContext(2, len * 32000, 32000), g = C.createGain(); g.gain.value = 0.7 * 0.75; g.connect(C.destination);
-  const A = OLX_SOUND.create(C, g), mem = {}, base = { fade: 1, live: true, tick: 0, chirp: 0, boom: 0, cueN: 0 }, step = (t) => A.step({ ...base, ...f(t, mem) });
+  const A = OLX_SOUND.create(C, g); A.prepare(); const mem = {}, base = { fade: 1, live: true, tick: 0, chirp: 0, boom: 0, cueN: 0 }, step = (t) => A.step({ ...base, ...f(t, mem) });
   step(0); for (let t = 0.0625; t < len; t += 0.0625) C.suspend(t).then(() => { step(C.currentTime); C.resume(); });
   const buf = await C.startRendering(), L = buf.getChannelData(0), R = buf.getChannelData(1), sr = C.sampleRate; let peak = 0; const rms = []; let jump = 0;
   for (let i = 0; i < L.length; i++) { peak = Math.max(peak, Math.abs(L[i]), Math.abs(R[i])); }
@@ -29,7 +45,8 @@ async function run(name) {
   for (let c = 0; c < W; c++) { const at = Math.floor(c / W * (L.length - N)), re = new Float32Array(N), ii = new Float32Array(N); for (let i = 0; i < N; i++) re[i] = (L[at + i] + R[at + i]) / 2 * (0.5 - 0.5 * Math.cos(TAU * i / N)); fft(re, ii);
     for (let y = 0; y < H; y++) { const hz = 25 * Math.pow(400, 1 - y / H), k = Math.min(Math.round(hz / sr * N), N / 2), v = Math.max(0, Math.min(1, (dB(Math.hypot(re[k], ii[k]) / N * 4) + 92) / 76)), o = (y * W + c) * 4; im.data[o] = 255 * v * v; im.data[o + 1] = 235 * Math.pow(v, 1.4); im.data[o + 2] = 90 * v + 165 * Math.sqrt(v) * v; im.data[o + 3] = 255; } }
   x.putImageData(im, 0, 0); const s = document.createElement('section'), r = { name, peak: +dB(peak).toFixed(1), loudest: +Math.max(...rms).toFixed(1), quietest: +Math.min(...rms).toFixed(1), broken: L.some((v) => !Number.isFinite(v)) };
-  s.innerHTML = `<b>${name}</b>, peak ${r.peak} dBFS, loudest second ${r.loudest}, quietest ${r.quietest}`; s.append(cv); document.body.append(s); return r;
+  s.innerHTML = `<b>${name}</b>, peak ${r.peak} dBFS, loudest second ${r.loudest}, quietest ${r.quietest}`; s.append(cv); const au = document.createElement('audio'); au.controls = true; au.src = URL.createObjectURL(window.files[name] = wav(buf)); s.append(au); document.body.append(s); return r;
 }
+window.files = {}; window.tuned = tuning();
 window.results = Promise.all(Object.keys(RUNS).map(run)).then((r) => { console.log(JSON.stringify(r)); document.title = 'done'; return r; });
 </script>

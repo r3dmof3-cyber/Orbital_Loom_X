@@ -99,7 +99,7 @@ function open(id, seekB) {
   if (!P.open) {
     P.open = true; P.prev = S.viewMode; root.hidden = false; void root.offsetWidth; root.classList.add('on'); document.body.classList.add('playing');
     document.querySelectorAll('#settings, #xdlg').forEach((e) => { e.inert = true; }); document.body.classList.remove('set-open');
-    E.setImmersive(true); raf = requestAnimationFrame(tick);
+    E.setImmersive(true); awake(true); raf = requestAnimationFrame(tick);
   }
   relabel(); layout(true); show(i, 0, seekB); root.focus({ preventScroll: true }); poke();
 }
@@ -107,20 +107,23 @@ function show(i, dir, b) {
   i = (i + LIST.length) % LIST.length; const Q = LIST[i];
   hold(false); P.i = i; P.b = -1; P.ready = false; P.leaving = false; P.hook = !b; P.count = null; P.startB = b || 0;
   if (dir) { root.classList.add(dir > 0 ? 'up' : 'down'); setTimeout(() => root.classList.remove('up', 'down'), 620); }
-  countEl.classList.add('off'); root.classList.remove('last'); buildBars(O.tale(Q.id)); [...bars.children].forEach((e) => { e.firstChild.style.transform = 'scaleX(0)'; });
+  closeSheet(); countEl.classList.add('off'); root.classList.remove('last'); buildBars(O.tale(Q.id)); [...bars.children].forEach((e) => { e.firstChild.style.transform = 'scaleX(0)'; });
   if (E.shot() === Q.shot) O.seek(0); E.selectMode(Q.shot);
-  const d = O.tale(Q.id); document.title = L(d.q) + ' | Orbital Loom X'; hookEl.textContent = L(d.q); qEl.textContent = L(d.q); textEl.classList.add('hooked');
+  const d = O.tale(Q.id); document.title = L(d.q) + ' | Orbital Loom X'; hookEl.textContent = L(d.q); qEl.textContent = L(d.q); P.say = ''; sayEl.textContent = ''; subEl.textContent = ''; P.spans = []; P.words = []; P.shown = 0; textEl.classList.toggle('hooked', P.hook);
   if (!FRAMED) { const u = new URL(location.href); u.search = '?story=' + Q.id; try { history.replaceState(null, '', u); } catch (e) { /* file:// */ } }
 }
 const go = (d) => { if (!P.rec) show(P.i + d, d); };
 function close() {
   if (!P.open || P.rec) return;
-  P.open = false; cancelAnimationFrame(raf); hold(false); root.classList.remove('on'); setTimeout(() => { if (!P.open) root.hidden = true; }, 350);
+  P.open = false; cancelAnimationFrame(raf); closeSheet(); dropHint(); letGo(); hold(false); awake(false); root.classList.remove('on'); setTimeout(() => { if (!P.open) root.hidden = true; }, 350);
   document.body.classList.remove('playing'); document.querySelectorAll('#settings, #xdlg').forEach((e) => { e.inert = false; });
   E.setImmersive(false); E.setFrame(null); E.selectMode(P.prev); window.dispatchEvent(new Event('resize')); document.title = 'Orbital Loom X — Galactic Voyage';
   if (!FRAMED) { const u = new URL(location.href); u.searchParams.delete('story'); try { history.replaceState(null, '', u.pathname + u.search); } catch (e) { /* file:// */ } }
   entryText(); if (entry) entry.focus({ preventScroll: true });
 }
+/* the screen stays lit while a story plays */
+let lamp = null;
+function awake(on) { if (!navigator.wakeLock) return; if (on && !lamp) { lamp = 'asked'; navigator.wakeLock.request('screen').then((w) => { if (!P.open) { w.release(); lamp = null; return; } lamp = w; w.addEventListener('release', () => { lamp = null; }); }, () => { lamp = null; }); } else if (!on && lamp && lamp.release) lamp.release(); }
 function hold(on) { P.paused = on; sim.paused = on; root.classList.toggle('paused', on); pauseA.say = on ? 'play' : 'pause'; pauseA.set(on ? 'play' : 'pause'); }
 function jump(b) {
   const Q = LIST[P.i], n = O.tale(Q.id).beats.length;
@@ -145,7 +148,7 @@ function words(str) {
   return out;
 }
 function chapter(st) {
-  P.b = st.b; P.text = st.text; P.shown = 0;
+  P.b = st.b; P.text = st.text; P.say = st.text.ar; P.shown = 0;
   P.words = words(L([st.text.ar, st.text.en]));
   sayEl.innerHTML = P.words.map((w) => `<span class="w">${w.html}</span>`).join(' '); P.spans = [...sayEl.children];
   subEl.textContent = both() ? st.text.en.replace(/[*]/g, '') : ''; subEl.style.display = both() ? '' : 'none';
@@ -165,7 +168,7 @@ function tick() {
   P.st = st;
   if (!P.ready) { P.ready = true; if (P.startB) { O.seek(O.startOf(Q.id, P.startB) + 0.01); P.startB = 0; return; } if (st.def.beats.length !== bars.children.length) buildBars(st.def); hint(); }
   if (P.hook && st.t >= HOOK) { P.hook = false; textEl.classList.remove('hooked'); textEl.classList.remove('swap'); void textEl.offsetWidth; textEl.classList.add('swap'); }
-  if (st.b !== P.b) chapter(st);
+  if (st.b !== P.b || st.text.ar !== P.say) chapter(st);
   for (let i = 0; i < bars.children.length; i++) { const f = i < st.b ? 1 : i > st.b ? 0 : st.u, e = bars.children[i].firstChild; if (e._f !== f) { e._f = f; e.style.transform = `scaleX(${f.toFixed(4)})`; } }
   // the narration keeps pace with the chapter: the last word lands with time left to read it
   const lead = st.b === 0 ? HOOK : 0.2, n = CALM ? P.words.length : Math.ceil(P.words.length * clamp((st.s - lead) / Math.max(1.5, st.def.beats[st.b].s * 0.44), 0, 1));
@@ -178,7 +181,8 @@ function tick() {
 const fingers = new Map(); let g = null, pinch = 0, quietT = 0;
 function poke() { root.classList.remove('quiet'); clearTimeout(quietT); quietT = setTimeout(() => { if (P.open && !P.paused && !root.querySelector('.pl-acts :focus-visible')) root.classList.add('quiet'); }, 3200); }
 touch.addEventListener('pointerdown', (e) => {
-  touch.setPointerCapture(e.pointerId); fingers.set(e.pointerId, e); dropHint();
+  if (e.isPrimary) letGo();
+  try { touch.setPointerCapture(e.pointerId); } catch (x) { /* already gone */ } fingers.set(e.pointerId, e); dropHint();
   if (fingers.size === 2) { const [a, b] = [...fingers.values()]; pinch = Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY); if (g) { clearTimeout(g.t); if (g.held) release(); } g = null; return; }
   g = { x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY, at: performance.now(), mode: '', mouse: e.pointerType === 'mouse', held: false };
   if (!g.mouse) g.t = setTimeout(() => { if (g && !g.mode) { g.held = true; g.was = P.paused; hold(true); root.classList.add('holding'); } }, 260);
@@ -192,6 +196,10 @@ touch.addEventListener('pointermove', (e) => {
   if (g.mode === 'turn') { cam.userYaw += (e.clientX - g.x) * 0.0055; if (g.mouse || g.held) cam.userPitch = clamp(cam.userPitch + (e.clientY - g.y) * 0.0045, -1.3, 1.3); cam.idle = 0; }
   g.x = e.clientX; g.y = e.clientY;
 });
+/* the system can take a finger away without a word (a call, a notification, the app switcher): start clean after that */
+function letGo() { fingers.clear(); pinch = 0; if (g) { clearTimeout(g.t); if (g.held) release(); g = null; } root.classList.remove('holding'); touch.classList.remove('turning'); }
+document.addEventListener('visibilitychange', () => { letGo(); if (!document.hidden && P.open) { awake(true); if (P.st) root.classList.remove('up', 'down'); } });
+window.addEventListener('blur', letGo);
 function up(e) {
   fingers.delete(e.pointerId); if (fingers.size === 0) pinch = 0; touch.classList.remove('turning'); if (!g) return;
   clearTimeout(g.t); const dx = e.clientX - g.x0, dy = e.clientY - g.y0, dt = performance.now() - g.at;
@@ -209,12 +217,13 @@ window.addEventListener('keydown', (e) => {
   if (!P.open && !(gal && !gal.hidden)) { if (k === 'g' && !typing && !document.body.classList.contains('exporting')) { gallery(true); e.stopImmediatePropagation(); } return; }
   if (k === 'Tab' || k === 'Enter') return;
   if (gal && !gal.hidden) { if (k === 'Escape') gallery(false); e.stopImmediatePropagation(); return; }
-  if (sheet && !sheet.hidden) { if (k === 'Escape') sheet.hidden = true; e.stopImmediatePropagation(); return; }
+  if (sheet && !sheet.hidden) { if (k === 'Escape') closeSheet(true); e.stopImmediatePropagation(); return; }
   if (k === ' ' && document.activeElement && document.activeElement.tagName === 'BUTTON') { e.stopImmediatePropagation(); return; }
   const fwd = en() ? 'ArrowRight' : 'ArrowLeft', bck = en() ? 'ArrowLeft' : 'ArrowRight';
   if (P.rec) { e.stopImmediatePropagation(); return; }
   if (k === ' ') hold(!P.paused); else if (k === fwd) step(1); else if (k === bck) step(-1); else if (k === 'ArrowDown' || k === 'PageDown') go(1); else if (k === 'ArrowUp' || k === 'PageUp') go(-1);
   else if (k === 'Escape') close(); else if (k.toLowerCase() === 'm') toggleSound(); else if (k.toLowerCase() === 'g') gallery(true); else if (k.toLowerCase() === 'f') return;
+  else { if (k.length === 1) e.stopImmediatePropagation(); return; }                                 // F5, F12 and the like belong to the browser
   e.preventDefault(); e.stopImmediatePropagation(); poke();
 }, true);
 nextEl.addEventListener('click', (e) => { e.stopPropagation(); go(1); });
@@ -230,13 +239,14 @@ async function share() {
   try { if (navigator.share && matchMedia('(pointer: coarse)').matches) { await navigator.share({ title: L(d.q), url }); return; } } catch (e) { if (e.name === 'AbortError') return; }
   try { await navigator.clipboard.writeText(url); toast(T('copied')); } catch (e) { window.prompt(T('share'), url); }
 }
-let sheet = null;
+let sheet = null, wasHeld = false;
+function closeSheet(resume) { if (!sheet || sheet.hidden) return; sheet.hidden = true; if (resume) hold(wasHeld); }
 function openSave() {
   if (!window.OLX_WEB || !window.OLX_WEB.canSave) return;
-  if (!sheet) { sheet = mk('div', 'pl-sheet'); sheet.setAttribute('role', 'dialog'); root.appendChild(sheet); sheet.addEventListener('click', (e) => { e.stopPropagation(); if (e.target === sheet) sheet.hidden = true; }); }
-  hold(true); sheet.innerHTML = ''; sheet.hidden = false; const box = mk('div', 'bx', `<h3>${T('saveT')}</h3>`), row = (k, fn) => { const b = mk('button', 'op', T(k)); b.type = 'button'; b.addEventListener('click', () => { sheet.hidden = true; fn(); }); box.appendChild(b); };
+  if (!sheet) { sheet = mk('div', 'pl-sheet'); sheet.setAttribute('role', 'dialog'); root.appendChild(sheet); sheet.addEventListener('click', (e) => { e.stopPropagation(); if (e.target === sheet) closeSheet(true); }); }
+  wasHeld = P.paused; hold(true); sheet.innerHTML = ''; sheet.hidden = false; const box = mk('div', 'bx', `<h3>${T('saveT')}</h3>`), row = (k, fn) => { const b = mk('button', 'op', T(k)); b.type = 'button'; b.addEventListener('click', () => { sheet.hidden = true; fn(); }); box.appendChild(b); };
   if (window.OLX_WEB.canFilm) { row('tall', () => film(9, 16)); row('wideV', () => film(16, 9)); }
-  row('pic', still); if (window.OLX_WEB.canFilm) box.appendChild(mk('p', '', T('saveN'))); const c = mk('button', 'no', T('cancel')); c.type = 'button'; c.addEventListener('click', () => { sheet.hidden = true; hold(false); }); box.appendChild(c); sheet.appendChild(box); box.querySelector('button').focus();
+  row('pic', still); if (window.OLX_WEB.canFilm) box.appendChild(mk('p', '', T('saveN'))); const c = mk('button', 'no', T('cancel')); c.type = 'button'; c.addEventListener('click', () => closeSheet(true)); box.appendChild(c); sheet.appendChild(box); box.querySelector('button').focus();
 }
 const big = () => (E.tier() === 0 ? 720 : 1080);
 async function film(a, b) {

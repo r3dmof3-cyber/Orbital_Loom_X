@@ -190,6 +190,12 @@ M = a³ / P²        (a in astronomical units, P in years, M in Suns)
 
 ## 15. Sound
 
+- **Maqam.** A step `d` of a maqam lies `s(d)` semitones above the tonic, and `f = tonic · 2^(s(d)/12)`. Rast is `0, 2, 3.5, 5, 7, 9, 10.5`:
+  its third and seventh fall half way between piano keys, and are kept there. Hijaz is played with a slightly narrowed step, `1.1` to `3.9`.
+- **Plucked strings.** The oud and the qanun follow Karplus and Strong (1983). A burst of noise runs round a delay of one period `T = rate / f`,
+  through a two-point average that wears away the high notes first. The average delays by a fraction of a sample, and an all-pass filter
+  makes up the rest of `T`, which keeps every note within 3 cents of its pitch (measured in `tools/test_sound.html`).
+
 - **An orbit's note.** A planet of period `P` has the frequency `1/P`. It is raised by whole octaves until it can be heard, then moved to
   the nearest note of the scale. For TRAPPIST-1 nothing is moved: `f = 880 Hz · P_b / P`, and the notes agree because the periods are close to simple ratios.
 - **An inspiral.** Two stars losing energy to gravitational waves sound as `f ∝ (T − t)^(−3/8)`, with the loudness growing as `f^(2/3)`.

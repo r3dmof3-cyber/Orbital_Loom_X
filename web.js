@@ -271,6 +271,8 @@
   if (url.has('export') && CAN_EXPORT) openExport(true);
   // a wallpaper host may start the audio context suspended until the first input: resume it then
   const resume = () => { if (A.ctx && A.ctx.state === 'suspended') A.ctx.resume(); };
+  // no music from a page that is out of sight
+  document.addEventListener('visibilitychange', () => { if (!A.ctx || DESK) return; if (document.hidden) A.ctx.suspend(); else if (A.on) A.ctx.resume(); });
   window.addEventListener('pointerdown', resume, { passive: true }); window.addEventListener('keydown', resume);
   window.OLX_WEB = { audio: A, toggleSound, openExport, still, film, canFilm: CAN_EXPORT && !!MIME, canSave: CAN_EXPORT };
 })();

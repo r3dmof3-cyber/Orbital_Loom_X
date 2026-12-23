@@ -200,29 +200,38 @@ const KHR_PAR = gl.getExtension('KHR_parallel_shader_compile');   // lets the dr
 const HAS_FLOAT = !!gl.getExtension('EXT_color_buffer_float');
 const HDR_FMT = HAS_FLOAT ? { internal: gl.RGBA16F, type: gl.HALF_FLOAT } : { internal: gl.RGBA8, type: gl.UNSIGNED_BYTE };
 
-function compile(type, src) {
-  const sh = gl.createShader(type);
-  gl.shaderSource(sh, src); gl.compileShader(sh);
-  if (!gl.getShaderParameter(sh, gl.COMPILE_STATUS)) {
-    const log = gl.getShaderInfoLog(sh);
-    console.error(log + '\n' + src.split('\n').map((l, i) => (i + 1) + ': ' + l).join('\n'));
-    throw new Error('Shader compile failed: ' + log);
-  }
-  return sh;
+/* a phone: a small screen worked by a finger. It gets lighter pictures and builds, which cannot be told apart at that size */
+const PHONE = !DESK && !!window.matchMedia && matchMedia('(pointer: coarse)').matches && Math.min(screen.width || 9999, screen.height || 9999) < 600;
+
+/* Programs are linked first and inspected later, so a driver that builds in parallel can do so. A program that a story will need
+   can be started ahead of time (prebuild); asking for it later finds it finished instead of holding up the picture. */
+const early = new Map();
+let onlyStart = false;
+function startProgram(vs, fs) {
+  const p = gl.createProgram(), a = gl.createShader(gl.VERTEX_SHADER), b = gl.createShader(gl.FRAGMENT_SHADER);
+  gl.shaderSource(a, vs); gl.compileShader(a); gl.shaderSource(b, fs); gl.compileShader(b);
+  gl.attachShader(p, a); gl.attachShader(p, b); gl.linkProgram(p);
+  return { p, a, b };
 }
-function program(vs, fs) {
-  const p = gl.createProgram();
-  gl.attachShader(p, compile(gl.VERTEX_SHADER, vs));
-  gl.attachShader(p, compile(gl.FRAGMENT_SHADER, fs));
-  gl.linkProgram(p);
-  if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error('Link failed: ' + gl.getProgramInfoLog(p));
-  const u = {};
-  const n = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS);
-  for (let i = 0; i < n; i++) {
-    const info = gl.getActiveUniform(p, i);
-    u[info.name.replace(/\[0\]$/, '')] = { loc: gl.getUniformLocation(p, info.name), type: info.type, size: info.size };
-  }
+function finishProgram({ p, a, b }) {
+  if (!gl.getProgramParameter(p, gl.LINK_STATUS)) { const log = [gl.getShaderInfoLog(a), gl.getShaderInfoLog(b), gl.getProgramInfoLog(p)].join('\n'); console.error(log); throw new Error('Shader build failed: ' + log); }
+  const u = {}, n = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS);
+  for (let i = 0; i < n; i++) { const info = gl.getActiveUniform(p, i); u[info.name.replace(/\[0\]$/, '')] = { loc: gl.getUniformLocation(p, info.name), type: info.type, size: info.size }; }
+  gl.deleteShader(a); gl.deleteShader(b);
   return { p, u };
+}
+const programs = (list) => list.map(([vs, fs]) => startProgram(vs, fs)).map(finishProgram);
+function program(vs, fs) {
+  const k = vs + '\0' + fs, job = early.get(k);
+  if (onlyStart) { if (!job) early.set(k, startProgram(vs, fs)); return null; }
+  early.delete(k); return finishProgram(job || startProgram(vs, fs));
+}
+const waiting = [];                                      // builders of the stories' programs, started one at a time once the opening is over
+const prebuild = (make) => waiting.push(make);
+let nextEarly = 0;
+function startEarly(now) {
+  if (!waiting.length || !KHR_PAR || now < nextEarly || liteJobs) return;
+  nextEarly = now + 220; onlyStart = true; try { waiting.shift()(); } finally { onlyStart = false; }
 }
 function use(prog, vals) {
   gl.useProgram(prog.p);
@@ -241,39 +250,26 @@ function use(prog, vals) {
   }
 }
 
-/* programs are linked first and inspected later, so drivers with parallel compilation build them concurrently */
-function startProgram(vs, fs) {
-  const p = gl.createProgram(), a = gl.createShader(gl.VERTEX_SHADER), b = gl.createShader(gl.FRAGMENT_SHADER);
-  gl.shaderSource(a, vs); gl.compileShader(a); gl.shaderSource(b, fs); gl.compileShader(b);
-  gl.attachShader(p, a); gl.attachShader(p, b); gl.linkProgram(p);
-  return { p, b };
-}
-function finishProgram({ p, b }) {
-  if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error('Link failed: ' + gl.getProgramInfoLog(p) + ' ' + gl.getShaderInfoLog(b));
-  const u = {}, n = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS);
-  for (let i = 0; i < n; i++) { const info = gl.getActiveUniform(p, i); u[info.name.replace(/\[0\]$/, '')] = { loc: gl.getUniformLocation(p, info.name), type: info.type, size: info.size }; }
-  return { p, u };
-}
-const programs = (list) => list.map(([vs, fs]) => startProgram(vs, fs)).map(finishProgram);
 const SH = window.SH;
-const P = {
-  sky: program(SH.VS_FULL, SH.FS_SKY),
-  skyStars: program(SH.VS_SKYSTARS, SH.FS_POINT),
-  galaxy: program(SH.VS_GALAXY, SH.FS_GALAXY),
-  bh: program(SH.VS_FULL, SH.FS_BH),
-  corona: program(SH.VS_BILL, SH.FS_CORONA),
-  ring: program(SH.VS_RING, SH.FS_RING),
-  trail: program(SH.VS_TRAIL, SH.FS_TRAIL),
-  drop: program(SH.VS_DROP, SH.FS_DROP),
-  plane: program(SH.VS_PLANE, SH.FS_PLANE),
-  helio: program(SH.VS_HELIO, SH.FS_HELIO),
-  ism: program(SH.VS_ISM, SH.FS_ISM),
-  fabric: program(SH.VS_FABRIC, SH.FS_FABRIC),
-  pre: program(SH.VS_FULL, SH.FS_PRE),
-  down: program(SH.VS_FULL, SH.FS_DOWN),
-  up: program(SH.VS_FULL, SH.FS_UP),
-  comp: program(SH.VS_COMP, SH.FS_COMP),
+const P = {}, FIXED = {
+  sky: [SH.VS_FULL, SH.FS_SKY],
+  skyStars: [SH.VS_SKYSTARS, SH.FS_POINT],
+  galaxy: [SH.VS_GALAXY, SH.FS_GALAXY],
+  bh: [SH.VS_FULL, SH.FS_BH],
+  corona: [SH.VS_BILL, SH.FS_CORONA],
+  ring: [SH.VS_RING, SH.FS_RING],
+  trail: [SH.VS_TRAIL, SH.FS_TRAIL],
+  drop: [SH.VS_DROP, SH.FS_DROP],
+  plane: [SH.VS_PLANE, SH.FS_PLANE],
+  helio: [SH.VS_HELIO, SH.FS_HELIO],
+  ism: [SH.VS_ISM, SH.FS_ISM],
+  fabric: [SH.VS_FABRIC, SH.FS_FABRIC],
+  pre: [SH.VS_FULL, SH.FS_PRE],
+  down: [SH.VS_FULL, SH.FS_DOWN],
+  up: [SH.VS_FULL, SH.FS_UP],
+  comp: [SH.VS_COMP, SH.FS_COMP],
 };
+{ const names = Object.keys(FIXED); programs(names.map((k) => FIXED[k])).forEach((q, i) => { P[names[i]] = q; }); }
 /* the deep-sky painter is slow to build on a first visit: where the driver can, it builds in the background and the
    sky is painted once it is ready (see nebula below) */
 // one build per layer (deep sky, Milky Way band), and the octave loops take their count from a uniform
@@ -322,7 +318,7 @@ function upgradeBodies() {
     if (left) return;          // the detailed builds start once every light one is in
     liteJobs = null; P.body = P.bodyT[2] || P.bodyMin;
   }
-  if (fullJobs === 'done' || S.quality === 0 || (!KHR_PAR && S.quality < 2)) return;
+  if (fullJobs === 'done' || PHONE || S.quality === 0 || (!KHR_PAR && S.quality < 2)) return;
   if (!fullJobs) { fullJobs = BODY_TYPES.map(() => null); fullJobs.next = 0; }
   if (fullJobs.next < LITE_ORDER.length) { const t = LITE_ORDER[fullJobs.next++]; fullJobs[t] = startProgram(SH.VS_BILL, bodySrc(t, false)); return; }
   let left = 0;
@@ -702,7 +698,7 @@ const nebula = (() => {
 
 let W = 1, Hh = 1, pxScale = 1, scene = null, bloom = [];
 const MAX_PIXELS = 3840 * 2160;
-let drs = GPU_TIER === 0 ? 0.7 : 1, fixedSize = null;   // dynamic resolution scale (auto performance) and export override
+let drs = GPU_TIER === 0 ? (PHONE ? 0.8 : 0.7) : 1, fixedSize = null;   // dynamic resolution scale (auto performance) and export override
 let viewW = window.innerWidth || 1, viewH = window.innerHeight || 1;   // the page in CSS pixels; while a video is recorded, a page with the video's shape
 function resize() {
   const virt = fixedSize && fixedSize[2], iw = virt ? fixedSize[2] : window.innerWidth, ih = virt ? fixedSize[3] : window.innerHeight;
@@ -711,7 +707,7 @@ function resize() {
   const portrait = iw < ih * 0.8;
   document.documentElement.style.setProperty('--s', (portrait ? clamp(iw / 520, 0.62, 1.1) : clamp(ih / 1080, 0.7, 2.2)).toFixed(3));
   document.body.classList.toggle('portrait', portrait);
-  const dpr = Math.min(window.devicePixelRatio || 1, 3);
+  const dpr = Math.min(window.devicePixelRatio || 1, PHONE ? 2.25 : 3);
   let w = Math.max(64, Math.round(iw * dpr * S.renderScale * drs));
   let h = Math.max(64, Math.round(ih * dpr * S.renderScale * drs));
   if (S.resolution > 0) {   // explicit output resolution, independent of the window (4K on a 1080p screen supersamples)
@@ -833,10 +829,13 @@ let activeShot = 1, directorIdx = 0, shotTimer = 0;
 
 function currentShotId() { return S.viewMode === 0 ? DIRECTOR_ORDER[directorIdx % DIRECTOR_ORDER.length] : S.viewMode; }
 let fade = 1, fadeDir = 0, pendingShot = -1, dipCb = null, skyDim = 1, nebDim = 1, immersive = false;   // immersive: the story player is open
+/* a cut that was promised to a story and then replaced by a change of scene: the story must not go on waiting for it */
+function dropDip() { if (dipCb) { dipCb = null; if (window.OLX_STORIES && window.OLX_STORIES.undip) window.OLX_STORIES.undip(); } }
 function dip(cb) { if (fadeDir) return false; fadeDir = -1; pendingShot = -2; dipCb = cb; return true; }
 function setShot(id, instant) {
-  if (!instant && storyOf(id) !== storyOf(activeShot)) { pendingShot = id; fadeDir = -1; shotTimer = 0; return; }   // cut through black
+  if (!instant && storyOf(id) !== storyOf(activeShot)) { dropDip(); pendingShot = id; fadeDir = -1; shotTimer = 0; return; }   // cut through black
   if (!instant && fadeDir < 0 && pendingShot >= 0) { pendingShot = -1; fadeDir = 1; }      // back to the scene we were just leaving: call the change off
+  if (instant) clearLabels();
   activeShot = id; shotTimer = 0; cam.storyDist = 1; cam.lensSnap = instant || !!storyOf(id);
   document.body.classList.toggle('story', !!storyOf(id));
   // a story owns the camera: a planet clicked during the fade-out must not drag the view off to that planet
@@ -861,7 +860,7 @@ function updateSim(dt) {
   sim.dtReal = dt;
   if (fadeDir) {
     fade = clamp(fade + fadeDir * dt / 0.5, 0, 1);
-    if (fadeDir < 0 && fade === 0 && pendingShot === -2) { pendingShot = -1; fadeDir = 1; const cb = dipCb; dipCb = null; if (cb) cb(); }
+    if (fadeDir < 0 && fade === 0 && pendingShot === -2) { pendingShot = -1; fadeDir = 1; const cb = dipCb; dipCb = null; clearLabels(); if (cb) cb(); }
     else if (fadeDir < 0 && fade === 0) { const id = pendingShot; pendingShot = -1; fadeDir = 1; setShot(id, true); if (!storyOf(id)) buildTelemetry(); }
     else if (fadeDir > 0 && fade === 1) fadeDir = 0;
   }
@@ -1009,29 +1008,35 @@ function bodyBasis(i, F) {
 
 /* ── optional photographic planet maps (textures/*.jpg, or embedded data URIs in the desktop build) ── */
 const MAP_NAMES = ['mercury', 'venus', 'earth', 'mars', 'jupiter', 'saturn', 'uranus', 'neptune', 'sun'];
-const maps = {}; let mapsAsked = false;
+const maps = {}, mapQueue = []; let mapsAsked = false, nextMap = 0;
+/* the pictures are decoded away from the page's own thread and handed to the graphics card one at a time, a few frames apart */
 function loadMap(name) {
-  const m = maps[name] = { tex: null, ready: false };
-  const img = new Image();
+  const m = maps[name] = { tex: null, ready: false }, emb = window.OLX_MAPS && window.OLX_MAPS[name], img = new Image();
   img.onload = () => {
-    try {
-      const t = gl.createTexture();
-      gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, t);
-      gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
-      gl.texImage2D(gl.TEXTURE_2D, 0, gl.SRGB8_ALPHA8, gl.RGBA, gl.UNSIGNED_BYTE, img);
-      gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
-      gl.generateMipmap(gl.TEXTURE_2D);
-      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
-      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
-      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.REPEAT);
-      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
-      const an = gl.getExtension('EXT_texture_filter_anisotropic');
-      if (an) gl.texParameterf(gl.TEXTURE_2D, an.TEXTURE_MAX_ANISOTROPY_EXT, Math.min(8, gl.getParameter(an.MAX_TEXTURE_MAX_ANISOTROPY_EXT)));
-      m.tex = t; m.ready = true;
-    } catch (e) { /* blocked (e.g. file:// origin): the procedural surface stays */ }
+    const w = PHONE ? 1024 : 0, o = Object.assign({ imageOrientation: 'flipY' }, w && img.naturalWidth > w ? { resizeWidth: w, resizeHeight: Math.round(w * img.naturalHeight / img.naturalWidth), resizeQuality: 'medium' } : {});
+    const whole = () => mapQueue.push([m, img, true]);
+    if (window.createImageBitmap) createImageBitmap(img, o).then((b) => mapQueue.push([m, b, false]), whole); else whole();
   };
-  const emb = window.OLX_MAPS && window.OLX_MAPS[name];
   img.src = emb || ('textures/' + name + '.jpg');
+}
+function sendMap(now) {
+  if (!mapQueue.length || now < nextMap) return;
+  nextMap = now + 120; const [m, src, flip] = mapQueue.shift();
+  try {
+    const t = gl.createTexture();
+    gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, t);
+    gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, flip);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.SRGB8_ALPHA8, gl.RGBA, gl.UNSIGNED_BYTE, src);
+    gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
+    gl.generateMipmap(gl.TEXTURE_2D);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.REPEAT);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+    const an = gl.getExtension('EXT_texture_filter_anisotropic');
+    if (an) gl.texParameterf(gl.TEXTURE_2D, an.TEXTURE_MAX_ANISOTROPY_EXT, Math.min(8, gl.getParameter(an.MAX_TEXTURE_MAX_ANISOTROPY_EXT)));
+    m.tex = t; m.ready = true; if (src.close) src.close();
+  } catch (e) { /* blocked (e.g. file:// origin): the procedural surface stays */ }
 }
 function wantMaps() {
   if (mapsAsked || !S.photoMaps) return;
@@ -1405,6 +1410,13 @@ function setLabelText() {
    taken space too. A label keeps the side it has as long as that side works, and glides when it has to move. */
 const askedLabels = [], everLabels = new Set();
 let labelEpoch = 0, panelBoxes = [], panelT = 0;
+/* a cut: the names of the scene that has gone leave with it, at once, instead of fading over the next one */
+function clearLabels() {
+  panelT = 0; askedLabels.length = 0; everLabels.clear();
+  const all = [...labelLayer.children];                  // also those already on their way out, whose fade has not ended
+  all.forEach((el) => { el.style.transition = 'none'; el.style.opacity = 0; el._op = '0'; el._a = 0; el._n = null; });
+  void labelLayer.offsetWidth; all.forEach((el) => { el.style.transition = ''; });
+}
 function place(el, p, alpha, dx, dy, center, pri) {
   if (!p || alpha < 0.02) return;
   el._ask = { x: p.x, y: p.y, a: alpha, gap: Math.max(dx || 0, 0), up: dy || 0, center: !!center, pri: pri || 0 };
@@ -1503,6 +1515,7 @@ function applyLanguage() {
   document.documentElement.dir = S.language === 1 ? 'ltr' : 'rtl';
   hud.classList.toggle('bi', bi());
   $('subtitle').textContent = bi() ? `${T.ar.subtitle} · ${T.en.subtitle}` : l.subtitle;
+  $('teleGrid')._by = '';
   $('teleTitle').textContent = bi() ? `${T.ar.tele} · ${T.en.tele}` : l.tele;
   buildModes(); buildLegend(); buildTelemetry(); setLabelText(); updateCaption(true);
 }
@@ -1583,7 +1596,7 @@ function buildLegend() {
 const teleKeys = ['speed', 'height', 'gtime', 'dist', 'lon', 'moved'];
 function buildTelemetry() {
   const l = L(), g = $('teleGrid');
-  g.innerHTML = '';
+  g.innerHTML = ''; g._by = '';
   teleKeys.forEach((k) => {
     const d = document.createElement('div'); d.className = 'tv';
     d.innerHTML = `<div class="l">${l[k]}</div><div class="v" id="tv_${k}"></div>`;
@@ -1817,6 +1830,7 @@ function frame(now) {
   last = now;
   updateSim(dt);
   render();
+  startEarly(now); sendMap(now);
   updateHud(dt);
   autoPerf(dt);
 }
@@ -1854,7 +1868,7 @@ else setShot(DIRECTOR_ORDER[0], true);
 if (URLP.has('set')) URLP.get('set').split(',').forEach((kv) => { const [k, v] = kv.split(':'); if (k && v !== undefined) window.livelyPropertyListener(k, isNaN(+v) ? v : +v); });   // ?set=bloom:0,showMoons:0
 if (URLP.has('follow')) { followPlanet(clamp(+URLP.get('follow') | 0, 0, 7)); cam.zoom = clamp(+(URLP.get('zoom') || 0), -2.2, 2.4); if (URLP.has('zoom')) cam.idle = -1e9; }
 if (URLP.has('t')) { const t = +URLP.get('t'); for (let i = 0; i < t * 30; i++) updateSim(1 / 30); }
-window.__olx = { S, sim, cam, setShot, selectMode, followPlanet, gl, program, use, P, emptyVAO, drawBody, basisMat, mulPoint, mulDir, v3, project,
+window.__olx = { prebuild, PHONE, S, sim, cam, setShot, selectMode, followPlanet, gl, program, use, P, emptyVAO, drawBody, basisMat, mulPoint, mulDir, v3, project,
   fabricMesh, T, SHOTS, labelLayer, hooks, render, resize, canvas, clamp, lerp, PLANETS,
   size: () => [W, Hh], view: () => [viewW, viewH], place, shot: () => activeShot, fade: () => fade, lang: () => S.language,
   setFixedSize: (sz) => { fixedSize = sz; resize(); }, setFrame: (f, snap) => { frameBox = f; if (snap) cam.lensSnap = true; }, frame: frameNow,

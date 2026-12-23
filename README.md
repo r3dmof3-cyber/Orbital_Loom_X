@@ -14,7 +14,7 @@ A live wallpaper for Windows that also runs in any browser and on your phone: th
 
 **[Live demo](https://r3dmof3-cyber.github.io/Orbital_Loom_X/)** &nbsp;·&nbsp; **[Download for Lively](https://github.com/r3dmof3-cyber/Orbital_Loom_X/raw/main/release/Orbital_Loom_X_Galactic_Voyage.zip)** &nbsp;·&nbsp; **[The maths](MATH.md)**
 
-<sub>v4.0 · WebGL2 · up to 4K · no external libraries · MIT</sub>
+<sub>v4.1 · WebGL2 · up to 4K · no external libraries · MIT</sub>
 
 </div>
 
@@ -42,13 +42,20 @@ A live wallpaper for Windows that also runs in any browser and on your phone: th
 
 <img src="docs/screenshots/stories-desktop.jpg" alt="القصص على الكمبيوتر" width="100%">
 
+## الجديد في الإصدار 4.1
+
+- **موسيقى على طريقة الموشحات الأندلسية،** ألحانها مكتوبة لهذا المشروع. لكل مشهد مقام: نهاوند، وراست، وبياتي، وحجاز، وكرد، وصبا، وعجم، بأرباع التون في مواضعها. يعزفها عود وقانون وناي مع إيقاع السماعي الثقيل أو الدارج، وللثقوب السوداء تقاسيم حرة دون إيقاع. كلها تُولَّد لحظياً دون ملفات صوتية.
+- **لا نص يتأخر عن مشهده.** أسماء المشهد السابق كانت تبقى ربع ثانية أو أكثر فوق المشهد التالي، والآن تختفي معه تماماً.
+- **على الهاتف:** لا تعلق القصة بعد مكالمة أو إشعار، ولا تبقى متوقفة بعد إغلاق نافذة الحفظ، وتبقى الشاشة مضاءة أثناء العرض، ويتوقف الصوت حين تغادر الصفحة.
+- **أسرع:** الفتح الأول على هاتف ضعيف في نصف الوقت تقريباً، والتنقل بين القصص بتقطيع أقل بكثير.
+
 ## الجديد في الإصدار 4.0
 
 - **عشر قصص جديدة بالسؤال والجواب،** و«سماوات العوالم» أُعيد بناؤها من الصفر، ومشغّل للقصص على الهاتف والكمبيوتر.
 - **غروب محسوب لا مرسوم.** يُتبع ضوء الشمس عبر هواء كل كوكب في كل إطار، فيخرج غروب الأرض برتقالياً وغروب المريخ أزرق حول الشمس من المعادلات نفسها.
 - **إضاءة مريحة للعين.** خفّ وهج الشمس الافتراضي كثيراً وظهر سطحها بدل البياض، وله شريط مستقل في الإعدادات: «وهج الشمس».
 - **نجوم حقيقية.** 81 نجماً من ألمع نجوم السماء صارت في أماكنها وألوانها الصحيحة، ويمكنك أن تجد الجبار وبنات نعش والصليب الجنوبي.
-- **صوت جديد بالكامل.** لحن هادئ لكل مشهد، وجرس كلما أكمل كوكب دورته، بنغمة من زمن دورته. ونغمات كواكب ترابيست-1 السبعة هي نسب أزمنتها الحقيقية دون تعديل. الصوت متوقف حتى تشغّله.
+- **صوت جديد بالكامل.** جرس كلما أكمل كوكب دورته، بنغمة من زمن دورته. ونغمات كواكب ترابيست-1 السبعة هي نسب أزمنتها الحقيقية دون تعديل. الصوت متوقف حتى تشغّله.
 - **دقة أعلى.** مواقع الكواكب اليوم، ومدار مذنب هالي، ومدارات النجوم حول الرامي A\*، وميل محور الأرض، كلها محسوبة ومقارنة بقيم منشورة في `tools/test_physics.mjs`.
 - واجهة أوضح: نصوص أسهل قراءة، وقائمة مشاهد لا تتداخل مع غيرها، وتصميم هاتف جديد.
 
@@ -241,13 +248,20 @@ Each story is a question, answered in under a minute: a live figure at the top, 
 - **Computer:** the **Stories** button in the corner. Arrow keys to move, `Space` to pause, `G` for all stories, `Esc` to go back.
 - **Sharing:** save any story as an upright 9:16 or wide 16:9 video with sound, or as a picture. Every story has a link of its own.
 
+### What's new in 4.1
+
+- **Music in the manner of the Andalusian muwashshah,** with melodies written for this project. Each scene has its maqam (Nahawand, Rast, Bayati, Hijaz, Kurd, Saba or Ajam) with the quarter tones where they belong, played by oud, qanun and ney over a samai thaqil or samai darij. The black holes get a taqsim, free of any beat. All of it is synthesised as it plays, with no audio files.
+- **No text outstays its scene.** Names from one scene used to linger a quarter of a second or more over the next. They now leave with it.
+- **On a phone:** a story no longer stops responding after a call or a notification, nor stays paused after the save sheet is closed. The screen stays lit while a story plays, and the sound stops when you leave the page.
+- **Faster:** the first visit on a slow phone opens in about half the time, and moving between stories stutters far less.
+
 ### What's new in 4.0
 
 - **Ten new question-and-answer stories,** an older one rebuilt from scratch, and a story player for phones and computers.
 - **Sunsets that are computed, not painted.** Sunlight is followed through the air of each planet every frame, and the same equations give an orange sunset on the Earth and a blue glow around the Sun on Mars.
 - **Easier on the eyes.** The default glare of the Sun is much lower and its surface is visible instead of a white blur. It has its own slider, *Sun glow*.
 - **Real stars.** 81 of the brightest stars are in their true places and colours, so Orion, the Big Dipper and the Southern Cross are there to be found.
-- **New sound.** A quiet score for each scene, and a bell whenever a planet completes an orbit, pitched by its period. The seven notes of TRAPPIST-1 are the true ratios of its planets' years, with nothing adjusted. Sound stays off until you turn it on.
+- **New sound.** A bell whenever a planet completes an orbit, pitched by its period. The seven notes of TRAPPIST-1 are the true ratios of its planets' years, with nothing adjusted. Sound stays off until you turn it on.
 - **More exact.** Today's planet positions, the orbit of Halley's Comet, the stars around Sagittarius A\* and the wobble of the Earth's axis are computed and checked against published values in `tools/test_physics.mjs`.
 - A clearer interface: more readable text, a scene list that no longer runs under other panels, and a new phone layout.
 

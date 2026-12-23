@@ -12,7 +12,8 @@ if (!O || !E || !PH) return;
 const K = O.kit, { gl, program, use, v3, cam, sim, S, drawBody, basisMat, mulPoint, mulDir, clamp, lerp } = E;
 const { label, tx, stateBodies, stateGlow, corona, sprite, upBasis, smooth, HDR, TAU } = K;
 const D = Math.PI / 180, W = PH.eclToWorld, UP = [0, 1, 0];
-const lazy = (make) => { let p = null; return () => p || (p = make()); };       // shaders are built when a story first needs them
+/* shaders are finished when a story first needs them; plain ones are started in the background before that */
+const lazy = (make) => { let p = null; if (/^\(\) => program\(/.test(make.toString())) E.prebuild(() => p || make()); return () => p || (p = make()); };
 const win = (x, a, b, soft) => smooth((x - a) / (soft || 0.12)) * (1 - smooth((x - b) / (soft || 0.12)));   // 0 → 1 → 0
 const num = (x, d) => x.toLocaleString('en-US', { minimumFractionDigits: d || 0, maximumFractionDigits: d || 0 });
 const px = () => E.size()[1] / (E.isPortrait() ? 1500 : 1080) * (E.isPortrait() ? 1.15 : 1);              // line and star widths follow the picture
