@@ -1872,6 +1872,6 @@ window.__olx = { prebuild, PHONE, S, sim, cam, setShot, selectMode, followPlanet
   fabricMesh, T, SHOTS, labelLayer, hooks, render, resize, canvas, clamp, lerp, PLANETS,
   size: () => [W, Hh], view: () => [viewW, viewH], place, shot: () => activeShot, fade: () => fade, lang: () => S.language,
   setFixedSize: (sz) => { fixedSize = sz; resize(); }, setFrame: (f, snap) => { frameBox = f; if (snap) cam.lensSnap = true; }, frame: frameNow,
-  setImmersive: (on) => { immersive = !!on; }, immersive: () => immersive, galaxy: () => galaxy, GAL: { RG, THETA0, RS }, hsl, tabOf, modeIcon, isPortrait: () => W < Hh * 0.8, dip, maps, nebula, bake, freeBake, bakeClouds, blackbody, mulberry32, ATMOS, desk: DESK, tier: () => GPU_TIER, renderNow: () => { updateSim(0); render(); }, step: (dt) => { updateSim(dt); render(); } };
+  setImmersive: (on) => { immersive = !!on; }, immersive: () => immersive, galaxy: () => galaxy, GAL: { RG, THETA0, RS }, hsl, tabOf, modeIcon, isPortrait: () => W < Hh * 0.8, onScreen: () => screenPlanets, planetLabel: (i) => labels.planets[i], followed: () => cam.followIdx, dip, maps, nebula, bake, freeBake, bakeClouds, blackbody, mulberry32, ATMOS, desk: DESK, tier: () => GPU_TIER, renderNow: () => { updateSim(0); render(); }, step: (dt) => { updateSim(dt); render(); } };
 requestAnimationFrame(frame);
 })();

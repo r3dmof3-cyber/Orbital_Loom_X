@@ -25,7 +25,7 @@
     { ar: 'رحلة لا تتكرر', en: 'Endless Odyssey', keys: ['journeyMode', 'journeySeed', 'chapterLength'] },
     { ar: 'المسارات والكواكب', en: 'Trails & planets', keys: ['trailLength', 'trailStyle', 'trailColor', 'planetStyle', 'photoMaps', 'showMoons', 'atmospheres', 'weather', 'planetScale'] },
     { ar: 'المظهر', en: 'Look', keys: ['accent', 'background', 'starDensity', 'sunGlow', 'bloom', 'exposure', 'toneMap', 'cinematicFx', 'heliosphere', 'showLabels', 'showDropLines', 'showExtinctions', 'showGalaxyGrid'] },
-    { ar: 'الواجهة والتفاعل', en: 'Interface', keys: ['hudLayout', 'hudOpacity', 'showClock', 'showTools', 'sound', 'volume', 'audioReactive', 'mouseParallax'] },
+    { ar: 'الواجهة والتفاعل', en: 'Interface', keys: ['hudLayout', 'hudOpacity', 'showClock', 'showTools', 'soundMode', 'volume', 'audioReactive', 'mouseParallax'] },
     { ar: 'الأداء', en: 'Performance', keys: ['resolution', 'autoPerf', 'quality', 'renderScale', 'fpsLimit'] },
   ];
   const grouped = new Set(GROUPS.flatMap((g) => g.keys));
@@ -62,7 +62,7 @@
     save();
   }
 
-  window.OLX_SETTINGS = { set: setFromPanel };      // a choice made elsewhere on the page that should be remembered too
+  window.OLX_SETTINGS = { set: setFromPanel, get: (k) => PV[k] };      // a choice made elsewhere on the page that should be remembered too
 
   /* ── DOM ── */
   const gear = document.createElement('button');
@@ -202,6 +202,7 @@
 
   /* ── restore this browser's saved choices (Lively, if present, sends its own values after) ── */
   const saved = loadSaved();
+  if (saved.sound === true && saved.soundMode === undefined) saved.soundMode = 0;       // before 4.2 the sound was only on or off
   const url = new URLSearchParams(location.search);
   const urlOwned = { viewMode: 'shot', language: 'lang', hudLayout: 'hud' }; // explicit URL params win
   Object.keys(saved).forEach((k) => {

@@ -89,7 +89,7 @@ const cut = (x, w) => x.b === w;
     },
     draw(c, x) {
       const d = when(x), b = x.b, k = cam.dist; glow();
-      const g = x.ease('ground', b === 4 ? 1 : 0, 2.6), solar = 1 - g, jd = PH.jdOf(NEXT) + d, C = drawComet(d, k, x);
+      const g = x.ease('ground', b === 4 ? 1 : 0, 2.6), solar = 1 - g, jd = PH.jdOf(NEXT) + d, C = drawComet(d, k, x); O.audio.level = C.a * (1 - 0.6 * g);
       if (solar > 0.02) {
         line(PATH, [0.62, 0.80, 1.0], 1.2, 0.30 * solar);
         const pts = [], eN = Eof(d), e0 = b < 2 ? Eof(days()) : eN - 0.55; for (let i = 0; i <= 160; i++) { const e = lerp(e0, eN, i / 160); pts.push(wrap(H.a * (Math.cos(e) - H.e), H.a * Math.sqrt(1 - H.e * H.e) * Math.sin(e))); } line(pts, [0.75, 0.9, 1.0], 2.2, 0.8 * solar, { fade: 1.2 });
@@ -247,6 +247,7 @@ const cut = (x, w) => x.b === w;
     },
     draw(c, x) {
       const b = x.b, t = time(x), s = PH.sunAt(t), k = cam.dist; stateBodies();
+      O.audio.sun = b < 3 ? 1 : 0; O.audio.sunRate = Math.pow(s.M / (s.R * s.R) * Math.sqrt(5772 / s.T), 0.3);      // a swelling star rings lower: ν ∝ M / (R² √T). The power 0.3 keeps the giant within hearing
       if (b === 0) { sunBall([0, 0, 0], 1, 0.66); glow(); corona([0, 0, 0], 2.6, [1.0, 0.70, 0.36], 0.55 * S.sunGlow); return; }
       if (b === 1) {                                                                                          // the Earth under a brighter Sun: more and more of its water goes up as steam
         const f = smooth((x.u - 0.08) / 0.75), L = v3.mul(v3.norm([0.9, 0.35, 0.75]), 60);
@@ -319,7 +320,7 @@ const cut = (x, w) => x.b === w;
       return { eye, target: at0, up: UP, fov: 46 * D, dist: d * z, near: 0.3, far: 6000 };
     },
     draw(c, x) {
-      const s = reach(x), front = s + 4; glow();
+      const s = reach(x), front = s + 4; glow(); O.audio.level = clamp(s / sOf(1.35e10 * YR), 0, 1);
       line(seg([-14, 0, 0], [front + 420, 0, 0], 220), [1.0, 0.82, 0.55], 1.5, 0.34, { alpha: (f) => Math.exp(-Math.abs(-14 + f * (front + 434) - s) / 120) });
       const run = PH.mod(x.t * 0.9, 1);                                                                       // light on its way to us
       for (let i = -2; i < 7; i++) { const q = s + 60 - (i + run) * 22; if (q > -12) line(seg([q, 0, 0], [q + 7, 0, 0], 8), [1.0, 0.9, 0.7], 2.4, 0.9, { alpha: (f) => (1 - f) ** 1.5 }); }

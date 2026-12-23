@@ -6,26 +6,24 @@
 <script src="../sound.js"></script>
 <script>
 const P = [0.2408, 0.6152, 1, 1.881, 11.86, 29.46, 84, 164.8], TAU = Math.PI * 2, TR = [1.51, 2.42, 4.05, 6.10, 9.21, 12.35, 18.77];
-const RUNS = {
-  vortex: [64, (t) => ({ shot: 'vortex', phases: P.map((p, i) => (i * 0.8 + TAU * t * 0.3 / p) % TAU), cueN: t < 1 ? 0 : t < 30 ? 1 : 2, cue: t < 30 ? 'open' : 'turn' })],
-  comet: [60, (t) => ({ shot: 'comet', cueN: t < 1 ? 0 : 1, cue: 'open' })],
-  bh: [46, () => ({ shot: 'bh' })],
-  galaxy: [40, () => ({ shot: 'galaxy' })],
-  trappist: [30, (t, m) => ({ shot: 'trappist', notes: TR.flatMap((p, i) => { const n = Math.floor((t * TAU / p * 0.55 + i * 2.1) / TAU), hit = m[i] !== undefined && n !== m[i]; m[i] = n; return hit ? [[880 * TR[0] / p, (i - 3) / 4.5, 0.55 + i * 0.09]] : []; }) })],
-  kilonova: [32, (t) => ({ shot: 'kilonova', chirp: t < 22 ? 0.02 + t / 22 : 0, boom: t >= 22 ? 1 : 0 })],
-  pulsar: [24, (t) => ({ shot: 'pulsar', tick: [1.4, 11, 30, 716][Math.min(Math.floor(t / 6), 3)] })],
-  ton618: [20, () => ({ shot: 'ton618' })],
-  symphony: [30, (t) => ({ shot: 'symphony', tick: 1.25, chirp: t < 22 ? 0.03 + t / 22 * 0.9 : 0, boom: t >= 22 ? 1 : 0 })],
-};
+/* ?only=name,name renders only those; ?group=music|space|both picks a family */
+const ph = (t) => P.map((p, i) => (i * 0.8 + TAU * t * 0.3 / p) % TAU), M = { space: false }, Z = { music: false }, story = (t) => ({ cueN: t < 1 ? 0 : 1, cue: 'open' });
+const MUSIC = Object.fromEntries([['vortex', 50], ['side', 42], ['galaxy', 50], ['bh', 46], ['helio', 40], ['sizes', 40], ['comet', 44], ['polestar', 42], ['tonight', 40], ['sundeath', 50], ['trappist', 40]].map(([k, n]) => ['m_' + k, [n, (t) => ({ shot: k, ...M, ...story(t) })]]));
+const SPACE = Object.fromEntries([...OLX_SOUND.BODY.map((b, i) => ['z_' + b, [24, () => ({ shot: 'sizes', ...Z, planet: { i, pan: 0 } })]]), ...['galaxy', 'bh', 'ton618', 'fabric', 'trappist', 'tonight', 'samestars'].map((k) => ['z_' + k, [24, () => ({ shot: k, ...Z })]]),
+  ['z_threebody', [24, (t) => ({ shot: 'threebody', ...Z, bodies: [0, 1, 2].map((i) => [Math.sin(t * (0.5 + i * 0.3) + i), 10 + 9 * Math.sin(t * (0.9 + 0.2 * i)), 3]) })]], ['z_timemachine', [26, (t) => ({ shot: 'timemachine', ...Z, level: t / 26 })]], ['z_sundeath', [24, (t) => ({ shot: 'sundeath', ...Z, sunRate: Math.max(0.2, 1 - t / 22) })]], ['z_comet', [24, (t) => ({ shot: 'comet', ...Z, level: t / 24 })]], ['z_helio', [24, () => ({ shot: 'helio', ...Z })]],
+  ['z_kilonova', [34, (t) => ({ shot: 'kilonova', ...Z, chirp: t < 18 ? 0.02 + t / 18.4 : 0, boom: t >= 18 ? 1 : 0 })]], ['z_pulsar', [24, (t) => ({ shot: 'pulsar', ...Z, tick: [1.4, 11, 30, 716][Math.min(Math.floor(t / 6), 3)] })]],
+  ['z_bells', [30, (t, m) => ({ shot: 'trappist', ...Z, notes: TR.flatMap((p, i) => { const n = Math.floor((t * TAU / p * 0.55 + i * 2.1) / TAU), hit = m[i] !== undefined && n !== m[i]; m[i] = n; return hit ? [[880 * TR[0] / p, (i - 3) / 4.5, 0.55 + i * 0.09]] : []; }) })]]]);
+const BOTH = { b_nothing: [20, () => ({ shot: 'vortex', live: false, music: false, space: false })], b_vortex: [40, (t) => ({ shot: 'vortex', phases: ph(t), planet: { i: 5, pan: 0.3 }, ...story(t) })], b_kilonova: [30, (t) => ({ shot: 'kilonova', chirp: t < 18 ? 0.02 + t / 18.4 : 0, boom: t >= 18 ? 1 : 0 })], b_symphony: [30, (t) => ({ shot: 'symphony', tick: 1.25, chirp: t < 22 ? 0.03 + t / 22 * 0.9 : 0, boom: t >= 22 ? 1 : 0 })] };
+const url = new URLSearchParams(location.search), ALL = { ...MUSIC, ...SPACE, ...BOTH }, only = (url.get('only') || '').split(',').filter(Boolean), g0 = url.get('group'), RUNS = only.length ? Object.fromEntries(only.map((k) => [k, ALL[k]])) : g0 ? { music: MUSIC, space: SPACE, both: BOTH }[g0] : ALL;
 function fft(re, im) { const n = re.length; for (let i = 1, j = 0; i < n; i++) { let b = n >> 1; for (; j & b; b >>= 1) j ^= b; j ^= b; if (i < j) { [re[i], re[j]] = [re[j], re[i]]; [im[i], im[j]] = [im[j], im[i]]; } }
   for (let l = 2; l <= n; l <<= 1) { const a = -TAU / l; for (let i = 0; i < n; i += l) for (let k = 0; k < l / 2; k++) { const c = Math.cos(a * k), s = Math.sin(a * k), x = re[i + k + l / 2] * c - im[i + k + l / 2] * s, y = re[i + k + l / 2] * s + im[i + k + l / 2] * c; re[i + k + l / 2] = re[i + k] - x; im[i + k + l / 2] = im[i + k] - y; re[i + k] += x; im[i + k] += y; } } }
 const dB = (v) => 20 * Math.log10(Math.max(v, 1e-6));
 /* every plucked note against the pitch it was asked for, by the strongest repeat in the wave */
 async function tuning() {
   const out = [], sr = 48000;
-  for (const [who, oct] of [['oud', 2], ['qanun', 4], ['ney', 4]]) for (const m of ['rast', 'hijaz', 'bayati']) for (const d of [0, 1, 2, 4, 6]) {
+  for (const [who, oct] of [['oud', 2], ['qanun', 4], ['ney', 4], ['kaman', 4], ['choir', 4], ['bass', 1]]) for (const m of ['rast', 'hijaz', 'bayati']) for (const d of [0, 1, 2, 4, 6]) {
     const C = new OfflineAudioContext(1, sr * 1.3, sr), A = OLX_SOUND.create(C, C.createGain()); const g = C.createGain(); A.tap(g); g.connect(C.destination); A.prepare(); A.step({ shot: 'trappist', fade: 1, live: false });
-    const f = 73.4 * oct * Math.pow(2, OLX_SOUND.degree(m, d) / 12); A[who](f, 0.05, 0.8, who === 'ney' ? 1.2 : 0); const x = (await C.startRendering()).getChannelData(0), at = Math.round(sr * 0.45), N = 12000, T = sr / f;
+    const f = 73.4 * oct * Math.pow(2, OLX_SOUND.degree(m, d) / 12); A[who](f, 0.05, 0.8, /ney|kaman|choir/.test(who) ? 1.2 : 0); const x = (await C.startRendering()).getChannelData(0), at = Math.round(sr * 0.45), N = 12000, T = sr / f;
     const cor = (L) => { let a = 0, e = 0, h = 0; const q = Math.floor(L), r = L - q; for (let i = 0; i < N; i++) { const y = x[at + i + q] * (1 - r) + x[at + i + q + 1] * r; a += x[at + i] * y; e += x[at + i] ** 2; h += y * y; } return a / Math.sqrt(e * h || 1); };
     const k = 8; let best = 0, bl = T * k; for (let L = T * k * 0.985; L < T * k * 1.015; L += 0.05) { const v = cor(L); if (v > best) { best = v; bl = L; } } out.push({ who, m, d, cents: +(1200 * Math.log2(T * k / bl)).toFixed(1), clear: +best.toFixed(2) });
   }
@@ -36,17 +34,17 @@ function wav(buf) { const n = buf.length, v = new DataView(new ArrayBuffer(44 + 
   for (let i = 0; i < n; i++) for (let c = 0; c < 2; c++) v.setInt16(44 + i * 4 + c * 2, Math.max(-1, Math.min(1, buf.getChannelData(c)[i])) * 32767, true); return new Blob([v.buffer], { type: 'audio/wav' }); }
 async function run(name) {
   const [len, f] = RUNS[name], C = new OfflineAudioContext(2, len * 32000, 32000), g = C.createGain(); g.gain.value = 0.7 * 0.75; g.connect(C.destination);
-  const A = OLX_SOUND.create(C, g); A.prepare(); const mem = {}, base = { fade: 1, live: true, tick: 0, chirp: 0, boom: 0, cueN: 0 }, step = (t) => A.step({ ...base, ...f(t, mem) });
-  step(0); for (let t = 0.0625; t < len; t += 0.0625) C.suspend(t).then(() => { step(C.currentTime); C.resume(); });
-  const buf = await C.startRendering(), L = buf.getChannelData(0), R = buf.getChannelData(1), sr = C.sampleRate; let peak = 0; const rms = []; let jump = 0;
+  const A = OLX_SOUND.create(C, g, { light: url.has('light') }); A.prepare(); const mem = {}, base = { fade: 1, live: true, tick: 0, chirp: 0, boom: 0, cueN: 0 }, step = (t) => A.step({ ...base, ...f(t, mem) });
+  step(0); let cut = 0, cutN = 0; for (let t = 0.0625; t < len; t += 0.0625) C.suspend(t).then(() => { step(C.currentTime); if (C.currentTime > 2) { cut = Math.min(cut, A.lim.reduction); cutN += A.lim.reduction < -3 ? 1 : 0; } C.resume(); });
+  const t0 = performance.now(), buf = await C.startRendering(), took = performance.now() - t0, L = buf.getChannelData(0), R = buf.getChannelData(1), sr = C.sampleRate; let peak = 0; const rms = []; let jump = 0;
   for (let i = 0; i < L.length; i++) { peak = Math.max(peak, Math.abs(L[i]), Math.abs(R[i])); }
   for (let s = 2; s < len; s++) { let e = 0; for (let i = s * sr - sr; i < s * sr; i++) e += (L[i] * L[i] + R[i] * R[i]) / 2; rms.push(dB(Math.sqrt(e / sr))); }
   const W = 1000, H = 118, cv = document.createElement('canvas'), x = cv.getContext('2d'); cv.width = W; cv.height = H; const im = x.createImageData(W, H), N = 4096;
   for (let c = 0; c < W; c++) { const at = Math.floor(c / W * (L.length - N)), re = new Float32Array(N), ii = new Float32Array(N); for (let i = 0; i < N; i++) re[i] = (L[at + i] + R[at + i]) / 2 * (0.5 - 0.5 * Math.cos(TAU * i / N)); fft(re, ii);
     for (let y = 0; y < H; y++) { const hz = 25 * Math.pow(400, 1 - y / H), k = Math.min(Math.round(hz / sr * N), N / 2), v = Math.max(0, Math.min(1, (dB(Math.hypot(re[k], ii[k]) / N * 4) + 92) / 76)), o = (y * W + c) * 4; im.data[o] = 255 * v * v; im.data[o + 1] = 235 * Math.pow(v, 1.4); im.data[o + 2] = 90 * v + 165 * Math.sqrt(v) * v; im.data[o + 3] = 255; } }
-  x.putImageData(im, 0, 0); const s = document.createElement('section'), r = { name, peak: +dB(peak).toFixed(1), loudest: +Math.max(...rms).toFixed(1), quietest: +Math.min(...rms).toFixed(1), broken: L.some((v) => !Number.isFinite(v)) };
+  x.putImageData(im, 0, 0); const s = document.createElement('section'), r = { name, peak: +dB(peak).toFixed(1), loudest: +Math.max(...rms).toFixed(1), quietest: +Math.min(...rms).toFixed(1), broken: L.some((v) => !Number.isFinite(v)), load: +(took / len / 10).toFixed(1), limiter: +cut.toFixed(1), limited: Math.round(cutN / len / 16 * 100), phone: (() => { let a = 0, b = 0, e = 0; const k = 1 - Math.exp(-TAU * 300 / sr); for (let i = 0; i < L.length; i++) { a += k * (L[i] - a); const h = L[i] - a; b += k * (h - b); e += (h - b) ** 2; } return +dB(Math.sqrt(e / L.length)).toFixed(1); })() };
   s.innerHTML = `<b>${name}</b>, peak ${r.peak} dBFS, loudest second ${r.loudest}, quietest ${r.quietest}`; s.append(cv); const au = document.createElement('audio'); au.controls = true; au.src = URL.createObjectURL(window.files[name] = wav(buf)); s.append(au); document.body.append(s); return r;
 }
-window.files = {}; window.tuned = tuning();
-window.results = Promise.all(Object.keys(RUNS).map(run)).then((r) => { console.log(JSON.stringify(r)); document.title = 'done'; return r; });
+window.files = {}; window.tuned = url.has('tune') || !location.search ? tuning() : Promise.resolve([]);
+window.results = (async () => { const out = []; for (const k of Object.keys(RUNS)) out.push(await run(k)); return out; })().then((r) => { console.log(JSON.stringify(r)); document.title = 'done'; return r; });
 </script>

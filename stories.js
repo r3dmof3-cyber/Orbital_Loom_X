@@ -152,6 +152,8 @@
 
   const audio = { tick: 0, chirp: 0, boom: 0, notes: [] };
   const ping = (hz, pan, vol) => { if (audio.notes.length < 6) audio.notes.push([hz, pan, vol]); };
+  /* what a story tells the sound besides its events: the body in view (0…7 the planets, 8 the Sun), how loud and how high the Sun rings, … */
+  const still = () => { audio.planet = -1; audio.sun = 1; audio.sunRate = 1; audio.level = undefined; audio.bodies = null; }; still();
   let facts = [];
   const st = { id: '', t: 0 };
   let ST0 = +(new URLSearchParams(location.search).get('st') || 0);   // ?st=seconds starts a story part-way in
@@ -291,6 +293,7 @@
     let far = 0, minD = 1e9; tb.vmax = 0;
     tb.p.forEach((p, i) => { far = Math.max(far, Math.hypot(p[0], p[1])); tb.vmax = Math.max(tb.vmax, Math.hypot(tb.v[i][0], tb.v[i][1])); for (let j = i + 1; j < 3; j++) minD = Math.min(minD, Math.hypot(p[0] - tb.p[j][0], p[1] - tb.p[j][1])); });
     if (far > 52) tb.out += c.dt;
+    audio.bodies = tb.p.map((p, i) => [p[0] / 30, Math.hypot(tb.v[i][0], tb.v[i][1]), tb.m[i]]);
     if (tb.out > 2.5 || tb.t > 60) tbInit();
     fabL = FAB_L;
     setMasses(tb.p.map((p, i) => [p[0], p[1], tb.m[i] * 14, 2.6]));
@@ -356,6 +359,7 @@
     // close-up framing for the planet in focus
     const f = clamp(szT / SZ_STEP, 0, 7), i0 = Math.floor(f), i1 = Math.min(i0 + 1, 7);
     let u = f - i0; u = clamp((u - 0.45) / 0.55, 0, 1); u = u * u * (3 - 2 * u);
+    audio.planet = szT > SZ_PLAN + 1 ? 8 : SZ[Math.min(7, Math.round(f))][0];
     let fx = lerp(SZX[i0], SZX[i1], u), fr = Math.exp(lerp(Math.log(SZ[i0][1]), Math.log(SZ[i1][1]), u));
     const fe = Math.exp(lerp(Math.log(SZB[i0].ext), Math.log(SZB[i1].ext), u));
     let dist = Math.max(fr * 4.6, fe * 2.9);
@@ -919,6 +923,7 @@
     const ch = clamp(Math.floor(OD.t / LEN), 0, plan.length - 1), u = clamp(OD.t / LEN - ch, 0, 1), C = plan[ch];
     if (ch < plan.length - 1 && OD.t > (ch + 1) * LEN - 0.55 && OD.cutCh !== ch && !OD.endDip) { if (E.dip(() => {})) OD.cutCh = ch; }
     if (ch !== OD.ch || S.language !== OD.lang) { if (ch !== OD.ch) { C.basis = null; C.fit = 0; st.snap = 2; } OD.ch = ch; OD.lang = S.language; odNarrate(C); }
+    audio.planet = C.k === 'star' ? 8 : C.k !== 'world' ? -1 : C.w.giant ? (C.w.rings ? 5 : C.w.hotJ ? 4 : 7) : C.w.locked ? 0 : C.w.inHZ ? 3 : 1;      // an invented world borrows the voice of the nearest thing we know
     if (C.k === 'star') odStarScene(c, C, u);
     else if (C.k === 'world') odWorldScene(c, C, u);
     else odSystemScene(c, C, u, C.k === 'finale');
@@ -951,7 +956,7 @@
     if (st.id === id) return;
     if (LEAVE[st.id]) LEAVE[st.id]();
     if (DEFS[st.id] && DEFS[st.id].leave) DEFS[st.id].leave();
-    st.id = id; st.t = ST0; st.snap = ST0 > 0 ? 3 : 0; ST0 = 0; st.dip = false; audio.tick = 0; audio.chirp = 0; audio.cue = ''; facts = [];
+    st.id = id; st.t = ST0; st.snap = ST0 > 0 ? 3 : 0; ST0 = 0; st.dip = false; audio.tick = 0; audio.chirp = 0; audio.cue = ''; still(); facts = [];
     X0.id = id; X0.eased = {}; X0.cut = true; X0.beat = -1; cam.lensSnap = true;
     if (DEFS[id] && DEFS[id].enter) DEFS[id].enter();
   }
@@ -989,7 +994,7 @@
       gl.depthMask(true); gl.disable(gl.DEPTH_TEST); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE);
     },
     seek(t) { st.t = t; st.snap = 2; st.seekN = (st.seekN || 0) + 1; st.dip = false; X0.beat = -1; if (DEFS[st.id] && DEFS[st.id].seek) DEFS[st.id].seek(t); },   // jump to a moment of the current story
-    idle() { if (st.id) { if (LEAVE[st.id]) LEAVE[st.id](); if (DEFS[st.id] && DEFS[st.id].leave) DEFS[st.id].leave(); st.id = ''; used = 0; audio.tick = 0; audio.chirp = 0; factsKey = ''; } },
+    idle() { if (st.id) { if (LEAVE[st.id]) LEAVE[st.id](); if (DEFS[st.id] && DEFS[st.id].leave) DEFS[st.id].leave(); st.id = ''; used = 0; audio.tick = 0; audio.chirp = 0; still(); factsKey = ''; } },
     get caption() {
       const d = DEFS[st.id]; if (!d) return CAP.cur;
       const b = moment(d, st.t).b, w = say(d, b); return { id: st.id, v: b + w.ar, ar: [d.q[0], plain(w.ar)], en: [d.q[1], plain(w.en)] };

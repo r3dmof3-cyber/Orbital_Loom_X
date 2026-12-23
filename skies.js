@@ -111,6 +111,7 @@ O.add('skies', {
     return { eye: [Math.cos(p) * Math.cos(a) * d, Math.sin(p) * d, Math.cos(p) * Math.sin(a) * d], target: [0, 0, 0], up: UP, fov: 40 * D, dist: d, near: 0.1, far: 9000 };
   },
   draw(c, x) {
+    O.audio.planet = [2, 3, 1, 7][x.b];
     const w = SCENE[x.b], tall = E.isPortrait(); cutAt(x, CUT); if (x.b < 3) cutAt(x, BEAT);
     if (!down(x)) {
       const to = v3.norm(cam.eye), right = v3.norm(v3.cross(UP, to)), a = 0.95 + 0.10 * x.s, L = v3.norm(v3.add(v3.add(v3.mul(to, Math.cos(a)), v3.mul(right, Math.sin(a))), v3.mul(UP, 0.15))), t = (E.PLANETS[w.type].obl || 0) * D, axis = v3.norm([Math.sin(t), Math.cos(t), 0]), a1 = v3.norm(v3.cross(axis, [0, 0, 1])), a2 = v3.cross(axis, a1);

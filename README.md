@@ -14,7 +14,7 @@ A live wallpaper for Windows that also runs in any browser and on your phone: th
 
 **[Live demo](https://r3dmof3-cyber.github.io/Orbital_Loom_X/)** &nbsp;·&nbsp; **[Download for Lively](https://github.com/r3dmof3-cyber/Orbital_Loom_X/raw/main/release/Orbital_Loom_X_Galactic_Voyage.zip)** &nbsp;·&nbsp; **[The maths](MATH.md)**
 
-<sub>v4.1 · WebGL2 · up to 4K · no external libraries · MIT</sub>
+<sub>v4.2 · WebGL2 · up to 4K · no external libraries · MIT</sub>
 
 </div>
 
@@ -41,6 +41,13 @@ A live wallpaper for Windows that also runs in any browser and on your phone: th
 - **للنشر:** كل قصة تُحفظ فيديو عمودياً 9:16 أو أفقياً 16:9 مع الصوت، أو صورة. ولكل قصة رابط خاص يفتحها مباشرة.
 
 <img src="docs/screenshots/stories-desktop.jpg" alt="القصص على الكمبيوتر" width="100%">
+
+## الجديد في الإصدار 4.2
+
+- **اختر ما تسمعه:** الموسيقى مع أصوات الكون، أو الموسيقى وحدها، أو أصوات الكواكب والمجرات وحدها، أو الصمت. الخيار في زر الصوت وفي الإعدادات، ويُحفظ لزيارتك القادمة، وتحته يظهر ما تسمعه الآن.
+- **موسيقى أغنى وأكثر تنوعاً:** عشرة ألحان على ستة إيقاعات (السماعي الثقيل والدارج، والدور الهندي، والأقصاق، والنواخت، والمصمودي الكبير)، ومعها تقاسيم حرة. انضمت الكمنجات والكورال والباص والرق إلى العود والقانون والناي، ويتغير التوزيع في كل مرة، وتنتقل الخانة إلى مقام قريب كما في الموشحات.
+- **لكل كوكب صوته،** مأخوذ من قياس أو قانون حقيقي: اهتزاز الشمس مسرّعاً 42 ألف مرة، وصفير البرق حول الأرض، وعواصف المشتري الراديوية، ونغمات زحل المنزلقة، وريح المريخ المكتومة. وللمجرة والثقوب السوداء والمذنب والنجوم المندمجة أصواتها أيضاً. الفضاء نفسه صامت، وهذه ترجمة لما يحدث فيه.
+- **الكوكب الذي تسمعه** عليه علامة صغيرة بجانب اسمه، وصوته يأتي من جهته على الشاشة. اضغط على أي كوكب لتسمعه هو.
 
 ## الجديد في الإصدار 4.1
 
@@ -164,7 +171,7 @@ A live wallpaper for Windows that also runs in any browser and on your phone: th
 - **الرسم بنطاق إضاءة عالٍ (HDR)،** مع توهج متعدد المستويات وتحويل ألوان AgX الذي يحفظ الألوان الساطعة من الاحتراق إلى الأبيض.
 - **الأغلفة الجوية** تشتت الضوء بتشتت رايلي للجزيئات وتشتت مي للغبار، فيزرقّ هواء الأرض ويحمرّ غروبها.
 - **السماوات** تُجمع من تشتت رايلي والغبار وامتصاص الأوزون والميثان على طول خط النظر، في جدول صغير يُعاد حسابه كل إطار.
-- **الصوت** يُولَّد لحظياً دون ملفات. نغمة النجمين المندمجين ترتفع حسب قانون النسبية العامة: التردد يتناسب مع الزمن المتبقي مرفوعاً إلى ‎−3/8.
+- **الصوت** يُولَّد لحظياً دون ملفات، موسيقى وأصوات كواكب. نغمة النجمين المندمجين ترتفع حسب قانون النسبية العامة: التردد يتناسب مع الزمن المتبقي مرفوعاً إلى ‎−3/8.
 - **لا شيء يوقف العرض:** العوالم المولّدة وخرائط الطقس تظهر فوراً بنسخة صغيرة ثم تكتمل أسطراً قليلة في كل إطار، وبرامج الرسم تُبنى بالتوازي على الأجهزة التي تدعم ذلك.
 - **رحلة لا تتكرر** تعتمد مولّداً عشوائياً قابلاً للتكرار: الرقم نفسه يبني النظام نفسه دائماً.
 
@@ -248,6 +255,13 @@ Each story is a question, answered in under a minute: a live figure at the top, 
 - **Computer:** the **Stories** button in the corner. Arrow keys to move, `Space` to pause, `G` for all stories, `Esc` to go back.
 - **Sharing:** save any story as an upright 9:16 or wide 16:9 video with sound, or as a picture. Every story has a link of its own.
 
+### What's new in 4.2
+
+- **Choose what you hear:** music with the sounds of space, music alone, planets and galaxies alone, or silence. The choice is on the sound button and in the settings, it is remembered, and a line under it tells you what is playing.
+- **Richer, more varied music:** ten tunes over six rhythms (samai thaqil and darij, dawr hindi, aqsaq, nawakht, masmudi kabir), and free taqsims. Bowed strings, a wordless choir, a plucked bass and a riqq join the oud, qanun and ney. The scoring changes every time, and the khana modulates to a neighbouring maqam as it does in a muwashshah.
+- **Every planet has a voice,** drawn from a measurement or a law: the Sun's real oscillation 42,000 times faster, the whistlers that lightning sends round the Earth, Jupiter's radio storms, Saturn's gliding tones, the muffled wind of Mars. The galaxy, the black holes, the comet and the merging stars have theirs too. Space itself is silent; these are translations of what happens in it.
+- **The planet you are hearing** has a small mark beside its name, and is heard from its side of the screen. Click any planet to hear that one.
+
 ### What's new in 4.1
 
 - **Music in the manner of the Andalusian muwashshah,** with melodies written for this project. Each scene has its maqam (Nahawand, Rast, Bayati, Hijaz, Kurd, Saba or Ajam) with the quarter tones where they belong, played by oud, qanun and ney over a samai thaqil or samai darij. The black holes get a taqsim, free of any beat. All of it is synthesised as it plays, with no audio files.
@@ -297,6 +311,8 @@ The trails are analytic: every point is computed on the GPU straight from the or
 ### Sources
 
 The figures told in the stories come from published work: the blue Martian sunset ([Blue Moons and Martian Sunsets](https://profiles.wustl.edu/en/publications/blue-moons-and-martian-sunsets/)), the light on the surface of Venus ([Science 234, 1379, 1986](https://ui.adsabs.harvard.edu/abs/1986Sci...234.1379P/abstract)), the Sun's future ([Schröder & Smith 2008](https://arxiv.org/abs/0801.4031)), the Milky Way and Andromeda ([Sawala et al.](https://arxiv.org/abs/2408.00064)), the stars around Sagittarius A\* ([Gillessen et al.](https://arxiv.org/abs/1611.09144)) and the most distant known galaxy ([MoM-z14](https://arxiv.org/abs/2505.11263)).
+
+For the sounds of space: the Sun's oscillations ([NASA](https://science.nasa.gov/svs/sounds-of-the-sun/), [Stanford SoSH](https://solar-center.stanford.edu/sosh)), whistlers at [Jupiter](https://www.osti.gov/biblio/6093480) and [Neptune](https://ntrs.nasa.gov/citations/19910002329), [Saturn's radio emissions](https://phys.org/news5418.html), the [soundscape of Mars](https://doi.org/10.1038/s41586-022-04679-0) and the [singing comet 67P](https://www.jpl.nasa.gov/news/rosettas-singing-comet). The rhythms were checked against [MaqamWorld](https://www.maqamworld.com/en/iqaa.php).
 
 ### Acknowledgements
 
@@ -351,7 +367,7 @@ physics.js              orbits, stars, precession and skies, with no drawing in 
 stories.js              the cosmic stories and the Endless Odyssey generator
 shorts.js, films.js     the question-and-answer stories
 skies.js                sunsets on four worlds
-sound.js                the score, synthesised as it plays
+sound.js                the music and the sounds of space, synthesised as they play
 player.js, player.css   the story player (browser build)
 settings.js             on-screen settings panel (browser build)
 web.js                  toolbar: eye and sound, plus export and fullscreen in the browser

@@ -48,39 +48,81 @@
   window.addEventListener('pointermove', wake, { passive: true }); window.addEventListener('pointerdown', wake, { passive: true });
 
   /* ───────── sound: made by sound.js as it plays, no audio files ───────── */
-  const A = { ctx: null, on: false, vol: 0.7 };
+  /* 0 the music with the sounds of space, 1 the music, 2 the sounds of space, 3 silent */
+  const MODES = [['الموسيقى مع أصوات الكون', 'Music and space'], ['الموسيقى فقط', 'Music only'], ['أصوات الكواكب والمجرات فقط', 'Planets and galaxies only'], ['صامت', 'Silent']];
+  const A = { ctx: null, on: false, vol: 0.7, mode: 3, last: 0, MODES };
   function initAudio() {
     const C = new (window.AudioContext || window.webkitAudioContext)();
     A.ctx = C; A.master = C.createGain(); A.master.gain.value = 0; A.out = C.createGain(); A.master.connect(A.out); A.out.connect(C.destination);
     A.rec = C.createMediaStreamDestination(); A.master.connect(A.rec);
-    A.score = window.OLX_SOUND.create(C, A.master); audioTick(); setInterval(audioTick, 60);
+    A.score = window.OLX_SOUND.create(C, A.master, { light: E.PHONE }); audioTick(); setInterval(audioTick, 60);
   }
+  /* the planet being heard: the one the visitor follows, or each planet in view in turn, placed where it is on the screen */
+  let turnI = 0, turnAt = -1e9, marked = -1;
+  function planetInTurn(s, story) {
+    if (story && shotId() !== 'vortexmyth') return s.planet >= 0 ? { i: s.planet, pan: 0 } : null;
+    const w = E.view()[0], see = E.onScreen().map((q) => ({ i: q.i, p: E.project(E.cam.vp, q.pos) })).filter((q) => q.p && q.p.x > 0 && q.p.x < w), f = E.followed(), t = A.ctx.currentTime;
+    if (f >= 0) { turnI = f; turnAt = t; } else if (t - turnAt > 14 || (see.length && !see.some((q) => q.i === turnI))) { let n = turnI; for (let k = 1; k <= 8; k++) { n = (turnI + k) % 8; if (!see.length || see.some((q) => q.i === n)) break; } turnI = n; turnAt = t; }
+    const q = see.find((v) => v.i === turnI); return { i: turnI, pan: q ? Math.max(-0.8, Math.min(0.8, (q.p.x / w - 0.5) * 1.6)) : 0 };
+  }
+  function mark(i) { if (i === marked) return; const at = (k) => k >= 0 && k < 8 && E.planetLabel(k); if (at(marked)) at(marked).classList.remove('heard'); if (at(i)) at(i).classList.add('heard'); marked = i; }
   function audioTick() {
     if (!A.ctx || A.ctx.state !== 'running') return;
-    const s = (window.OLX_STORIES && window.OLX_STORIES.audio) || {}, story = !!E.SHOTS[E.shot()].story, live = A.on && !E.sim.paused;
+    const s = (window.OLX_STORIES && window.OLX_STORIES.audio) || {}, story = !!E.SHOTS[E.shot()].story, live = A.on && !E.sim.paused, planet = planetInTurn(s, story), space = A.mode !== 1;
+    mark(live && space && !story && planet ? planet.i : -1);
     A.master.gain.setTargetAtTime(live ? A.vol * 0.75 : 0, A.ctx.currentTime, live ? 0.25 : 0.12);
-    A.score.step({ shot: shotId(), fade: E.fade(), live, tick: story ? s.tick : 0, chirp: story ? s.chirp : 0, boom: s.boom || 0, cueN: s.cueN || 0, cue: s.cue, notes: s.notes, phases: story && shotId() !== 'tonight' && shotId() !== 'vortexmyth' ? null : E.sim.phases });
+    A.score.step({ shot: shotId(), fade: E.fade(), live, music: A.mode !== 2, space, planet, sun: story ? s.sun : 1, sunRate: story ? s.sunRate : 1, level: story ? s.level : undefined, bodies: story ? s.bodies : null, tick: story ? s.tick : 0, chirp: story ? s.chirp : 0, boom: s.boom || 0, cueN: s.cueN || 0, cue: s.cue, notes: s.notes, phases: story && shotId() !== 'tonight' && shotId() !== 'vortexmyth' ? null : E.sim.phases });
   }
   /* a video always carries its sound; if the visitor had it off, it is recorded without being heard */
   function hush(on) {
     if (on) { A.was = A.on; toggleSound(true); if (A.out) A.out.gain.value = A.was ? 1 : 0; } else if (A.was !== undefined) { toggleSound(A.was); if (A.out) setTimeout(() => { A.out.gain.value = 1; }, 700); A.was = undefined; }
   }
-  const sndBtn = tbtn('mute', 'الصوت · Sound (M)', toggleSound);
-  function toggleSound(force) {
-    A.on = typeof force === 'boolean' ? force : !A.on;
-    if (A.on && !A.ctx) { try { initAudio(); } catch (e) { A.on = false; toast('الصوت غير مدعوم · Audio not supported'); return; } }
-    if (A.ctx && A.ctx.state === 'suspended') A.ctx.resume();
-    setIcon(sndBtn, A.on ? 'sound' : 'mute'); sndBtn.classList.toggle('on', A.on);
-    if (typeof force !== 'boolean') toast(A.on ? 'الصوت يعمل · Sound on' : 'الصوت متوقف · Sound off');
+  const sndBtn = tbtn('mute', 'الصوت · Sound', () => openSound()); sndBtn.setAttribute('aria-haspopup', 'menu'); sndBtn.setAttribute('aria-expanded', 'false');
+  /* browsers let a page make sound only after the visitor has touched it: a remembered choice waits for that */
+  const allowed = () => DESK || !navigator.userActivation || navigator.userActivation.hasBeenActive;
+  function wakeSound() {
+    if (!A.on || !allowed()) return;
+    if (!A.ctx) { try { initAudio(); } catch (e) { A.on = false; toast('الصوت غير مدعوم · Audio not supported'); return; } }
+    if (A.ctx.state === 'suspended' && !(document.hidden && !DESK)) A.ctx.resume();
   }
+  function applySound(m) { A.on = m !== 3; if (m !== 3) A.last = m; A.mode = m; wakeSound(); setIcon(sndBtn, A.on ? 'sound' : 'mute'); sndBtn.classList.toggle('on', A.on); drawMenu(); window.dispatchEvent(new Event('olx:sound')); }
+  /* a choice made by hand is remembered; one made for a recording is not */
+  function setSound(m) { if (window.OLX_SETTINGS) window.OLX_SETTINGS.set('soundMode', m); else applySound(m); }
+  function toggleSound(force) {
+    const on = typeof force === 'boolean' ? force : !A.on, m = on ? (A.on ? A.mode : A.last) : 3;
+    if (typeof force === 'boolean') { applySound(m); return; }
+    setSound(m); toast(MODES[m].join(' · '));
+  }
+  /* the four choices, and what is playing now */
+  const menu = mk('div'); menu.id = 'snd'; menu.setAttribute('role', 'menu'); menu.setAttribute('aria-label', 'الصوت · Sound'); menu.hidden = true; document.body.appendChild(menu);
+  const words = (a) => (E.lang() === 1 ? a[1] : a[0]), nowText = () => { const n = A.on && A.ctx && A.score ? A.score.now() : {}; return [n.music, n.space].filter((v, i) => v && (i ? A.mode !== 1 : A.mode !== 2)).map(words); };
+  let nowT = 0;
+  function drawMenu() {
+    if (menu.hidden) return; menu.dir = E.lang() === 1 ? 'ltr' : 'rtl';
+    const say = nowText(), key = [A.mode, E.lang(), ...say].join('|'); if (menu._k === key) return; menu._k = key; const held = document.activeElement && menu.contains(document.activeElement); menu.textContent = '';
+    MODES.forEach((m, i) => { const b = mk('button'); b.type = 'button'; b.setAttribute('role', 'menuitemradio'); b.setAttribute('aria-checked', String(A.mode === i)); b.textContent = words(m); b.addEventListener('click', (e) => { e.stopPropagation(); setSound(i); }); menu.appendChild(b); });
+    if (say.length) { const p = mk('p'); say.forEach((v) => { const s = mk('span'); s.textContent = v; p.appendChild(s); }); menu.appendChild(p); }
+    if (held) menu.children[A.mode].focus();
+  }
+  function openSound(open) {
+    open = open === undefined ? menu.hidden : open; if (menu.hidden === !open) return; menu.hidden = !open; menu._k = ''; sndBtn.setAttribute('aria-expanded', String(open)); clearInterval(nowT); if (!open) return;
+    drawMenu(); nowT = setInterval(drawMenu, 700); const r = sndBtn.getBoundingClientRect(), w = menu.offsetWidth, W = document.documentElement.clientWidth;
+    menu.style.top = r.bottom + 8 + 'px'; menu.style.left = Math.max(10, Math.min(r.left + r.width / 2 - w / 2, W - w - 10)) + 'px'; menu.children[A.mode].focus({ preventScroll: true });
+  }
+  window.addEventListener('pointerdown', (e) => { if (!menu.hidden && !menu.contains(e.target) && !sndBtn.contains(e.target)) openSound(false); }, true);
+  menu.addEventListener('keydown', (e) => {
+    const list = [...menu.querySelectorAll('button')], i = list.indexOf(document.activeElement); e.stopPropagation();
+    if (e.key === 'Escape') { openSound(false); sndBtn.focus(); } else if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); list[(i + (e.key === 'ArrowDown' ? 1 : 3)) % 4].focus(); }
+  });
   // the settings panel's volume slider arrives through the property listener
   const prevListener = window.livelyPropertyListener;
   window.livelyPropertyListener = function (name, val) {
     const on = val === true || val === 'true' || val === 'True' || val === 1 || val === '1';
-    if (name === 'volume') { A.vol = Math.max(0, Math.min(1, Number(val) / 100)); return; }
-    if (name === 'sound') { if (on !== A.on) toggleSound(on); return; }
-    if (name === 'showTools') { tools.style.display = on ? '' : 'none'; return; }
-    prevListener(name, val);
+    prevListener(name, val);                                        // the settings panel remembers every value, these too
+    if (name === 'volume') A.vol = Math.max(0, Math.min(1, Number(val) / 100));
+    else if (name === 'soundMode') applySound(Math.max(0, Math.min(3, Number(val) | 0)));
+    else if (name === 'sound') { if (on !== A.on) toggleSound(on); }          // the switch of versions before 4.2
+    else if (name === 'showTools') { tools.style.display = on ? '' : 'none'; if (!on) openSound(false); }
   };
 
   /* ───────── export: PNG snapshot or a narrated-by-captions video ───────── */
@@ -270,9 +312,11 @@
   if (url.has('clean')) { clean = Math.max(0, Math.min(2, +url.get('clean'))) - 1; cycleClean(); }
   if (url.has('export') && CAN_EXPORT) openExport(true);
   // a wallpaper host may start the audio context suspended until the first input: resume it then
-  const resume = () => { if (A.ctx && A.ctx.state === 'suspended') A.ctx.resume(); };
+  const resume = () => { if (!A.ctx || A.ctx.state === 'suspended') wakeSound(); };
+  // the choices this browser remembers arrived before these controls existed
+  if (window.OLX_SETTINGS) ['volume', 'soundMode', 'showTools'].forEach((k) => window.livelyPropertyListener(k, window.OLX_SETTINGS.get(k)));
   // no music from a page that is out of sight
   document.addEventListener('visibilitychange', () => { if (!A.ctx || DESK) return; if (document.hidden) A.ctx.suspend(); else if (A.on) A.ctx.resume(); });
-  window.addEventListener('pointerdown', resume, { passive: true }); window.addEventListener('keydown', resume);
-  window.OLX_WEB = { audio: A, toggleSound, openExport, still, film, canFilm: CAN_EXPORT && !!MIME, canSave: CAN_EXPORT };
+  ['pointerdown', 'pointerup', 'keydown'].forEach((k) => window.addEventListener(k, resume, { passive: true }));
+  window.OLX_WEB = { audio: A, toggleSound, setSound, nowText, openExport, still, film, canFilm: CAN_EXPORT && !!MIME, canSave: CAN_EXPORT };
 })();

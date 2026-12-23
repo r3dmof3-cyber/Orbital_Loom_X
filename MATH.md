@@ -195,7 +195,15 @@ M = a³ / P²        (a in astronomical units, P in years, M in Suns)
 - **Plucked strings.** The oud and the qanun follow Karplus and Strong (1983). A burst of noise runs round a delay of one period `T = rate / f`,
   through a two-point average that wears away the high notes first. The average delays by a fraction of a sample, and an all-pass filter
   makes up the rest of `T`, which keeps every note within 3 cents of its pitch (measured in `tools/test_sound.html`).
-
+- **The Sun.** Its sound waves have the frequencies `ν ≈ 135.1 (n + l/2 + 1.45) − 1.5 l(l+1)` microhertz, strongest near 3,090. Thirty-seven
+  of them are added up and played 42,000 times faster, which puts them near 130 Hz. As a star swells they fall as `M / (R² √T)`; the story
+  uses that ratio to the power 0.3, so that the giant can still be heard.
+- **A whistler.** Lightning sends out every frequency at once, and plasma delays the low ones: `t = D / √f` (Eckersley). `D` is 60 s·√Hz for the
+  Earth here and 26,000 for Neptune, as Voyager 2 measured; Neptune's is lowered about ninefold in pitch and shortened to nine seconds.
+- **Interstellar plasma.** It rings at `f = 8980 √n` Hz for `n` electrons per cubic centimetre: 0.055 to 0.11 gives 2.1 to 3.0 kHz, played as it is.
+- **Gas round a black hole.** At speed `β` and angle `φ` its pitch is multiplied by `D = 1 / (γ (1 − β cos φ))` and it is louder as it comes toward us.
+- **After a merger.** The heavy atoms just made decay at a rate falling as `t^(−1.3)`, heard as clicks.
+- **What is ours.** Winds, storms and the voices of Saturn and Uranus follow the character of the recordings, not their data. Loudness is always a choice.
 - **An orbit's note.** A planet of period `P` has the frequency `1/P`. It is raised by whole octaves until it can be heard, then moved to
   the nearest note of the scale. For TRAPPIST-1 nothing is moved: `f = 880 Hz · P_b / P`, and the notes agree because the periods are close to simple ratios.
 - **An inspiral.** Two stars losing energy to gravitational waves sound as `f ∝ (T − t)^(−3/8)`, with the loudness growing as `f^(2/3)`.

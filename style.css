@@ -356,6 +356,18 @@ body.story .legend, body.story #wave { display: none; }
   transition: opacity .25s, color .25s, background .25s;
 }
 .tbtn svg { width: 56%; height: 56%; }
+.lbl.planet.heard .n::after { content: ''; display: inline-block; width: .82em; height: .82em; margin-inline-start: .4em; vertical-align: -.08em; background: currentColor; opacity: .85; -webkit-mask: var(--wave) center / contain no-repeat; mask: var(--wave) center / contain no-repeat;
+  --wave: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.4' stroke-linecap='round'%3E%3Cpath d='M4 9.500v5M9 5.500v13M14 8v8M19 10.500v3'/%3E%3C/svg%3E"); }
+#snd { position: fixed; z-index: 45; width: min(292px, calc(100vw - 20px)); padding: 6px; border-radius: 12px; background: rgba(9, 14, 25, .96); border: 1px solid var(--glass-edge); color: #e9eef8; font-size: 14.5px; line-height: 1.5; }
+#snd[hidden] { display: none; }
+#snd button { all: unset; box-sizing: border-box; display: flex; align-items: center; gap: 10px; width: 100%; min-height: 42px; padding: 6px 12px; border-radius: 8px; cursor: pointer; }
+#snd button::before { content: ''; flex: none; width: 9px; height: 9px; border-radius: 50%; border: 1.5px solid rgba(230, 236, 250, .5); }
+#snd button[aria-checked='true'] { color: var(--accent); font-weight: 600; }
+#snd button[aria-checked='true']::before { background: var(--accent); border-color: var(--accent); }
+#snd button:hover, #snd button:focus-visible { background: rgba(255, 255, 255, .07); }
+#snd p { margin: 6px 12px 6px; padding-top: 9px; border-top: 1px solid rgba(214, 226, 250, .12); font-size: 12.5px; line-height: 1.65; color: #a9b6cc; }
+#snd p span { display: block; }
+body.exporting #snd { display: none; }
 .tbtn:hover, .tbtn:focus-visible, .tbtn.on { opacity: 1; color: var(--accent); background: rgba(10, 14, 24, .7); }
 body.clean1 .brand, body.clean1 .clock, body.clean1 .modes, body.clean1 .legend, body.clean1 .telemetry { opacity: 0 !important; pointer-events: none !important; }
 body.clean2 #hud, body.clean2 #labels { opacity: 0 !important; pointer-events: none !important; }

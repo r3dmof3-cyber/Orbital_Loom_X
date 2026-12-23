@@ -355,10 +355,16 @@ window.LIVELY_PROPS = {
   "value": true,
   "text": "أزرار العين والصوت على الشاشة / On-screen eye & sound buttons"
  },
- "sound": {
-  "type": "checkbox",
-  "value": false,
-  "text": "🔊 الصوت (محيطي لكل مشهد) / Sound (ambient, per scene)"
+ "soundMode": {
+  "type": "dropdown",
+  "value": 3,
+  "text": "🔊 الصوت / Sound",
+  "items": [
+   "الموسيقى مع أصوات الكون / Music and space",
+   "الموسيقى فقط / Music only",
+   "أصوات الكواكب والمجرات فقط / Planets and galaxies only",
+   "صامت / Silent"
+  ]
  },
  "volume": {
   "type": "slider",

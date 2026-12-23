@@ -26,6 +26,7 @@ const TXT = {
   pause: ['إيقاف مؤقت', 'Pause'], play: ['متابعة', 'Play'], next: ['التالي', 'Next'], chapter: ['الفصل', 'Chapter'], copied: ['نُسخ رابط القصة', 'Story link copied'], hint: ['اضغط للفصل التالي\nواسحب للأعلى لقصة أخرى', 'Tap for the next chapter\nSwipe up for another story'],
   hintWide: ['اسحب المشهد لتديره، واستخدم الأسهم للتنقل', 'Drag the scene to turn it, use the arrow keys to move on'], secs: ['ثانية', 'seconds'], fresh: ['رحلة جديدة كل مرة', 'a new journey every time'], free: ['المشهد الحر بلا قصص', 'The free view, without stories'],
   tall: ['فيديو عمودي 9:16', 'Upright video 9:16'], wideV: ['فيديو أفقي 16:9', 'Wide video 16:9'], pic: ['صورة لهذه اللحظة', 'Picture of this moment'], saveT: ['حفظ القصة', 'Save this story'], cancel: ['إلغاء', 'Cancel'],
+  soundT: ['ماذا تريد أن تسمع؟', 'What would you like to hear?'], done: ['تم', 'Done'],
   saveN: ['يُسجَّل الفيديو أثناء عرض القصة، فأبقِ الصفحة ظاهرة حتى تنتهي.', 'The video is recorded while the story plays, so keep this page visible until it ends.'], lang: ['Switch to English', 'التبديل إلى العربية'], stop: ['إيقاف وحفظ', 'Stop and save'], failed: ['لم يكتمل التسجيل. جرّب متصفح Chrome أو Edge على الكمبيوتر.', 'The recording did not finish. Try Chrome or Edge on a computer.'], savedV: ['حُفظ الفيديو في مجلد التنزيلات', 'Video saved to your downloads'], savedP: ['حُفظت الصورة في مجلد التنزيلات', 'Picture saved to your downloads'], by: ['برمجة يوسف أنور الكمالي', 'Developed by Y.A Al-Kmali'],
 };
 const T = (k) => L(TXT[k]);
@@ -59,11 +60,11 @@ function button(host, name, cls, fn, words) {
   const r = { b, name, words, set(ic, on) { b.innerHTML = icon(ic) + (words ? `<span>${T(name)}</span>` : ''); b.classList.toggle('on', !!on); r.ic = ic; r.on = on; b.setAttribute('aria-label', T(r.say || name)); if (!words) b.title = T(r.say || name); } };
   host.appendChild(b); buttons.push(r); return r;
 }
-const soundA = button(acts, 'sound', 'pl-ib only-wide', toggleSound), saveA = button(acts, 'save', 'pl-ib only-wide', openSave), shareA = button(acts, 'share', 'pl-ib only-wide', share), allA = button(acts, 'all', 'pl-ib only-wide', () => gallery(true));
+const soundA = button(acts, 'sound', 'pl-ib only-wide', openSound), saveA = button(acts, 'save', 'pl-ib only-wide', openSave), shareA = button(acts, 'share', 'pl-ib only-wide', share), allA = button(acts, 'all', 'pl-ib only-wide', () => gallery(true));
 const langA = mk('button', 'pl-ib'); langA.type = 'button'; langA.style.fontWeight = '650'; acts.appendChild(langA);
 langA.addEventListener('click', () => { const set = window.OLX_SETTINGS ? window.OLX_SETTINGS.set : window.livelyPropertyListener; set('language', en() ? 2 : 1); relabel(); layout(false); refill(); });
 const pauseA = button(acts, 'pause', 'pl-ib', () => hold(!P.paused)), closeA = button(acts, 'close', 'pl-ib', close);
-const soundB = button(rail, 'sound', '', toggleSound, true), saveB = button(rail, 'save', '', openSave, true), shareB = button(rail, 'share', '', share, true), allB = button(rail, 'all', '', () => gallery(true), true);
+const soundB = button(rail, 'sound', '', openSound, true), saveB = button(rail, 'save', '', openSave, true), shareB = button(rail, 'share', '', share, true), allB = button(rail, 'all', '', () => gallery(true), true);
 allB.name = 'stories';
 if (window.OLX_WEB && !window.OLX_WEB.canSave) [saveA, saveB].forEach((b) => { b.b.hidden = true; });
 let toastT = 0;
@@ -72,7 +73,8 @@ function toast(msg) { const e = q('.pl-toast'); e.textContent = msg; e.classList
 /* ───────── state ───────── */
 const P = { open: false, i: 0, b: -1, ready: false, hook: true, paused: false, prev: 0, wide: false, words: [], shown: 0, leaving: false, count: null, text: null, st: null, rec: false };
 const audio = () => (window.OLX_WEB && window.OLX_WEB.audio) || { on: false };
-function toggleSound() { if (!window.OLX_WEB) return; window.OLX_WEB.toggleSound(!audio().on); relabel(); }
+function toggleSound() { if (window.OLX_WEB) window.OLX_WEB.toggleSound(); }
+window.addEventListener('olx:sound', () => relabel());
 function relabel() {
   root.dir = en() ? 'ltr' : 'rtl'; root.setAttribute('aria-label', T('stories'));
   const on = audio().on; [soundA, soundB].forEach((b) => b.set(on ? 'sound' : 'mute', on)); [saveA, saveB].forEach((b) => b.set('save')); [shareA, shareB].forEach((b) => b.set('share')); [allA, allB].forEach((b) => b.set('all'));
@@ -240,10 +242,20 @@ async function share() {
   try { await navigator.clipboard.writeText(url); toast(T('copied')); } catch (e) { window.prompt(T('share'), url); }
 }
 let sheet = null, wasHeld = false;
-function closeSheet(resume) { if (!sheet || sheet.hidden) return; sheet.hidden = true; if (resume) hold(wasHeld); }
+function closeSheet(resume) { if (!sheet || sheet.hidden) return; sheet.hidden = true; clearInterval(nowT); if (resume && !sheet.classList.contains('light')) hold(wasHeld); }
+function makeSheet() { if (sheet) return; sheet = mk('div', 'pl-sheet'); sheet.setAttribute('role', 'dialog'); root.appendChild(sheet); sheet.addEventListener('click', (e) => { e.stopPropagation(); if (e.target === sheet) closeSheet(true); }); }
+/* what to hear. The story goes on meanwhile, so every choice is heard at once */
+let nowT = 0;
+function openSound() {
+  const W = window.OLX_WEB; if (!W) return; makeSheet(); sheet.classList.add('light'); sheet.innerHTML = ''; sheet.hidden = false; clearInterval(nowT);
+  const box = mk('div', 'bx', `<h3>${T('soundT')}</h3>`), group = mk('div'), now = mk('p', 'now'); group.setAttribute('role', 'radiogroup');
+  const row = W.audio.MODES.map((m, i) => { const b = mk('button', 'op pick'); b.type = 'button'; b.setAttribute('role', 'radio'); b.textContent = L(m); b.addEventListener('click', () => { W.setSound(i); mark(); }); group.appendChild(b); return b; });
+  const mark = () => { row.forEach((b, i) => b.setAttribute('aria-checked', String(W.audio.mode === i))); const say = W.nowText(); if (now._k !== say.join()) { now._k = say.join(); now.textContent = ''; say.forEach((v) => { const s = mk('span'); s.textContent = v; now.appendChild(s); }); } };
+  const c = mk('button', 'no', T('done')); c.type = 'button'; c.addEventListener('click', () => closeSheet()); box.append(group, now, c); sheet.appendChild(box); mark(); nowT = setInterval(mark, 700); if (!matchMedia('(pointer: coarse)').matches) row[W.audio.mode].focus();
+}
 function openSave() {
   if (!window.OLX_WEB || !window.OLX_WEB.canSave) return;
-  if (!sheet) { sheet = mk('div', 'pl-sheet'); sheet.setAttribute('role', 'dialog'); root.appendChild(sheet); sheet.addEventListener('click', (e) => { e.stopPropagation(); if (e.target === sheet) closeSheet(true); }); }
+  makeSheet(); sheet.classList.remove('light'); clearInterval(nowT);
   wasHeld = P.paused; hold(true); sheet.innerHTML = ''; sheet.hidden = false; const box = mk('div', 'bx', `<h3>${T('saveT')}</h3>`), row = (k, fn) => { const b = mk('button', 'op', T(k)); b.type = 'button'; b.addEventListener('click', () => { sheet.hidden = true; fn(); }); box.appendChild(b); };
   if (window.OLX_WEB.canFilm) { row('tall', () => film(9, 16)); row('wideV', () => film(16, 9)); }
   row('pic', still); if (window.OLX_WEB.canFilm) box.appendChild(mk('p', '', T('saveN'))); const c = mk('button', 'no', T('cancel')); c.type = 'button'; c.addEventListener('click', () => closeSheet(true)); box.appendChild(c); sheet.appendChild(box); box.querySelector('button').focus();

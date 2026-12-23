@@ -383,6 +383,7 @@ K.tools = { lazy, win, num, px, line, strip, seg, ring, drawLines, dot, drawDots
     draw(c, x) {
       const b = x.b, s = since(x), on = s < 0, front = Math.max(0, s) / PH.LIGHT_AU_S, k = cam.dist, sunA = x.ease('sun', on ? 1 : 0, on ? 1.6 : 14);
       gl.disable(gl.DEPTH_TEST); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE); stateGlow();
+      O.audio.sun = on || s < HIT[2] ? 1 : 0;                                              // the hum stops when the last light has reached the Earth
       const size = Math.max(k * 1.5, 3); use(pLight(), { uVP: cam.vp, uSize: size, uFront: Math.min(front, size * 2), uOn: on ? 1 : 0 }); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
       const days = Math.max(0, s) / 86400, pos = P0.map((p, i) => (on ? p : v3.add(p, v3.mul(VEL[i], Math.max(0, s - HIT[i]) / 86400))));
       const lit = PL.map((_, i) => (on || s < HIT[i] ? 1 : 0));
