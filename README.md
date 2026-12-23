@@ -6,15 +6,15 @@
 
 **الرحلة المجرية · Galactic Voyage**
 
-خلفية حية لويندوز تعمل أيضاً في المتصفح والهاتف: المجموعة الشمسية وهي تعبر درب التبانة، و19 قصة قصيرة عن الكون، كل واحدة تبدأ بسؤال وتجيب عنه بمشهد محسوب.
+خلفية حية لويندوز، تعمل أيضاً في المتصفح وعلى الهاتف. تعرض المجموعة الشمسية وهي تعبر درب التبانة، وتروي 19 قصة قصيرة عن الكون: كل قصة سؤال، وجوابه مشهد محسوب، ومعه موسيقى عربية وأصوات للكواكب والمجرات.
 
-A live wallpaper for Windows that also runs in any browser and on your phone: the Solar System crossing the Milky Way, and 19 short stories about space, each one a question answered by a computed scene.
+A live wallpaper for Windows that also runs in the browser and on a phone. It shows the Solar System crossing the Milky Way and tells 19 short stories about space, each a question answered by a computed scene, with Arabic music and a voice for every planet.
 
-**[العرض المباشر](https://r3dmof3-cyber.github.io/Orbital_Loom_X/)** &nbsp;·&nbsp; **[تحميل لـ Lively](https://github.com/r3dmof3-cyber/Orbital_Loom_X/raw/main/release/Orbital_Loom_X_Galactic_Voyage.zip)** &nbsp;·&nbsp; **[الرياضيات](MATH.md)**
+**[العرض المباشر](https://r3dmof3-cyber.github.io/Orbital_Loom_X/)** &nbsp;·&nbsp; **[تحميل آخر إصدار لـ Lively](https://github.com/r3dmof3-cyber/Orbital_Loom_X/releases/latest/download/Orbital_Loom_X_Galactic_Voyage.zip)** &nbsp;·&nbsp; **[الرياضيات](MATH.md)**
 
-**[Live demo](https://r3dmof3-cyber.github.io/Orbital_Loom_X/)** &nbsp;·&nbsp; **[Download for Lively](https://github.com/r3dmof3-cyber/Orbital_Loom_X/raw/main/release/Orbital_Loom_X_Galactic_Voyage.zip)** &nbsp;·&nbsp; **[The maths](MATH.md)**
+**[Live demo](https://r3dmof3-cyber.github.io/Orbital_Loom_X/)** &nbsp;·&nbsp; **[Download the latest version for Lively](https://github.com/r3dmof3-cyber/Orbital_Loom_X/releases/latest/download/Orbital_Loom_X_Galactic_Voyage.zip)** &nbsp;·&nbsp; **[The maths](MATH.md)**
 
-<sub>v4.2 · WebGL2 · up to 4K · no external libraries · MIT</sub>
+<sub>[v4.2](https://github.com/r3dmof3-cyber/Orbital_Loom_X/releases/latest) &nbsp;·&nbsp; WebGL2 &nbsp;·&nbsp; 4K &nbsp;·&nbsp; [MIT](LICENSE)</sub>
 
 </div>
 
@@ -24,17 +24,17 @@ A live wallpaper for Windows that also runs in any browser and on your phone: th
 
 ## عن المشروع
 
-الشمس لا تقف في مكانها. تدور حول مركز المجرة بسرعة 230 كم/ث تقريباً، وتصعد وتهبط عبر قرصها، والكواكب تتبعها. لو رسمنا مسار كل كوكب كما يُرى من المجرة لا من الشمس، لما رأينا دوائر، بل لوالب ممتدة. هذه اللوالب هي ما تعرضه الخلفية، محسوبة على كرت الشاشة في كل إطار.
+الشمس لا تقف في مكانها. تدور حول مركز المجرة بسرعة تقارب 230 كم/ث، وتصعد وتهبط عبر قرصها، والكواكب تمضي معها. لو رسمنا مسار كل كوكب كما تراه المجرة لا كما تراه الشمس، لتحولت الدوائر إلى لوالب ممتدة. هذه اللوالب هي أصل المشروع، ويحسبها كرت الشاشة من جديد في كل إطار.
 
-بدأ المشروع بهذا المشهد وحده، ثم كبر: ثقب أسود بانحناء ضوئي محسوب، وغلاف شمسي، ونسيج للزمكان، وأغلفة جوية تشتت الضوء بقوانينها الفيزيائية، ثم قصص تجيب عن أسئلة يسألها كل من ينظر إلى السماء.
+بدأتُ بهذا المشهد وحده، ثم كبر المشروع: ثقب أسود ينحني حوله الضوء، وغلاف الشمس وهو يشق ما بين النجوم، ونسيج الزمكان، وأغلفة جوية تشتت الضوء بقوانينها. وبعدها جاءت القصص، لأن المشهد الجميل يترك سؤالاً، والسؤال يستحق جواباً.
 
-كل ما تراه مرسوم بالكود، دون محرك ألعاب أو مكتبات خارجية، ونسخة Lively تعمل دون إنترنت. الصور الوحيدة التي يستخدمها المشهد هي خرائط الكواكب المبنية على بيانات ناسا، ويمكن إيقافها من الإعدادات لتعود الأسطح المرسومة برمجياً.
+كل ما تراه وتسمعه مكتوب بالكود، دون محرك ألعاب ولا مكتبات خارجية ولا ملفات صوتية، ونسخة Lively تعمل دون إنترنت. الصور الوحيدة في المشهد هي خرائط الكواكب المبنية على بيانات ناسا، ويمكنك إيقافها من الإعدادات لتظهر الأسطح المرسومة بالكود.
 
 ## القصص
 
 <img src="docs/screenshots/stories-phone.jpg" alt="خمس قصص على الهاتف: خرافة الدوامة، واختفاء الشمس، ونجم الشمال، وغروب المريخ، ومصدر الذهب" width="100%">
 
-كل قصة سؤال، وجوابه في أقل من دقيقة: رقم حي في الأعلى، ومشهد تستطيع تحريكه بإصبعك وهو يُحكى، وشرح قصير في الأسفل. على الهاتف تملأ الشاشة عمودياً، وعلى الكمبيوتر تتحول إلى عرض سينمائي.
+كل قصة سؤال، وجوابه في دقيقة تقريباً: رقم حي يتغير مع المشهد، ومشهد تديره بإصبعك وهو يُحكى، وشرح قصير. على الهاتف تملأ القصة الشاشة عمودياً، وعلى الكمبيوتر تتحول إلى عرض سينمائي.
 
 - **على الهاتف:** المس الشاشة للفصل التالي، واسحب لأعلى للقصة التالية، واضغط مطولاً لإيقافها وإخفاء النص، واسحب جانبياً لتدوير المشهد.
 - **على الكمبيوتر:** زر **القصص** في زاوية الشاشة. الأسهم للتنقل، و`Space` للإيقاف، و`G` لكل القصص، و`Esc` للعودة.
@@ -42,29 +42,29 @@ A live wallpaper for Windows that also runs in any browser and on your phone: th
 
 <img src="docs/screenshots/stories-desktop.jpg" alt="القصص على الكمبيوتر" width="100%">
 
-## الجديد في الإصدار 4.2
+## الصوت
 
-- **اختر ما تسمعه:** الموسيقى مع أصوات الكون، أو الموسيقى وحدها، أو أصوات الكواكب والمجرات وحدها، أو الصمت. الخيار في زر الصوت وفي الإعدادات، ويُحفظ لزيارتك القادمة، وتحته يظهر ما تسمعه الآن.
-- **موسيقى أغنى وأكثر تنوعاً:** عشرة ألحان على ستة إيقاعات (السماعي الثقيل والدارج، والدور الهندي، والأقصاق، والنواخت، والمصمودي الكبير)، ومعها تقاسيم حرة. انضمت الكمنجات والكورال والباص والرق إلى العود والقانون والناي، ويتغير التوزيع في كل مرة، وتنتقل الخانة إلى مقام قريب كما في الموشحات.
-- **لكل كوكب صوته،** مأخوذ من قياس أو قانون حقيقي: اهتزاز الشمس مسرّعاً 42 ألف مرة، وصفير البرق حول الأرض، وعواصف المشتري الراديوية، ونغمات زحل المنزلقة، وريح المريخ المكتومة. وللمجرة والثقوب السوداء والمذنب والنجوم المندمجة أصواتها أيضاً. الفضاء نفسه صامت، وهذه ترجمة لما يحدث فيه.
-- **الكوكب الذي تسمعه** عليه علامة صغيرة بجانب اسمه، وصوته يأتي من جهته على الشاشة. اضغط على أي كوكب لتسمعه هو.
+<img src="docs/screenshots/sound.jpg" alt="خيارات الصوت الأربعة على الكمبيوتر والهاتف" width="100%">
 
-## الجديد في الإصدار 4.1
+يبدأ الصوت متوقفاً. ومن زر الصوت أو من الإعدادات تختار واحداً من أربعة: الموسيقى مع أصوات الكون، أو الموسيقى فقط، أو أصوات الكواكب والمجرات فقط، أو صامت.
 
-- **موسيقى على طريقة الموشحات الأندلسية،** ألحانها مكتوبة لهذا المشروع. لكل مشهد مقام: نهاوند، وراست، وبياتي، وحجاز، وكرد، وصبا، وعجم، بأرباع التون في مواضعها. يعزفها عود وقانون وناي مع إيقاع السماعي الثقيل أو الدارج، وللثقوب السوداء تقاسيم حرة دون إيقاع. كلها تُولَّد لحظياً دون ملفات صوتية.
-- **لا نص يتأخر عن مشهده.** أسماء المشهد السابق كانت تبقى ربع ثانية أو أكثر فوق المشهد التالي، والآن تختفي معه تماماً.
-- **على الهاتف:** لا تعلق القصة بعد مكالمة أو إشعار، ولا تبقى متوقفة بعد إغلاق نافذة الحفظ، وتبقى الشاشة مضاءة أثناء العرض، ويتوقف الصوت حين تغادر الصفحة.
-- **أسرع:** الفتح الأول على هاتف ضعيف في نصف الوقت تقريباً، والتنقل بين القصص بتقطيع أقل بكثير.
+**الموسيقى** على طريقة الموشحات الأندلسية، بعشرة ألحان مكتوبة لهذا المشروع، على ستة إيقاعات: السماعي الثقيل، والسماعي الدارج، والدور الهندي، والأقصاق، والنواخت، والمصمودي الكبير. لكل مشهد مقامه بأرباع التون في مواضعها، وتنتقل الخانة إلى مقام قريب ثم تعود. يؤديها عود وقانون وناي وكمنجات وكورال، مع الباص والدربكة والرق، ويتبدل التوزيع من مقطوعة إلى أخرى. وللثقوب السوداء تقاسيم حرة دون إيقاع.
 
-## الجديد في الإصدار 4.0
+**أصوات الكواكب.** الفضاء صامت، فلا صوت ينتقل في فراغه. ما تسمعه هنا ترجمة: موجات وذبذبات رصدتها المراصد والمركبات، أو قوانين نعرفها، نُقلت إلى ما تسمعه الأذن.
 
-- **عشر قصص جديدة بالسؤال والجواب،** و«سماوات العوالم» أُعيد بناؤها من الصفر، ومشغّل للقصص على الهاتف والكمبيوتر.
-- **غروب محسوب لا مرسوم.** يُتبع ضوء الشمس عبر هواء كل كوكب في كل إطار، فيخرج غروب الأرض برتقالياً وغروب المريخ أزرق حول الشمس من المعادلات نفسها.
-- **إضاءة مريحة للعين.** خفّ وهج الشمس الافتراضي كثيراً وظهر سطحها بدل البياض، وله شريط مستقل في الإعدادات: «وهج الشمس».
-- **نجوم حقيقية.** 81 نجماً من ألمع نجوم السماء صارت في أماكنها وألوانها الصحيحة، ويمكنك أن تجد الجبار وبنات نعش والصليب الجنوبي.
-- **صوت جديد بالكامل.** جرس كلما أكمل كوكب دورته، بنغمة من زمن دورته. ونغمات كواكب ترابيست-1 السبعة هي نسب أزمنتها الحقيقية دون تعديل. الصوت متوقف حتى تشغّله.
-- **دقة أعلى.** مواقع الكواكب اليوم، ومدار مذنب هالي، ومدارات النجوم حول الرامي A\*، وميل محور الأرض، كلها محسوبة ومقارنة بقيم منشورة في `tools/test_physics.mjs`.
-- واجهة أوضح: نصوص أسهل قراءة، وقائمة مشاهد لا تتداخل مع غيرها، وتصميم هاتف جديد.
+| الجرم | من أين جاء صوته |
+|---|---|
+| الشمس | ذبذباتها الحقيقية، أسرع 42 ألف مرة |
+| عطارد | الرياح الشمسية على مجاله المغناطيسي الصغير |
+| الزهرة | ريح بطيئة ثقيلة تحت ضغط يعادل 92 ضعف ضغط الأرض |
+| الأرض | موجات البرق والشفق الراديوية، ومنها الصفير الهابط الذي يرسله البرق حول الكوكب |
+| المريخ | ريح رقيقة يكتمها هواء من ثاني أكسيد الكربون |
+| المشتري | عواصفه الراديوية وصفير برقه |
+| زحل | نغمات منزلقة على مثال ما التقطته كاسيني |
+| أورانوس | نبض مجال مغناطيسي مائل |
+| نبتون | رياح أسرع من الصوت، وصفير طويل كالذي قاسته فوياجر 2 |
+
+وللثقب الأسود غازه الدائر، وللنجمين المندمجين نغمتهما الصاعدة، وللمذنب ما يشبه غناء المذنب 67P. الكوكب الذي تسمعه تظهر بجانب اسمه علامة صغيرة، وإن ضغطت على كوكب آخر سمعته هو.
 
 ## رحلة لا تتكرر
 
@@ -122,10 +122,12 @@ A live wallpaper for Windows that also runs in any browser and on your phone: th
 **خلفية Lively (الطريقة المقترحة)**
 
 1. ثبّت [Lively Wallpaper](https://apps.microsoft.com/detail/9ntm2qc6qws7) من متجر مايكروسوفت أو من [صفحة إصداراته](https://github.com/lively-community/lively/releases). البرنامج مجاني.
-2. حمّل [Orbital_Loom_X_Galactic_Voyage.zip](https://github.com/r3dmof3-cyber/Orbital_Loom_X/raw/main/release/Orbital_Loom_X_Galactic_Voyage.zip) دون فك الضغط.
+2. حمّل [Orbital_Loom_X_Galactic_Voyage.zip](https://github.com/r3dmof3-cyber/Orbital_Loom_X/releases/latest/download/Orbital_Loom_X_Galactic_Voyage.zip)، ولا تفك ضغطه. الرابط يعطيك آخر إصدار دائماً، وتجد الإصدارات كلها في [صفحة الإصدارات](https://github.com/r3dmof3-cyber/Orbital_Loom_X/releases).
 3. في Lively اضغط **Add Wallpaper** ثم **Choose a file** واختر الملف، أو اسحبه إلى نافذة البرنامج.
 4. اضغط الخلفية لتطبيقها. الخيارات كلها في **⋯ ← Customize**.
-5. ليعمل الماوس داخل الخلفية: **Settings ← Wallpaper ← Wallpaper Input ← Mouse**.
+5. ليعمل الماوس داخل الخلفية: **Settings → Wallpaper → Wallpaper Input → Mouse**.
+
+**للتحديث من إصدار سابق:** احذف النسخة القديمة من مكتبة Lively أولاً، ثم أضف الملف الجديد. النسختان تحملان الاسم نفسه، ورقم الإصدار مكتوب في أول وصف الخلفية.
 
 **برابط مباشر داخل Lively.** الصق `https://r3dmof3-cyber.github.io/Orbital_Loom_X/` في خانة **Enter URL**. هذه الطريقة تحتاج إنترنت، وتُضبط الخيارات فيها من زر ⚙ على الشاشة. ولأن Lively لا يقرأ الوصف واسم المطور من الروابط، اكتبهما في نافذة الإضافة إن أردت: `Orbital Loom X — Galactic Voyage` و`Y.A Al-Kmali`.
 
@@ -154,12 +156,13 @@ A live wallpaper for Windows that also runs in any browser and on your phone: th
 | `Space` | إيقاف الزمن واستئنافه |
 | `H` · `L` | إخفاء الواجهة · إخفاء الأسماء |
 | `V` | زر العين: الواجهة كاملة، ثم الشرح وحده، ثم المشهد وحده |
-| `M` | الصوت |
+| `M` | تشغيل الصوت وإيقافه |
 | `S` · `E` · `F` | الإعدادات · التصدير · ملء الشاشة (في المتصفح) |
 
 ## الأداء
 
 - **الأداء التلقائي** مفعّل افتراضياً: يخفض دقة الرسم قليلاً إذا ثقل العرض، ويرفعها حين تتوفر القدرة.
+- تجد وهج الشمس أهدأ أو أقوى مما تحب؟ له شريط مستقل في الإعدادات: **وهج الشمس**.
 - على جهاز أضعف: خفّض **دقة الرسم** إلى 60–75%، واختر جودة المجرة **اقتصادي**، وحد الإطارات **30**.
 - نسخة Lively تبدأ بحد 30 إطاراً لأنها تعمل طوال اليوم، ويمكن رفعه من Customize.
 - Lively يوقف الخلفية تلقائياً أثناء الألعاب والبرامج بملء الشاشة.
@@ -171,13 +174,22 @@ A live wallpaper for Windows that also runs in any browser and on your phone: th
 - **الرسم بنطاق إضاءة عالٍ (HDR)،** مع توهج متعدد المستويات وتحويل ألوان AgX الذي يحفظ الألوان الساطعة من الاحتراق إلى الأبيض.
 - **الأغلفة الجوية** تشتت الضوء بتشتت رايلي للجزيئات وتشتت مي للغبار، فيزرقّ هواء الأرض ويحمرّ غروبها.
 - **السماوات** تُجمع من تشتت رايلي والغبار وامتصاص الأوزون والميثان على طول خط النظر، في جدول صغير يُعاد حسابه كل إطار.
-- **الصوت** يُولَّد لحظياً دون ملفات، موسيقى وأصوات كواكب. نغمة النجمين المندمجين ترتفع حسب قانون النسبية العامة: التردد يتناسب مع الزمن المتبقي مرفوعاً إلى ‎−3/8.
+- **الغروب محسوب:** يُتبع ضوء الشمس عبر هواء كل كوكب، فيخرج غروب الأرض برتقالياً وغروب المريخ أزرق حول الشمس من المعادلات نفسها.
+- **السماء حقيقية:** 81 نجماً من ألمع النجوم في أماكنها وألوانها، فتجد الجبار وبنات نعش والصليب الجنوبي. ومواقع الكواكب الليلة، ومدار مذنب هالي، والنجوم حول الرامي A\*، وترنّح محور الأرض، كلها مقارنة بقيم منشورة في `tools/test_physics.mjs`.
+- **الصوت** يُولَّد لحظة تشغيله، والأوتار محسوبة بطريقة Karplus–Strong. نغمة النجمين المندمجين ترتفع كما تقول النسبية العامة: التردد يتناسب مع الزمن المتبقي مرفوعاً إلى ‎−3/8.
 - **لا شيء يوقف العرض:** العوالم المولّدة وخرائط الطقس تظهر فوراً بنسخة صغيرة ثم تكتمل أسطراً قليلة في كل إطار، وبرامج الرسم تُبنى بالتوازي على الأجهزة التي تدعم ذلك.
 - **رحلة لا تتكرر** تعتمد مولّداً عشوائياً قابلاً للتكرار: الرقم نفسه يبني النظام نفسه دائماً.
 
-الرياضيات كاملة، من معادلة اللولب إلى الإسقاط والإضاءة، في [MATH.md](MATH.md).
+الرياضيات كاملة، من معادلة اللولب إلى الإضاءة والصوت، في [MATH.md](MATH.md). والأبحاث التي أخذت منها أرقام القصص والأصوات في قسم [Sources](#sources).
 
 > **ملاحظة علمية:** المسافات والأحجام والأزمنة في المشهد الرئيسي مضغوطة فنياً لتتسع لمشهد واحد، ويمكن اختيار نسب كبلر الحقيقية من الإعدادات. القيم الحقيقية: سرعة الشمس نحو 230 كم/ث، والسنة المجرية نحو 230 مليون سنة، وميل مستوى الكواكب عن قرص المجرة نحو 60°.
+
+## الإصدارات
+
+- **[4.2](https://github.com/r3dmof3-cyber/Orbital_Loom_X/releases/tag/v4.2):** أربعة خيارات للصوت، وموسيقى أغنى، وصوت لكل كوكب ومجرة.
+- **[4.1](https://github.com/r3dmof3-cyber/Orbital_Loom_X/releases/tag/v4.1):** موسيقى على طريقة الموشحات، وتنقل أنعم بين القصص، وفتح أسرع على الهاتف.
+- **[4.0](https://github.com/r3dmof3-cyber/Orbital_Loom_X/releases/tag/v4.0):** عشر قصص جديدة ومشغّل للقصص، وغروب محسوب، وإضاءة مريحة للعين.
+- **[ما قبلها](https://github.com/r3dmof3-cyber/Orbital_Loom_X/releases).**
 
 ## شكر وتقدير
 
@@ -241,43 +253,41 @@ A live wallpaper for Windows that also runs in any browser and on your phone: th
 
 ### About
 
-The Sun is not standing still. It circles the galactic centre at about 230 km/s and bobs up and down through the disc, and the planets come along. Draw each planet's path as the galaxy sees it rather than the Sun, and the circles turn into long helices. Those helices are what this wallpaper shows, computed on the GPU every frame.
+The Sun does not stand still. It circles the centre of the galaxy at about 230 km/s, rising and falling through the disc, and the planets travel with it. Draw each planet's path as the galaxy sees it, not as the Sun does, and the circles open into long helices. Those helices are where this project began, and the graphics card computes them afresh for every frame.
 
-It started as that one scene and grew: a black hole with ray-marched lensing, the heliosphere, a spacetime fabric, atmospheres that scatter light physically, and then stories that answer the questions people ask when they look up.
+I started with that one scene, and it grew: a black hole that bends light around it, the Sun's bubble pushing through interstellar space, the fabric of spacetime, atmospheres that scatter light by their own laws. The stories came last, because a good view leaves you with a question and the question deserves an answer.
 
-Everything is drawn in code, with no game engine and no external libraries, and the Lively build runs offline. The only images the scene uses are the NASA-based planet maps, and switching them off in the settings brings back the procedural surfaces.
+Everything you see and hear is written in code, with no game engine, no external libraries and no audio files, and the Lively build runs offline. The only images in the scene are the planet maps based on NASA data; switch them off in the settings and the coded surfaces return.
 
 ### Stories
 
-Each story is a question, answered in under a minute: a live figure at the top, a scene you can turn with your finger while it is being told, and a short text below. On a phone they fill the screen upright; on a computer they become a cinema view.
+Each story is a question, answered in about a minute: a live figure that follows the scene, a view you can turn while it is being told, and a short text. On a phone a story fills the screen upright; on a computer it becomes a cinema view.
 
 - **Phone:** tap for the next chapter, swipe up for the next story, hold to pause and hide the text, drag sideways to turn the scene.
 - **Computer:** the **Stories** button in the corner. Arrow keys to move, `Space` to pause, `G` for all stories, `Esc` to go back.
 - **Sharing:** save any story as an upright 9:16 or wide 16:9 video with sound, or as a picture. Every story has a link of its own.
 
-### What's new in 4.2
+### Sound
 
-- **Choose what you hear:** music with the sounds of space, music alone, planets and galaxies alone, or silence. The choice is on the sound button and in the settings, it is remembered, and a line under it tells you what is playing.
-- **Richer, more varied music:** ten tunes over six rhythms (samai thaqil and darij, dawr hindi, aqsaq, nawakht, masmudi kabir), and free taqsims. Bowed strings, a wordless choir, a plucked bass and a riqq join the oud, qanun and ney. The scoring changes every time, and the khana modulates to a neighbouring maqam as it does in a muwashshah.
-- **Every planet has a voice,** drawn from a measurement or a law: the Sun's real oscillation 42,000 times faster, the whistlers that lightning sends round the Earth, Jupiter's radio storms, Saturn's gliding tones, the muffled wind of Mars. The galaxy, the black holes, the comet and the merging stars have theirs too. Space itself is silent; these are translations of what happens in it.
-- **The planet you are hearing** has a small mark beside its name, and is heard from its side of the screen. Click any planet to hear that one.
+Sound is off to begin with. The sound button and the settings give you four choices: music with the sounds of space, music only, planets and galaxies only, or silent.
 
-### What's new in 4.1
+**The music** is in the manner of the Andalusian muwashshah: ten tunes written for this project, over six rhythms (samai thaqil, samai darij, dawr hindi, aqsaq, nawakht and masmudi kabir). Every scene has its maqam, with the quarter tones where they belong, and the khana moves to a neighbouring maqam and comes back. Oud, qanun, ney, bowed strings and a wordless choir play it over bass, darbuka and riqq, and the scoring changes from one piece to the next. The black holes get a free taqsim, with no beat.
 
-- **Music in the manner of the Andalusian muwashshah,** with melodies written for this project. Each scene has its maqam (Nahawand, Rast, Bayati, Hijaz, Kurd, Saba or Ajam) with the quarter tones where they belong, played by oud, qanun and ney over a samai thaqil or samai darij. The black holes get a taqsim, free of any beat. All of it is synthesised as it plays, with no audio files.
-- **No text outstays its scene.** Names from one scene used to linger a quarter of a second or more over the next. They now leave with it.
-- **On a phone:** a story no longer stops responding after a call or a notification, nor stays paused after the save sheet is closed. The screen stays lit while a story plays, and the sound stops when you leave the page.
-- **Faster:** the first visit on a slow phone opens in about half the time, and moving between stories stutters far less.
+**The planets.** Space is silent; there is nothing in it to carry a sound. What you hear is a translation: waves and oscillations that observatories and spacecraft have recorded, or laws we know, moved to where the ear can follow them.
 
-### What's new in 4.0
+| Body | Where its sound comes from |
+|---|---|
+| Sun | its real oscillations, 42,000 times faster |
+| Mercury | the solar wind on a small magnetic field |
+| Venus | a slow, heavy wind under 92 times the Earth's pressure |
+| Earth | radio waves of lightning and aurora, among them the falling whistle that lightning sends round the planet |
+| Mars | a thin wind, muffled by carbon dioxide |
+| Jupiter | its radio storms, and the whistlers of its lightning |
+| Saturn | gliding tones, after what Cassini picked up |
+| Uranus | the pulse of a tilted magnetic field |
+| Neptune | winds faster than sound, and a long whistle like the ones Voyager 2 measured |
 
-- **Ten new question-and-answer stories,** an older one rebuilt from scratch, and a story player for phones and computers.
-- **Sunsets that are computed, not painted.** Sunlight is followed through the air of each planet every frame, and the same equations give an orange sunset on the Earth and a blue glow around the Sun on Mars.
-- **Easier on the eyes.** The default glare of the Sun is much lower and its surface is visible instead of a white blur. It has its own slider, *Sun glow*.
-- **Real stars.** 81 of the brightest stars are in their true places and colours, so Orion, the Big Dipper and the Southern Cross are there to be found.
-- **New sound.** A bell whenever a planet completes an orbit, pitched by its period. The seven notes of TRAPPIST-1 are the true ratios of its planets' years, with nothing adjusted. Sound stays off until you turn it on.
-- **More exact.** Today's planet positions, the orbit of Halley's Comet, the stars around Sagittarius A\* and the wobble of the Earth's axis are computed and checked against published values in `tools/test_physics.mjs`.
-- A clearer interface: more readable text, a scene list that no longer runs under other panels, and a new phone layout.
+The black hole has its circling gas, the merging stars their rising note, and the comet something like the song of 67P. A small mark appears beside the name of the planet you are hearing; click another to hear that one.
 
 ### Endless Odyssey
 
@@ -289,30 +299,41 @@ Each run builds a star system from scratch. The star's mass sets its luminosity,
 ### Install
 
 1. Install [Lively Wallpaper](https://apps.microsoft.com/detail/9ntm2qc6qws7) (free) from the Microsoft Store or [GitHub](https://github.com/lively-community/lively/releases).
-2. Download [Orbital_Loom_X_Galactic_Voyage.zip](https://github.com/r3dmof3-cyber/Orbital_Loom_X/raw/main/release/Orbital_Loom_X_Galactic_Voyage.zip). Don't extract it.
+2. Download [Orbital_Loom_X_Galactic_Voyage.zip](https://github.com/r3dmof3-cyber/Orbital_Loom_X/releases/latest/download/Orbital_Loom_X_Galactic_Voyage.zip) and leave it zipped. This link always gives the newest version; every version is on the [releases page](https://github.com/r3dmof3-cyber/Orbital_Loom_X/releases).
 3. In Lively, click **Add Wallpaper → Choose a file**, or drop the ZIP on the window.
 4. Click the wallpaper to apply it. Every option is under **⋯ → Customize**.
 5. For mouse input: **Settings → Wallpaper → Wallpaper Input → Mouse**.
+
+**Updating:** remove the old copy from your Lively library first, then add the new file. Both carry the same name; the version number opens the wallpaper's description.
 
 You can also paste `https://r3dmof3-cyber.github.io/Orbital_Loom_X/` into Lively's **Enter URL** box (it needs a connection, and the settings come from the on-screen ⚙ button), or simply open that link in Chrome, Edge or Firefox. The browser build adds the settings panel, export (a PNG up to 4K, or a landscape, portrait or square video of several scenes with captions and sound) and fullscreen; on a phone the stories open by themselves, and closing them leaves the wallpaper with touch and pinch zoom.
 
 ### Controls
 
-Drag to orbit, scroll to zoom, click a planet to follow it (←/→ to switch planets, Esc to stop), double-click or `R` to reset. Keys: `0`–`7` views, `[` `]` previous and next scene, `Space` pause, `H` interface, `L` labels, `V` eye (full, captions only, scene only), `M` sound, and in the browser `S` settings, `E` export, `F` fullscreen.
+Drag to orbit, scroll to zoom, click a planet to follow it (←/→ to switch planets, Esc to stop), double-click or `R` to reset. Keys: `0`–`7` views, `[` `]` previous and next scene, `Space` pause, `H` interface, `L` labels, `V` eye (full, captions only, scene only), `M` sound on and off, and in the browser `S` settings, `E` export, `F` fullscreen.
 
 ### Performance
 
-Auto performance is on by default: it lowers the render scale a little when a scene gets heavy and raises it again when there is headroom. On a weaker machine, set the render scale to 60–75 %, the galaxy quality to Eco and the frame-rate cap to 30. The Lively build starts at 30 FPS because it runs all day, and Lively pauses it behind fullscreen games. WebGL2 is required.
+Auto performance is on by default: it lowers the render scale a little when a scene gets heavy and raises it again when there is headroom. The glare of the Sun has a slider of its own, **Sun glow**. On a weaker machine, set the render scale to 60–75 %, the galaxy quality to Eco and the frame-rate cap to 30. The Lively build starts at 30 FPS because it runs all day, and Lively pauses it behind fullscreen games. WebGL2 is required.
 
 ### How it works
 
-The trails are analytic: every point is computed on the GPU straight from the orbital equations (the planet's orbit, the Sun's orbit around the galaxy and its bobbing through the disc, and the tilt between the two planes), so they stay smooth at any length. Rendering is HDR with multi-level bloom and AgX tone mapping, atmospheres use Rayleigh and Mie scattering, generated worlds and weather maps appear at once as small previews and fill in a few rows per frame, and the Endless Odyssey runs on a seeded generator, so the same number always builds the same system. The full maths is in [MATH.md](MATH.md).
+The trails are analytic: every point is computed on the GPU straight from the orbital equations (the planet's orbit, the Sun's orbit around the galaxy and its bobbing through the disc, and the tilt between the two planes), so they stay smooth at any length. Rendering is HDR with multi-level bloom and AgX tone mapping, atmospheres use Rayleigh and Mie scattering, generated worlds and weather maps appear at once as small previews and fill in a few rows per frame, and the Endless Odyssey runs on a seeded generator, so the same number always builds the same system.
+
+Sunsets come from following sunlight through the air of each planet, so the same equations give an orange one on the Earth and a blue glow around the Sun on Mars. 81 of the brightest stars are in their true places and colours. Tonight's planets, the orbit of Halley's Comet, the stars around Sagittarius A\* and the wobble of the Earth's axis are checked against published values in `tools/test_physics.mjs`. Sound is generated as it plays, with the strings modelled after Karplus and Strong. The full maths is in [MATH.md](MATH.md).
+
+### Versions
+
+- **[4.2](https://github.com/r3dmof3-cyber/Orbital_Loom_X/releases/tag/v4.2):** four sound choices, richer music, a voice for every planet and galaxy.
+- **[4.1](https://github.com/r3dmof3-cyber/Orbital_Loom_X/releases/tag/v4.1):** music in the manner of the muwashshah, smoother moves between stories, a faster start on phones.
+- **[4.0](https://github.com/r3dmof3-cyber/Orbital_Loom_X/releases/tag/v4.0):** ten new stories and a player for them, computed sunsets, light that is easy on the eyes.
+- **[Earlier versions](https://github.com/r3dmof3-cyber/Orbital_Loom_X/releases)**
 
 ### Sources
 
 The figures told in the stories come from published work: the blue Martian sunset ([Blue Moons and Martian Sunsets](https://profiles.wustl.edu/en/publications/blue-moons-and-martian-sunsets/)), the light on the surface of Venus ([Science 234, 1379, 1986](https://ui.adsabs.harvard.edu/abs/1986Sci...234.1379P/abstract)), the Sun's future ([Schröder & Smith 2008](https://arxiv.org/abs/0801.4031)), the Milky Way and Andromeda ([Sawala et al.](https://arxiv.org/abs/2408.00064)), the stars around Sagittarius A\* ([Gillessen et al.](https://arxiv.org/abs/1611.09144)) and the most distant known galaxy ([MoM-z14](https://arxiv.org/abs/2505.11263)).
 
-For the sounds of space: the Sun's oscillations ([NASA](https://science.nasa.gov/svs/sounds-of-the-sun/), [Stanford SoSH](https://solar-center.stanford.edu/sosh)), whistlers at [Jupiter](https://www.osti.gov/biblio/6093480) and [Neptune](https://ntrs.nasa.gov/citations/19910002329), [Saturn's radio emissions](https://phys.org/news5418.html), the [soundscape of Mars](https://doi.org/10.1038/s41586-022-04679-0) and the [singing comet 67P](https://www.jpl.nasa.gov/news/rosettas-singing-comet). The rhythms were checked against [MaqamWorld](https://www.maqamworld.com/en/iqaa.php).
+For the sounds of space: the Sun's oscillations ([NASA](https://science.nasa.gov/svs/sounds-of-the-sun/), [Stanford SoSH](https://solar-center.stanford.edu/sosh)), whistlers at [Jupiter](https://www.osti.gov/biblio/6093480) and [Neptune](https://ntrs.nasa.gov/citations/19910002329), [Saturn's radio emissions](https://phys.org/news/2005-07-cassini-reveals-saturn-eerie-sounding-radio.html), the [soundscape of Mars](https://doi.org/10.1038/s41586-022-04679-0) and the [singing comet 67P](https://www.jpl.nasa.gov/news/rosettas-singing-comet). The rhythms were checked against [MaqamWorld](https://www.maqamworld.com/en/iqaa.php).
 
 ### Acknowledgements
 
