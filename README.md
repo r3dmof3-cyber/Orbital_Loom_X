@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="docs/screenshots/1-helical-vortex.jpg" alt="Orbital Loom X: the planets' helices as the Sun crosses the Milky Way" width="100%">
+<img src="docs/screenshots/hero.jpg" alt="Orbital Loom X: the Sun and its planets trailing helices past a crimson nebula, above the band of the Milky Way" width="100%">
 
 # Orbital Loom X
 
