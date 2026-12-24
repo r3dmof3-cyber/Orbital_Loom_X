@@ -32,7 +32,7 @@ engine builds an orthonormal basis that travels with the Sun:
 ```
 r̂(θ)  = ( cos θ, 0, sin θ )                          radial (away from the centre)
 t̂(θ)  = (−sin θ, 0, cos θ )                          direction of motion
-ê₂(θ) = cos T · t̂ + sin T · ŷ          with T = 60.2°
+ê₂(θ) = sin T · ŷ − cos T · t̂          with T = 60.2°
 n̂     = r̂ × ê₂                                       ecliptic normal
 ```
 
@@ -65,8 +65,14 @@ its head (`uClear`).
 
 ## 4. Moons
 
-Each moon orbits its parent in the parent's equatorial plane, which uses the real axial tilt, so
-Uranus's moons circle almost vertically. Earth's Moon is the exception and uses the ecliptic. Moon
+Each planet's axis points where the real one does. The published direction of its north pole (IAU, right ascension and declination)
+is turned into ecliptic axes and then into `r̂, ê₂, n̂`, with `r̂` at ecliptic longitude 86.8°. The planets start at their places of
+today, so the seasons and the opening of Saturn's rings are today's too. The rings of Saturn stand about 69° to the plane of the
+galaxy and those of Uranus about 76° (67° and 78° here, since the engine rounds the galaxy's tilt). `tools/test_physics.mjs` checks
+the axes against each planet's known tilt and against the dates of real equinoxes.
+
+Each moon orbits its parent in the parent's equatorial plane, the way the planet turns, so
+Uranus's moons circle almost at right angles to its orbit. Earth's Moon is the exception and uses the ecliptic. Moon
 periods are compressed as `(days / 365.25)^0.3`, so Io visibly outruns Callisto without strobing.
 Sizes are real ratios to the parent, with a small minimum so they stay visible.
 

@@ -14,7 +14,7 @@ A live wallpaper for Windows that also runs in the browser and on a phone. It sh
 
 **[Live demo](https://r3dmof3-cyber.github.io/Orbital_Loom_X/)** &nbsp;·&nbsp; **[Download the latest version for Lively](https://github.com/r3dmof3-cyber/Orbital_Loom_X/releases/latest/download/Orbital_Loom_X_Galactic_Voyage.zip)** &nbsp;·&nbsp; **[The maths](MATH.md)**
 
-<sub>[v4.2](https://github.com/r3dmof3-cyber/Orbital_Loom_X/releases/latest) &nbsp;·&nbsp; WebGL2 &nbsp;·&nbsp; 4K &nbsp;·&nbsp; [MIT](LICENSE)</sub>
+<sub>[v4.2.1](https://github.com/r3dmof3-cyber/Orbital_Loom_X/releases/latest) &nbsp;·&nbsp; WebGL2 &nbsp;·&nbsp; 4K &nbsp;·&nbsp; [MIT](LICENSE)</sub>
 
 </div>
 
@@ -186,6 +186,7 @@ A live wallpaper for Windows that also runs in the browser and on a phone. It sh
 
 ## الإصدارات
 
+- **[4.2.1](https://github.com/r3dmof3-cyber/Orbital_Loom_X/releases/tag/v4.2.1):** محور كل كوكب يشير إلى اتجاهه الحقيقي، فتميل حلقات زحل وأورانوس كما في الواقع، وتدور الكواكب حول نفسها في الاتجاه الصحيح.
 - **[4.2](https://github.com/r3dmof3-cyber/Orbital_Loom_X/releases/tag/v4.2):** أربعة خيارات للصوت، وموسيقى أغنى، وصوت لكل كوكب ومجرة.
 - **[4.1](https://github.com/r3dmof3-cyber/Orbital_Loom_X/releases/tag/v4.1):** موسيقى على طريقة الموشحات، وتنقل أنعم بين القصص، وفتح أسرع على الهاتف.
 - **[4.0](https://github.com/r3dmof3-cyber/Orbital_Loom_X/releases/tag/v4.0):** عشر قصص جديدة ومشغّل للقصص، وغروب محسوب، وإضاءة مريحة للعين.
@@ -324,6 +325,7 @@ Sunsets come from following sunlight through the air of each planet, so the same
 
 ### Versions
 
+- **[4.2.1](https://github.com/r3dmof3-cyber/Orbital_Loom_X/releases/tag/v4.2.1):** every planet’s axis points where the real one does, so the rings of Saturn and Uranus lean as they should, and the planets turn the right way.
 - **[4.2](https://github.com/r3dmof3-cyber/Orbital_Loom_X/releases/tag/v4.2):** four sound choices, richer music, a voice for every planet and galaxy.
 - **[4.1](https://github.com/r3dmof3-cyber/Orbital_Loom_X/releases/tag/v4.1):** music in the manner of the muwashshah, smoother moves between stories, a faster start on phones.
 - **[4.0](https://github.com/r3dmof3-cyber/Orbital_Loom_X/releases/tag/v4.0):** ten new stories and a player for them, computed sunsets, light that is easy on the eyes.

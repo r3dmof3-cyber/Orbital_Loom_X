@@ -115,7 +115,7 @@ O.add('skies', {
     const w = SCENE[x.b], tall = E.isPortrait(); cutAt(x, CUT); if (x.b < 3) cutAt(x, BEAT);
     if (!down(x)) {
       const to = v3.norm(cam.eye), right = v3.norm(v3.cross(UP, to)), a = 0.95 + 0.10 * x.s, L = v3.norm(v3.add(v3.add(v3.mul(to, Math.cos(a)), v3.mul(right, Math.sin(a))), v3.mul(UP, 0.15))), t = (E.PLANETS[w.type].obl || 0) * D, axis = v3.norm([Math.sin(t), Math.cos(t), 0]), a1 = v3.norm(v3.cross(axis, [0, 0, 1])), a2 = v3.cross(axis, a1);
-      stateBodies(); drawBody([0, 0, 0], 10, w.type, { uBasis: basisMat({ a1, a2, axis }), uSpin: x.t * 0.03 + x.b * 1.7, uEmis: 1, uColor: E.PLANETS[w.type].col, uSunV: mulPoint(cam.view, v3.mul(L, 4000)), uRingN: mulDir(cam.view, axis) });
+      stateBodies(); drawBody([0, 0, 0], 10, w.type, { uBasis: basisMat({ a1, a2, axis }), uSpin: x.t * 0.03 - x.b * 1.7, uEmis: 1, uColor: E.PLANETS[w.type].col, uSunV: mulPoint(cam.view, v3.mul(L, 4000)), uRingN: mulDir(cam.view, axis) });
       stateGlow(); label([0, 11.8, 0], tx(w.ar, w.en), '', '#ffd9a0', true); return;
     }
     const e = sunEl(w, x), sun = [Math.cos(e * D), Math.sin(e * D), 0], q = w.air; let amb = [0.24, 0.13, 0.05], exp = 1, sc = [0, 0, 0];

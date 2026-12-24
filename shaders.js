@@ -690,7 +690,7 @@ void main(){
   float mu = max(dot(N, V), 0.0);
   vec3 Nw = transpose(mat3(uView)) * N;
   vec3 l = transpose(uBasis) * Nw;
-  float cs = cos(uSpin), sn = sin(uSpin);
+  float cs = cos(uSpin), sn = -sin(uSpin);   // eastward, right-handed about the axis
   vec3 p = vec3(cs*l.x - sn*l.y, sn*l.x + cs*l.y, l.z);
   float lat = l.z;
   {

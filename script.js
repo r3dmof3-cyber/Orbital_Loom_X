@@ -998,9 +998,16 @@ function drawTrail(base, extra, segs) {
   gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, segs);
 }
 
+/* every axis points where the real one does. The planets' plane is F.r (ecliptic longitude 86.8°), F.e2 (90° further on) and
+   F.n (ecliptic north), so a pole only has to be turned into those three */
+const POLES = PLANETS.map((p, i) => {
+  const o = p.obl * Math.PI / 180, a = ANTICENTRE_LON * Math.PI / 180;
+  if (!PHYS) return [0, -Math.sin(o), Math.cos(o)];
+  const q = PHYS.northPole(i), c = Math.cos(a), s = Math.sin(a);
+  return [q[0] * c + q[1] * s, q[1] * c - q[0] * s, q[2]];
+});
 function bodyBasis(i, F) {
-  const p = PLANETS[i], o = p.obl * Math.PI / 180;
-  const axis = v3.norm(v3.sub(v3.mul(F.n, Math.cos(o)), v3.mul(F.e2, Math.sin(o))));
+  const q = POLES[i], axis = v3.norm(v3.add(v3.add(v3.mul(F.r, q[0]), v3.mul(F.e2, q[1])), v3.mul(F.n, q[2])));
   const a1 = v3.norm(v3.sub(F.r, v3.mul(axis, v3.dot(F.r, axis))));
   const a2 = v3.cross(axis, a1);
   return { a1, a2, axis };
@@ -1057,7 +1064,7 @@ const moonLabels = {};
 function drawMoons(i, pos, R, b, F, sunV, parentPx) {
   const list = MOONS[i], following = cam.followIdx === i;
   list.forEach((m, k) => {
-    const days = Math.abs(m[4]), dir = Math.sign(m[4]);
+    const days = Math.abs(m[4]), dir = Math.sign(m[4]) * Math.sign(PLANETS[i].spin);   // moons circle the way their planet turns (Triton does not)
     const ph = (sim.T * TAU / (Math.pow(days / 365.25, 0.3) * 1.6)) * dir + k * 2.1 + i;
     const a1 = m[6] ? F.r : b.a1, a2 = m[6] ? F.e2 : b.a2;
     const orbit = R * m[3], c = Math.cos(ph) * orbit, s = Math.sin(ph) * orbit;

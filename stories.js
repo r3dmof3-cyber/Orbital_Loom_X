@@ -450,7 +450,7 @@
     // worlds (opaque, depth-tested) — lit by the accretion disc's glow at the centre
     stateBodies();
     const sunV = mulPoint(cam.view, [0, 40, 0]);
-    SYW.forEach(([type, R], i) => drawBody(worlds[i], R, type, { uBasis: upBasis(), uSpin: T * 0.3 + i, uEmis: 1, uColor: E.PLANETS[type].col, uSunV: sunV, uRingN: mulDir(cam.view, Y) }));
+    SYW.forEach(([type, R], i) => drawBody(worlds[i], R, type, { uBasis: upBasis(), uSpin: T * 0.3 - i, uEmis: 1, uColor: E.PLANETS[type].col, uSunV: sunV, uRingN: mulDir(cam.view, Y) }));
     // the black hole: ray-marched, bends the light of everything behind it
     const cv = mulPoint(cam.view, [0, 0, 0]), z = Math.min(cv[2] + SY.rs * 13, -cam.near * 1.05), pr = cam.proj;
     const cz = pr[10] * z + pr[14], cw = pr[11] * z + pr[15], dep = cw > 0 ? clamp((cz / cw) * 0.5 + 0.5, 0, 1) : 1;
@@ -870,7 +870,7 @@
       const r = rOf(w.a), th = w.ph + OD.tk * w0 * Math.pow(ws[0].a / w.a, 1.5);     // ω ∝ a^-3/2
       const pos = v3.add(v3.mul(e1, Math.cos(th) * r), v3.mul(e2, Math.sin(th) * r)), rp = 0.75 + 0.55 * Math.sqrt(w.R);
       const ob = w.obl * Math.PI / 180, B = odBasis(v3.norm(v3.add(v3.mul(nrm, Math.cos(ob)), v3.mul(e1, Math.sin(ob)))));
-      odDrawWorld(w, pos, rp, sunV, B, w.locked ? -th : OD.tk * 0.3 + w.ph, s.light);
+      odDrawWorld(w, pos, rp, sunV, B, w.locked ? th : OD.tk * 0.3 - w.ph, s.light);
       if (w.rings) jobs.push([w, pos, rp, B]);
       label(v3.add(pos, v3.mul(nrm, rp * 1.4 + 0.6)), w.letter, finale ? '' : tx(w.K.ar, w.K.en), cssCol(w.col));
     });
@@ -895,11 +895,11 @@
     const ld = v3.norm(v3.add(v3.add(v3.mul(toCam, Math.cos(a)), v3.mul(right, C.side * Math.sin(a))), v3.mul(up, 0.16)));
     const sunPos = v3.mul(ld, 4000), sunV = mulPoint(cam.view, sunPos);
     stateBodies();
-    odDrawWorld(w, [0, 0, 0], R, sunV, B, w.locked ? 0.4 * C.side : OD.tk * clamp(1.4 / w.day, 0.02, 0.18) + C.r * TAU, s.light);
+    odDrawWorld(w, [0, 0, 0], R, sunV, B, w.locked ? -0.4 * C.side : OD.tk * clamp(1.4 / w.day, 0.02, 0.18) - C.r * TAU, s.light);
     w.moons.slice(0, 2).forEach((m, j) => {
       const mp = j === 0 ? v3.add(v3.add(v3.mul(toCam, cam.dist * 0.42), v3.mul(right, -C.side * cam.dist * 0.58 * Math.min(cam.tanX * 0.55, 0.28))), v3.mul(up, -cam.dist * 0.115))
         : v3.add(v3.add(v3.mul(right, C.side * R * 2.0), v3.mul(toCam, -R * 2.6)), v3.mul(up, R * 0.55));
-      drawBody(mp, j === 0 ? m.size : m.size * 0.8, 0, { uBasis: upBasis(), uSpin: 0.4 + j * 2.1, uEmis: 1, uColor: m.tint, uSunV: sunV, uRingN: [0, 1, 0], uMoonTint: m.tint, uLightTint: s.light });
+      drawBody(mp, j === 0 ? m.size : m.size * 0.8, 0, { uBasis: upBasis(), uSpin: -0.4 - j * 2.1, uEmis: 1, uColor: m.tint, uSunV: sunV, uRingN: [0, 1, 0], uMoonTint: m.tint, uLightTint: s.light });
     });
     gl.depthMask(false);
     if (ringed) odRing(w, [0, 0, 0], R, B, sunPos, s.light);

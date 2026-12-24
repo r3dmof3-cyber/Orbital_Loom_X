@@ -522,7 +522,7 @@ K.tools = { lazy, win, num, px, line, strip, seg, ring, drawLines, dot, drawDots
       }
       if (b === 3) {                                                                        // the Moon with tonight's light on it
         const a = t.moon.phase * D, L = [Math.sin(a) * 400, 0, -Math.cos(a) * 400]; stateBodies();
-        body([0, 0, 0], 7.4, 0, L, { uMoonTint: [0.74, 0.72, 0.69], uColor: [0.7, 0.7, 0.7], uSpin: 0.6 }); stateGlow(); return;
+        body([0, 0, 0], 7.4, 0, L, { uMoonTint: [0.74, 0.72, 0.69], uColor: [0.7, 0.7, 0.7], uSpin: -0.6 }); stateGlow(); return;
       }
       // the arc of the sky the planets keep to, from the horizon where the Sun went down (right) or will rise (left)
       const eve = b === 1, sgn = eve ? 1 : -1, list = eve ? t.eve : t.morn, arc = []; for (let i = 0; i <= 120; i++) { const a = i / 120 * Math.PI; arc.push([Math.cos(a) * R, Math.sin(a) * R * 0.86, 0]); }

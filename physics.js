@@ -122,6 +122,11 @@ function starSpace(s, year, rv) {
 }
 
 /* ── precession: the celestial pole circles the ecliptic pole, 23.4° away, once every 25,772 years (constant tilt) ── */
+/* where each planet's north pole points: right ascension and declination, J2000 (IAU Working Group on Cartographic Coordinates, 2015; Mars and Neptune with their
+   periodic terms at that date).
+   "North" is the pole on the Earth's north side of the Solar System, so Venus and Uranus turn backwards about theirs. */
+const NORTH_POLE = [[281.0103, 61.4155], [272.76, 67.16], [0, 90], [317.681, 52.886], [268.0566, 64.4953], [40.589, 83.537], [257.311, -15.175], [299.334, 42.950]];
+const northPole = (i) => eqToEcl(NORTH_POLE[i][0], NORTH_POLE[i][1]);       // unit vector, ecliptic axes
 function poleDir(year) { return fromLonLat(90 - (year - 2000) * 360 / PRECESSION_YR, 90 - EPS * R2D); }
 /* the bright star nearest the pole in a given year */
 function poleStar(year, ids) {
@@ -310,7 +315,7 @@ function sunLight(air, sunEl) {
 }
 
 root.OLX_PHYS = { AIR, skyLight, sunLight, D2R, R2D, TAU, AU_KM, C_KMS, LY_KM, LIGHT_AU_S, GM_SUN, YEAR_D, DAY_S, EPS, PRECESSION_YR, J2000, mod, wrap180, angle,
-  eclToWorld, eqToEcl, eclLonLat, fromLonLat, jdOf, dateOf, STARS, starById, FIGURES, DIPPER, starDir, starSpace, poleDir, poleStar,
+  eclToWorld, eqToEcl, eclLonLat, fromLonLat, jdOf, dateOf, STARS, starById, FIGURES, DIPPER, starDir, starSpace, northPole, poleDir, poleStar,
   keplerE, orbitState, planeToEcl, planetEl, planetPos, planetEllipse, skyOf, constellationAt, moon, moonName, V_SUN, sunCourse, earthLead,
   HALLEY, halley, S2, s2, SUN_LIFE, sunAt, EARTH_AU_RSUN, GAL, galDir, BRIGHT };
 })(typeof window !== 'undefined' ? window : globalThis);

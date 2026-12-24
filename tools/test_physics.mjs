@@ -47,6 +47,21 @@ check('Thuban closest (astronomical year)', y0, -2786, 120); check('… at', d0,
 y0 = 0; d0 = 90; for (let y = 12000; y < 16000; y += 1) { const a = P.angle(P.poleDir(y), P.starDir(P.starById.vega, y)); if (a < d0) { d0 = a; y0 = y; } }
 check('Vega closest (year)', y0, 13700, 500);
 
+console.log('── where the planets\u2019 axes point');
+const dot3 = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+const orbitNorth = (i) => { const q = P.planetEl(i, P.J2000), I = q.I * P.D2R, O = q.node * P.D2R; return [Math.sin(I) * Math.sin(O), -Math.sin(I) * Math.cos(O), Math.cos(I)]; };
+[['Mercury', 0.03], ['Venus', 2.64], ['Earth', 23.44], ['Mars', 25.19], ['Jupiter', 3.13], ['Saturn', 26.73], ['Uranus', 82.23], ['Neptune', 28.32]].forEach(([n, o], i) =>
+  check(`${n}, axis to its own orbit`, P.angle(P.northPole(i), orbitNorth(i)), o, 0.12, '°'));
+// height of the Sun over a planet's equator: zero at its equinoxes, when the Sun lights the rings edge-on
+const sunLat = (i, jd) => { const p = P.planetPos(i, jd); return -Math.asin(dot3(p, P.northPole(i)) / Math.hypot(...p)) * P.R2D; };
+const crossing = (i, guess, span) => { let b = 0, bd = 9; for (let d = -span; d <= span; d += 0.25) { const x = Math.abs(sunLat(i, guess + d)); if (x < bd) { bd = x; b = d; } } return b; };
+check('Saturn\u2019s rings edge-on to the Sun, 6 May 2025', crossing(5, day(2025, 5, 6), 200), 0, 6, ' d');
+check('Uranus\u2019s equinox, 7 Dec 2007', crossing(6, day(2007, 12, 7), 400), 0, 20, ' d');
+check('Mars\u2019s spring equinox, 12 Nov 2024', crossing(3, day(2024, 11, 12), 60), 0, 1.5, ' d');
+check('the Sun over the Earth\u2019s equator on 21 Dec 2026', sunLat(2, day(2026, 12, 21, 21)), -23.44, 0.02, '°');
+const galLat = (i) => 90 - P.angle(P.northPole(i), P.GAL.z);
+console.log(`     rings to the plane of the galaxy: Saturn ${(90 - galLat(5)).toFixed(1)}°, Uranus ${(90 - galLat(6)).toFixed(1)}°`);
+
 console.log('── the course of the Sun');
 const course = P.eclLonLat(P.sunCourse);
 check('its angle to the plane of the planets', course[1], 60, 2.5, '°');

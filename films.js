@@ -251,7 +251,7 @@ const cut = (x, w) => x.b === w;
       if (b === 0) { sunBall([0, 0, 0], 1, 0.66); glow(); corona([0, 0, 0], 2.6, [1.0, 0.70, 0.36], 0.55 * S.sunGlow); return; }
       if (b === 1) {                                                                                          // the Earth under a brighter Sun: more and more of its water goes up as steam
         const f = smooth((x.u - 0.08) / 0.75), L = v3.mul(v3.norm([0.9, 0.35, 0.75]), 60);
-        body([0, 0, 0], 1, 2, L, { uSpin: 1.9 + x.t * 0.05, uLightTint: [1 + 0.55 * f, 1 + 0.18 * f, 1 - 0.20 * f], cloudAmt: 1 + 1.9 * f, uNight: 1 - f });
+        body([0, 0, 0], 1, 2, L, { uSpin: x.t * 0.05 - 1.9, uLightTint: [1 + 0.55 * f, 1 + 0.18 * f, 1 - 0.20 * f], cloudAmt: 1 + 1.9 * f, uNight: 1 - f });
         glow(); sprite([0, 0, 0], 1.75, 0, [1.0, 0.62, 0.34], 0.10 * f); return;
       }
       if (b === 2) {
@@ -267,7 +267,7 @@ const cut = (x, w) => x.b === w;
       if (b === 3) { sprite([0, 0, 0], 0.95, 0, [0.62, 0.78, 1.0], 0.85); dot([0, 0, 0], [0.8, 0.9, 1.0], 26, 1.6); drawDots(); label([0, 0, 0], tx('قزم أبيض', 'white dwarf'), tx('نصف كتلة الشمس بحجم الأرض', 'half the Sun, the size of the Earth'), '#cfe2ff', false, smooth((x.u - 0.45) / 0.2)); return; }
       const g = smooth((x.u - 0.12) / 0.5);                                                                    // dust falls together and becomes a world
       seeds.forEach((q) => { const f = clamp((g * 1.5 - q[2] * 0.5), 0, 1), r = lerp(4.6 * (0.25 + q[1]), 0.9, f), a = q[0] + 3.2 * f + x.t * 0.05, h = (q[3] - 0.5) * lerp(1.6, 0.10, f) * r; if (f < 1) dot([Math.cos(a) * r, h, Math.sin(a) * r], v3.lerp([1.0, 0.62, 0.35], [0.62, 0.74, 1.0], q[3]), 6 + 5 * q[2], 0.85 * (1 - f * 0.55) * smooth(x.u * 6)); }); drawDots();
-      if (g > 0.35) { const a = smooth((g - 0.35) / 0.5); stateBodies(); body([0, 0, 0], 1.02 * lerp(0.55, 1, a), 2, [40, 22, 44], { uSpin: 1.9 + x.t * 0.05, uLightTint: [a, a * (0.62 + 0.38 * a), a * (0.42 + 0.58 * a)], cloudAmt: a, uGlow: [0, 0, 0] }); glow(); }
+      if (g > 0.35) { const a = smooth((g - 0.35) / 0.5); stateBodies(); body([0, 0, 0], 1.02 * lerp(0.55, 1, a), 2, [40, 22, 44], { uSpin: x.t * 0.05 - 1.9, uLightTint: [a, a * (0.62 + 0.38 * a), a * (0.42 + 0.58 * a)], cloudAmt: a, uGlow: [0, 0, 0] }); glow(); }
     },
     count(x) {
       const s = PH.sunAt(time(x)); if (x.b === 0) return { k: ['عمر الشمس', 'Age of the Sun'], v: '4.6', u: ['مليار سنة', 'billion years'] };
@@ -328,7 +328,7 @@ const cut = (x, w) => x.b === w;
       drawLines(); stateBodies();
       const near = (o) => { const q = sOf(o[1]); return q > cam.eye[0] + 2 && Math.abs(q - s) < 150; }, side = v3.add([s - 30, 26, 0], [0, 0, 34]);
       if (cam.eye[0] < 6) body([-14, -1, 0], 3.2, 2, [30, 24, 34]);
-      if (near(by.moon)) body(at(by.moon), by.moon[4], 0, v3.add(at(by.moon), [-26, 18, 30]), { uMoonTint: [0.72, 0.71, 0.69], uColor: [0.7, 0.7, 0.7], uSpin: 0.6 });
+      if (near(by.moon)) body(at(by.moon), by.moon[4], 0, v3.add(at(by.moon), [-26, 18, 30]), { uMoonTint: [0.72, 0.71, 0.69], uColor: [0.7, 0.7, 0.7], uSpin: -0.6 });
       if (near(by.sun)) sunBall(at(by.sun), by.sun[4], 0.95); if (near(by.jupiter)) body(at(by.jupiter), by.jupiter[4], 4, v3.add(at(by.jupiter), [-40, 22, 34])); if (near(by.neptune)) body(at(by.neptune), by.neptune[4], 7, v3.add(at(by.neptune), [-40, 22, 34]));
       if (near(by.proxima)) sunBall(at(by.proxima), by.proxima[4], 0.8, { uColor: [1, 0.42, 0.14] });
       glow(); if (near(by.sun)) corona(at(by.sun), 17, [1.0, 0.72, 0.38], 0.65 * S.sunGlow); if (near(by.proxima)) corona(at(by.proxima), 10, [1.0, 0.42, 0.2], 0.6 * S.sunGlow);
