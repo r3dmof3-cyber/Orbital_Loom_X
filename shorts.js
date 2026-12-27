@@ -333,8 +333,8 @@ K.tools = { lazy, win, num, px, line, strip, seg, ring, drawLines, dot, drawDots
     },
     facts(x) {
       const now = PH.earthLead(PH.jdOf(Date.now())) / 1e6;
-      return [['ميل قرص الكواكب على خط السير', 'Disc against our course', '60°'], ['سرعة المجموعة حول المجرة', 'Speed around the galaxy', '~230 km/s'], ['أقصى تقدّم للأرض', 'Earth’s greatest lead', '74.1 M km'],
-        ['موعده', 'When', tx('3 سبتمبر', '3 September')], [now >= 0 ? 'الأرض اليوم متقدّمة' : 'الأرض اليوم متأخرة', now >= 0 ? 'Earth today: ahead' : 'Earth today: behind', num(Math.abs(now), 0) + ' M km'], ['التقدّم في سنة', 'Advance in a year', '~50 AU']];
+      return [['ميل قرص الكواكب على خط السير', 'Disc against our course', '60°'], ['سرعة المجموعة حول المجرة', 'Speed around the galaxy', '~230 km/s'], ['أقصى تقدّم للأرض', 'Earth’s greatest lead', '74.1 ' + tx('مليون كم', 'M km')],
+        ['موعده', 'When', tx('3 سبتمبر', '3 September')], [now >= 0 ? 'الأرض اليوم متقدّمة' : 'الأرض اليوم متأخرة', now >= 0 ? 'Earth today: ahead' : 'Earth today: behind', num(Math.abs(now), 0) + ' ' + tx('مليون كم', 'M km')], ['التقدّم في سنة', 'Advance in a year', '~50 AU']];
     },
   });
 }
@@ -470,7 +470,7 @@ K.tools = { lazy, win, num, px, line, strip, seg, ring, drawLines, dot, drawDots
       if (x.b < 3) return { k: ['قطعت الشمس منذ بدأت', 'The Sun has moved since you began'], v: num(x.t * 230), u: ['كم', 'km'] };
       const d = Math.round((year(x) - NOW) / 100) * 100; return { k: d < 0 ? ['قبل', 'Ago'] : ['بعد', 'From now'], v: num(Math.abs(d)), u: ['سنة', 'years'] };
     },
-    facts: () => [['أقرب نجوم الشكل', 'Nearest star of the figure', tx('المراق', 'Merak') + ' · 80 ly'], ['أبعدها', 'Farthest', tx('الدب', 'Dubhe') + ' · 123 ly'], ['سرعة الشمس حول المجرة', 'The Sun around the galaxy', '~230 km/s'],
+    facts: () => [['أقرب نجوم الشكل', 'Nearest star of the figure', tx('المراق', 'Merak') + ' · 80 ' + tx('س.ض', 'ly')], ['أبعدها', 'Farthest', tx('الدب', 'Dubhe') + ' · 123 ' + tx('س.ض', 'ly')], ['سرعة الشمس حول المجرة', 'The Sun around the galaxy', '~230 km/s'],
       ['حركتها أمامنا', 'Their drift across the sky', '0.08–0.14″/' + tx('سنة', 'yr')], ['نجوم تسافر معًا', 'Stars travelling together', '5 / 7'], ['لتتحرك بعرض القمر', 'To drift one Moon-width', '~15,000 ' + tx('سنة', 'yr')]],
   });
 }

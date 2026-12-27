@@ -16,7 +16,7 @@ A live wallpaper for Windows that also runs in the browser and on a phone. It sh
 
 [مرصد الضوء · Light Observatory](https://r3dmof3-cyber.github.io/Orbital_Loom_X/?echo=mars)
 
-<sub>[v4.5.1](https://github.com/r3dmof3-cyber/Orbital_Loom_X/releases/latest) &nbsp;·&nbsp; WebGL2 &nbsp;·&nbsp; 4K &nbsp;·&nbsp; [MIT](LICENSE)</sub>
+<sub>[v4.5.2](https://github.com/r3dmof3-cyber/Orbital_Loom_X/releases/latest) &nbsp;·&nbsp; WebGL2 &nbsp;·&nbsp; 4K &nbsp;·&nbsp; [MIT](LICENSE)</sub>
 
 </div>
 
@@ -214,6 +214,7 @@ A live wallpaper for Windows that also runs in the browser and on a phone. It sh
 
 ## الإصدارات
 
+- **4.5.2** — ترتيب أوضح للأرقام والوحدات بالعربية، وشرح أسهل قراءة، وضبط أدق على الجوال، وصور وفيديوهات محفوظة بنص صحيح باللغتين.
 - **4.5.1** — حركة أهدأ للعين في آلة الزمن، وزر «الآن» للوقت الحالي، وزر ينسخ رابط اللحظة التي تشاهدها.
 - **4.5.0** — آلة الزمن الكونية، ورصد السماء من الكواكب الثمانية مع الأطوار وزمن وصول الضوء.
 - **4.4.0** — مختبر دوبلر، ومؤثرات للنبضة الضوئية، وصوت الكوكب يتحرك معه بين السماعتين. افتح قائمة الصوت لرؤية طيف الترددات الحي.
@@ -325,6 +326,7 @@ Sunsets come from following sunlight through the air of each planet, so the same
 
 ### Versions
 
+- **4.5.2** — Numbers and units read in the right order in Arabic, easier captions, a tidier phone layout, and saved pictures and videos with correct text in both languages.
 - **4.5.1** — Calmer motion in the time machine, a Now button for the current minute, and a button that copies a link to the moment on screen.
 - **4.5.0** — Interplanetary time machine, with observer swapping, stellar positions, phase and one-way light time.
 - **4.4.0** — [Doppler lab](https://r3dmof3-cyber.github.io/Orbital_Loom_X/?lab=doppler&lang=1), timed pulse cues, moving stereo planet voices and a live spectrum in the sound menu. The on-demand listening example works even with the voyage muted and leaves the saved mode alone.

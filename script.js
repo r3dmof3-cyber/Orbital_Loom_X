@@ -107,7 +107,7 @@ const T = {
       vortex: ['جريان الشمس', '﴿وَالشَّمْسُ تَجْرِي لِمُسْتَقَرٍّ لَّهَا﴾ [يس: 38]. تندفع الشمس بنحو 230 كم/ث حول مركز المجرة، فترسم الكواكب حولها لوالب ممتدة بدلاً من دوائر مغلقة.'],
       side: ['المنظور الجانبي', 'يميل مستوى مدارات الكواكب نحو 60° عن قرص المجرة، فيرسم كل كوكب لولباً يتسع كلما ابتعد عن الشمس وأبطأ في دورانه.'],
       galaxy: ['الرحلة المجرية', 'دورة كاملة حول درب التبانة تستغرق قرابة 230 مليون سنة، وتتمايل الشمس خلالها صعوداً وهبوطاً عبر قرص المجرة.'],
-      bh: ['الرامي A* — قلب المجرة', 'ثقب أسود هائل كتلته نحو 4.3 مليون شمس، يلوي مسار الضوء حتى يظهر الجزء الخلفي من قرصه ملتفاً فوقه وتحته.'],
+      bh: ['الرامي A*\u200e — قلب المجرة', 'ثقب أسود هائل كتلته نحو 4.3 مليون شمس، يلوي مسار الضوء حتى يظهر الجزء الخلفي من قرصه ملتفاً فوقه وتحته.'],
       helio: ['فقاعة الغلاف الشمسي', 'تنفخ الرياح الشمسية فقاعة واقية تشقّ الوسط بين النجمي كمقدمة سفينة، تاركةً خلفها ذيلاً طويلاً.'],
       fabric: ['نسيج الزمكان', 'تمثيل توضيحي: كتلة الشمس تحني الزمكان فتصنع بئراً عميقة، والكواكب في سقوط حرّ دائم حولها — وهذا هو المدار.'],
       free: ['الكاميرا الحرة', 'اسحب للتدوير • العجلة للتقريب • انقر على كوكب لتتبّعه • نقرتان لإعادة الضبط'],
@@ -135,7 +135,7 @@ const T = {
     tele: 'قياسات الرحلة', speed: 'سرعة الشمس المدارية', height: 'الارتفاع عن قرص المجرة', gtime: 'الزمن المنقضي من الرحلة',
     dist: 'المسافة المقطوعة', lon: 'الزاوية على المدار المجري', moved: 'مسافتك منذ التشغيل',
     ly: 'سنة ضوئية', kly: 'ألف س.ض', myr: 'مليون سنة', north: 'شمال', south: 'جنوب',
-    sun: 'الشمس', sunD: '≈ 230 كم/ث حول المجرة', solar: 'المجموعة الشمسية', bh: 'الرامي A*', bhD: '4.3 مليون كتلة شمسية',
+    sun: 'الشمس', sunD: '≈ 230 كم/ث حول المجرة', solar: 'المجموعة الشمسية', bh: 'الرامي A*\u200e', bhD: '4.3 مليون كتلة شمسية',
     dir: 'اتجاه حركة الشمس', today: 'الحاضر', todayD: 'نحن هنا', ago: (n) => `قبل ${n} مليون سنة`,
     toastPause: 'إيقاف الزمن', toastPlay: 'استئناف الزمن', toastHud: 'الواجهة', toastFollow: 'تتبع: ',
     days: ['الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'],
@@ -1466,7 +1466,7 @@ function setLabelText() {
     el.querySelector('.n').textContent = S.language === 1 ? p.en : both ? `${p.ar} · ${p.en}` : p.ar;
     el.querySelector('.d').textContent = S.language === 1 ? p.hEn : both ? `${p.hAr} · ${p.hEn}` : p.hAr;
   });
-  labels.bh.querySelector('.n').textContent = both ? `${T.ar.bh} · ${en.bh}` : l.bh;
+  labels.bh.querySelector('.n').textContent = both ? `${T.ar.bh} · \u2066${en.bh}\u2069` : l.bh;
   labels.bh.querySelector('.d').textContent = l.bhD;
   labels.arrow.querySelector('.tx').textContent = both ? `${T.ar.dir} · ${en.dir}` : l.dir;
   labels.today.querySelector('.n').textContent = both ? `${T.ar.today} · ${en.today}` : l.today;
@@ -1654,8 +1654,12 @@ function buildModes() {
 function updateModeButtons() {
   document.querySelectorAll('.mode-btn').forEach((b) => {
     const m = +b.dataset.mode;
-    const on = m === S.viewMode; if (on && !b.classList.contains('active') && b.offsetTop + b.offsetHeight > b.parentNode.clientHeight) b.parentNode.scrollTop = b.offsetTop - 80;
+    const on = m === S.viewMode, fresh = on && !b.classList.contains('active');
     b.classList.toggle('active', on);
+    if (fresh) {        // bring the chosen scene to the middle of its list: a column on a wide screen, a strip on a phone
+      const list = b.parentNode, q = list.getBoundingClientRect(), r = b.getBoundingClientRect();
+      list.scrollBy(r.left + r.width / 2 - q.left - q.width / 2, r.top + r.height / 2 - q.top - q.height / 2);
+    }
     b.classList.toggle('playing', S.viewMode === 0 && m === activeShot);
   });
 }
@@ -1703,6 +1707,12 @@ function updateCaption(force) {
   $('shotIndex').textContent = S.viewMode === 0 ? (S.language === 1 ? T.en : T.ar).modes[0] : '';
   cap.classList.remove('swap'); void cap.offsetWidth; cap.classList.add('swap');
 }
+/* A reading that holds Arabic words runs from right to left. Its figures and Latin units keep their own order,
+   so a date reads 28 يوليو 2061 and a share reads أحدب متناقص 87%. */
+function reading(html) {
+  if (S.language === 1 || !/[\u0600-\u06ff]/.test(html)) return html;
+  return `<bdi dir="rtl">${html.replace(/<[^>]*>|(?:[+−~≈×#]\s?)?\d[\d,.:–°″′%×⁰¹²³⁴-⁹]*(?:\s?[A-Za-z☉]+)?/g, (m) => (m[0] === '<' ? m : `<bdi dir="ltr">${m}</bdi>`))}</bdi>`;
+}
 function fmt(n, d) { return n.toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d }); }
 let hudTimer = 1, fpsAcc = 0, fpsN = 0, fps = 60;
 function updateHud(dt) {
@@ -1719,7 +1729,7 @@ function updateHud(dt) {
   const h = S.waveAmplitude > 0 ? F.Sun[1] / S.waveAmplitude * 85 : 0;
   const gMyr = (sim.thetaU - THETA0) / TAU * GAL_YEAR_MYR;
   const ly = gMyr * 767;
-  const set = (k, html) => { const e = $('tv_' + k); if (e && e.innerHTML !== html) e.innerHTML = html; };
+  const set = (k, raw) => { const e = $('tv_' + k), html = reading(raw); if (e && e.innerHTML !== html) e.innerHTML = html; };
   set('speed', `230 <small>km/s</small>`);
   set('height', `<span class="${h >= 0 ? 'c' : 'a'}">${h >= 0 ? '+' : '−'}${fmt(Math.abs(h), 1)}</span> <small>${l.ly} ${h >= 0 ? '▲' : '▼'}</small>`);
   set('gtime', `${fmt(gMyr, 2)} <small>${l.myr}</small>`);
@@ -1970,7 +1980,7 @@ else setShot(DIRECTOR_ORDER[0], true);
 if (URLP.has('set')) URLP.get('set').split(',').forEach((kv) => { const [k, v] = kv.split(':'); if (k && v !== undefined) window.livelyPropertyListener(k, isNaN(+v) ? v : +v); });   // ?set=bloom:0,showMoons:0
 if (URLP.has('follow')) { followPlanet(clamp(+URLP.get('follow') | 0, 0, 7)); cam.zoom = clamp(+(URLP.get('zoom') || 0), -2.2, 2.4); if (URLP.has('zoom')) cam.idle = -1e9; }
 if (URLP.has('t')) { const t = +URLP.get('t'); for (let i = 0; i < t * 30; i++) updateSim(1 / 30); }
-window.__olx = { prebuild, PHONE, S, sim, cam, setShot, selectMode, followPlanet, gl, program, use, P, emptyVAO, drawBody, basisMat, mulPoint, mulDir, v3, project,
+window.__olx = { prebuild, reading, PHONE, S, sim, cam, setShot, selectMode, followPlanet, gl, program, use, P, emptyVAO, drawBody, basisMat, mulPoint, mulDir, v3, project,
   fabricMesh, T, SHOTS, labelLayer, hooks, render, resize, canvas, clamp, lerp, PLANETS,
   size: () => [W, Hh], view: () => [viewW, viewH], place, shot: () => activeShot, fade: () => fade, lang: () => S.language,
   setFixedSize: (sz) => { fixedSize = sz; resize(); }, setFrame: (f, snap) => { frameBox = f; if (snap) cam.lensSnap = true; }, frame: frameNow,

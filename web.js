@@ -212,9 +212,10 @@
   <div class="xprog" id="xProg" hidden><div class="xbar"><i id="xBar"></i></div><div id="xMsg"></div><button type="button" class="set-reset" id="xStop">■ إيقاف وحفظ · Stop and save</button></div>`;
   document.body.appendChild(dlg);
   const scenesEl = $('xScenes');
-  sceneIds.forEach((id) => { const l = mk('label', 'xsc', `<input type="checkbox" value="${id}"><span>${E.T.ar.modes[id]}</span>`); scenesEl.appendChild(l); });
+  const sceneName = (id) => (E.lang() === 1 ? E.T.en : E.T.ar).modes[id];
+  sceneIds.forEach((id) => { const l = mk('label', 'xsc', `<input type="checkbox" value="${id}"><span></span>`); scenesEl.appendChild(l); });
   function openExport(open) {
-    if (open) { const cur = E.shot(); scenesEl.querySelectorAll('input').forEach((i) => { i.checked = +i.value === cur; }); syncDlg(); }
+    if (open) { const cur = E.shot(); scenesEl.querySelectorAll('input').forEach((i) => { i.checked = +i.value === cur; i.nextSibling.textContent = sceneName(+i.value); }); dlg.firstChild.dir = E.lang() === 1 ? 'ltr' : 'rtl'; syncDlg(); }
     dlg.classList.toggle('open', open);
   }
   function syncDlg() {
@@ -271,7 +272,7 @@
     cx.font = `${17 * u}px ${FONT}`; const enLines = en ? wrap(en.textContent, maxW) : [];
     cx.font = `${21 * u}px ${FONT}`; const arLines = wrap(ar, maxW);
     let y = h - 58 * u - enLines.length * 25 * u - arLines.length * 32 * u;
-    cx.direction = 'rtl'; cx.font = `300 ${40 * u}px ${FONT}`; cx.fillStyle = '#fff'; cx.fillText($('shotName').textContent, w / 2, y - 22 * u);
+    cx.direction = E.S.language === 1 ? 'ltr' : 'rtl'; cx.font = `300 ${40 * u}px ${FONT}`; cx.fillStyle = '#fff'; cx.fillText($('shotName').textContent, w / 2, y - 22 * u);
     cx.font = `${21 * u}px ${FONT}`; cx.fillStyle = 'rgba(236,240,250,.94)';
     arLines.forEach((l) => { cx.fillText(l, w / 2, y + 18 * u); y += 32 * u; });
     cx.direction = 'ltr'; cx.font = `${17 * u}px ${FONT}`; cx.fillStyle = 'rgba(220,230,248,.7)';
@@ -318,7 +319,7 @@
       const total = ids.length * secs; let el = 0;
       for (let i = 0; i < ids.length && !recording.stop; i++) {
         if (i) E.selectMode(ids[i]);
-        for (let t = 0; t < secs * 4 && !recording.stop; t++) { await wait(250); el += 0.25; $('xBar').style.width = (el / total * 100).toFixed(1) + '%'; $('xMsg').textContent = `${E.T.ar.modes[ids[i]]} · ${Math.ceil(total - el)}s`; }
+        for (let t = 0; t < secs * 4 && !recording.stop; t++) { await wait(250); el += 0.25; $('xBar').style.width = (el / total * 100).toFixed(1) + '%'; $('xMsg').textContent = `${sceneName(ids[i])} · ${Math.ceil(total - el)}s`; }
       }
       rec.stop(); await done;
       download(new Blob(chunks, { type: mime.split(';')[0] }), mime.includes('mp4') ? 'mp4' : 'webm');

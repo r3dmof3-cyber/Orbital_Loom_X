@@ -62,6 +62,7 @@ html, body {
 .lbl.event { font-size: calc(11.5px * var(--s)); color: #ff8f8f; text-align: center; transform-origin: 50% 100%; }
 .lbl.event .n { color: #ffb0a0; }
 .lbl.event .d { color: rgba(255, 190, 170, .65); font-family: var(--mono); }
+[dir="rtl"] .lbl.event .d { font-family: var(--font); }
 .lbl.event::after {
   content: ""; display: block; margin: 4px auto 0;
   width: 7px; height: 7px; transform: rotate(45deg);
@@ -156,6 +157,8 @@ html, body {
   width: 3px; border-radius: 3px; background: var(--accent);
 }
 .mode-btn.playing .lb::after { content: " ●"; color: var(--accent); font-size: .7em; animation: blink 1.6s infinite; }
+body:not(.portrait) #hud.bi .mode-btn.playing .lb::after { content: none; }
+body:not(.portrait) #hud.bi .mode-btn.playing .en2::after { content: " ●"; color: var(--accent); font-size: .8em; animation: blink 1.6s infinite; }
 @keyframes blink { 50% { opacity: .2; } }
 
 .legend {
@@ -196,6 +199,8 @@ html, body {
 .tv .l { font-size: calc(10.5px * var(--s)); color: var(--ink-faint); letter-spacing: .02em; }
 .tv .v { font-family: var(--mono); font-size: calc(15px * var(--s)); color: #fff; margin-top: 1px; direction: ltr; text-align: start; font-variant-numeric: tabular-nums; }
 [dir="rtl"] .tv .v { text-align: right; }
+.tv .v > bdi { font-family: var(--font); }
+.tv .v > bdi bdi { font-family: var(--mono); }
 .tv .v.a { color: var(--accent); }
 .tv .v.c { color: #7fdcff; }
 .tv .v small { font-size: .68em; color: var(--ink-dim); margin-inline-start: 4px; }
@@ -383,6 +388,8 @@ body.exporting #gl { object-fit: contain; background: #000; }
 #xdlg.open { opacity: 1; pointer-events: auto; }
 .xbox { width: min(460px, 94vw); max-height: 92vh; overflow-y: auto; padding: 18px 20px; border-radius: 16px; font-size: 13px; color: var(--ink);
   background: linear-gradient(165deg, rgba(16, 22, 38, .97), rgba(7, 10, 18, .98)); border: 1px solid var(--glass-edge); box-shadow: 0 30px 80px rgba(0, 0, 0, .6); }
+.xbox footer { position: sticky; bottom: -18px; margin: 0 -20px -18px; padding: 12px 20px 18px; background: linear-gradient(transparent, #080b14 28%); }
+.xbox select, .set-row select { text-overflow: ellipsis; }
 .xbox header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
 .xrow { margin-bottom: 11px; }
 .xrow > label { display: block; margin-bottom: 5px; color: var(--ink-dim); }
@@ -430,6 +437,13 @@ body.portrait #settings { width: 100vw; }
 @media (max-height: 520px) and (orientation: landscape) {
   .legend, .telemetry, .clock .date { display: none; }
   .modes { max-height: calc(100vh - 150px * var(--s)); overflow-y: auto; }
+  .caption { bottom: calc(8px + env(safe-area-inset-bottom, 0px)); width: 48vw; }
+  .shot-index { font-size: 10px; }
+  .shot-name { font-size: 18px; margin-top: 0; }
+  .shot-desc { font-size: 12px; line-height: 1.45; margin-top: 2px; }
+  .shot-bar { margin-top: 5px; }
+  .credit { margin-top: 3px; font-size: 9.5px; }
+  .toast { top: 14px; white-space: nowrap; }
 }
 /* v2: keep the right-hand column from overlapping now that the scene list has tabs */
 #hud.bi .mode-btn { padding-top: calc(2px * var(--s)); padding-bottom: calc(2px * var(--s)); }
@@ -443,9 +457,9 @@ body.portrait #settings { width: 100vw; }
 #hud.bi .modes { max-height: calc(384px * var(--s)); }
 .mode-tabs { position: sticky; top: calc(-6px * var(--s)); z-index: 1; margin: calc(-6px * var(--s)) calc(-6px * var(--s)) 4px; padding: calc(6px * var(--s)); background: #0b111e; }
 body.portrait .modes { max-height: none; }
-body.portrait .mode-tabs { position: static; margin: 0; padding: 0; background: none; }
+body.portrait .mode-tabs { position: sticky; top: auto; inset-inline-start: -5px; margin: 0; padding: 0 4px; }
 /* v4: a soft darkness behind the caption keeps it readable over bright trails */
-.caption::before { content: ""; position: absolute; z-index: -1; inset: -34% -14%; background: radial-gradient(closest-side, rgba(0, 0, 0, .58), rgba(0, 0, 0, .34) 55%, rgba(0, 0, 0, 0)); }
+.caption::before { content: ""; position: absolute; z-index: -1; inset: -4% -3%; border-radius: 40px; background: rgba(3, 5, 11, .78); filter: blur(calc(26px * var(--s))); }
 .mode-btn:focus-visible, .mode-tab:focus-visible, .leg-row:focus-visible, .xgo:focus-visible, .set-x:focus-visible, .set-reset:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
 
 /* Arabic letters are joined: they are never spaced apart */
@@ -457,7 +471,7 @@ body.portrait .mode-tabs { position: static; margin: 0; padding: 0; background: 
 /* Light Observatory */
 #echoLaunch { width: auto; grid-auto-flow: column; gap: 7px; padding: 0 13px; border-radius: 30px; color: #a7eaff; opacity: 1; background: #091829d9; font-size: 14px; }
 #echoLaunch svg { width: 18px; height: 18px; }
-@media (max-width: 820px) {
+@media (max-width: 1050px) {
   #echoLaunch span { display: none; }
   #echoLaunch { width: 34px; padding: 0; }
 }
@@ -632,7 +646,7 @@ body.timeOpen :is(#labels,#hud,#tools,#openStories,#snd) { visibility:hidden; }
  #timeScope .timeRoute { order:3; flex-basis:100%; gap:6px; }
  #timeScope .timeRoute label { flex:1; min-width:0; }
  #timeScope .timeRoute select { font-size:14px; min-width:0; width:100%; }
- #timeScope aside { top:calc(env(safe-area-inset-top,0px) + 147px); inset-inline:10px; transform:none; grid-template-columns:repeat(4,1fr); padding:5px 0; gap:0; font-size:10px; text-align:center; border:0; }
+ #timeScope aside { top:calc(env(safe-area-inset-top,0px) + 147px); inset-inline:10px; transform:none; grid-template-columns:repeat(4,1fr); align-items:end; padding:5px 0; gap:0; font-size:10px; text-align:center; border:0; }
  #timeScope strong { font-size:clamp(11px,3.35vw,16px); }
  #timeScope .timeDeck { padding:8px; bottom:calc(env(safe-area-inset-bottom,0px) + 8px); }
  #timeScope .timeCaption b { font-size:15px; }
@@ -657,7 +671,7 @@ body.timeOpen :is(#labels,#hud,#tools,#openStories,#snd) { visibility:hidden; }
  #timeScope .timeRoute select { min-width:100px; padding:1px; min-height:30px; font-size:13px; }
  #timeScope .timeRoute { gap:4px; }
  #timeScope #timeSwap { min-height:30px; padding:2px 7px; }
- #timeScope aside { gap:1px; padding:0; }
+ #timeScope aside { gap:1px; padding:0 8px; }
  #timeScope h2 { font-size:15px; }
 }
 #timeScope #timeClock { font-size:12px; letter-spacing:.06em; white-space:nowrap; }

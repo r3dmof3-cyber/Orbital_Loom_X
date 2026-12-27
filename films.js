@@ -176,7 +176,7 @@ const cut = (x, w) => x.b === w;
         use(P.bh, { uCam: cam.eye, uFwd: c.fwd, uRight: c.right, uUp: c.up, uTan: [cam.tanX, cam.tanY], uRs: rs, uTime: (sim.realTime % 4000), uDiskIn: 3.0, uDiskOut: 11.5, uDepth: 0.5, uBoost: 1, uBound: 13.0 }); gl.drawArrays(gl.TRIANGLES, 0, 3); glow();
       }
       if (b < 4) label(p2, 'S2', b === 1 ? num(PH.s2(y).v) + ' ' + tx('كم/ث', 'km/s') : '', SKY, false, 1);
-      if (!seen) label([0, 0, 0], tx('الرامي A*', 'Sagittarius A*'), b === 0 ? tx('لا شيء يُرى هنا', 'nothing to be seen here') : '', '#ffb99a', true, b === 4 ? 1 - smooth(x.u * 5) : 1);
+      if (!seen) label([0, 0, 0], tx('الرامي A*\u200e', 'Sagittarius A*'), b === 0 ? tx('لا شيء يُرى هنا', 'nothing to be seen here') : '', '#ffb99a', true, b === 4 ? 1 - smooth(x.u * 5) : 1);
     },
     count(x) {
       const y = year(x); if (x.b === 1) return { k: ['سرعة النجم S2', 'Speed of S2'], v: num(PH.s2(y).v), u: ['كم/ث', 'km/s'], sub: [String(Math.floor(y)), String(Math.floor(y))] };
@@ -185,7 +185,7 @@ const cut = (x, w) => x.b === w;
       if (x.b === 4) return { k: ['المسافة إلى الثقب الأسود', 'Distance to the black hole'], v: num(cam.dist / U * PH.AU_KM / 1e6, cam.dist / U * PH.AU_KM / 1e6 < 100 ? 1 : 0), u: ['مليون كم', 'million km'] };
       return { k: ['السنة', 'Year'], v: String(Math.floor(y)), u: ['', ''] };
     },
-    facts: () => [['كتلة الثقب الأسود', 'Mass of the black hole', '4.15 M☉×10⁶'], ['زمن دورة S2', 'One lap of S2', '16.05 ' + tx('سنة', 'yr')], ['أقرب مسافة', 'Closest approach', '118 AU'], ['أقصى سرعة', 'Top speed', '7,700 km/s'], ['انحراف المدار', 'Swing of the orbit', '12′ / ' + tx('لفة', 'lap')], ['قطر أفق الحدث', 'Width of the horizon', '24.5 M km']],
+    facts: () => [['كتلة الثقب الأسود', 'Mass of the black hole', '4.15×10⁶ M☉'], ['زمن دورة S2', 'One lap of S2', '16.05 ' + tx('سنة', 'yr')], ['أقرب مسافة', 'Closest approach', '118 AU'], ['أقصى سرعة', 'Top speed', '7,700 km/s'], ['انحراف المدار', 'Swing of the orbit', '12′ / ' + tx('لفة', 'lap')], ['قطر أفق الحدث', 'Width of the horizon', '24.5 ' + tx('مليون كم', 'M km')]],
   });
 }
 
@@ -340,7 +340,7 @@ const cut = (x, w) => x.b === w;
       OBJ.forEach((o) => { const q = sOf(o[1]), v = near(o) ? clamp(1.4 - Math.abs(q - s) / 28, 0, 1) : 0; if (v > 0.02) label(v3.add(at(o), [0, o[4] * 1.12 + 0.6, 0]), tx(o[5], o[6]), tx(o[7], o[8]), GOLD, true, v); });
     },
     count(x) { const a = ago(reach(x)); return { k: ['ترى الماضي قبل', 'You are seeing the past'], v: a.v, u: [a.u[0], a.u[1] + ' ago'] }; },
-    facts: () => [['القمر', 'Moon', '1.3 s'], ['الشمس', 'Sun', '8 min 19 s'], ['أقرب نجم', 'Nearest star', '4.24 ' + tx('سنة', 'yr')], ['مركز المجرة', 'Galactic centre', '26,700 ' + tx('سنة', 'yr')], ['أندروميدا', 'Andromeda', '2.5 M ' + tx('سنة', 'yr')], ['أبعد مجرة (MoM-z14)', 'Farthest galaxy (MoM-z14)', '13.5 B ' + tx('سنة', 'yr')]],
+    facts: () => [['القمر', 'Moon', '1.3 s'], ['الشمس', 'Sun', '8 min 19 s'], ['أقرب نجم', 'Nearest star', '4.24 ' + tx('سنة', 'yr')], ['مركز المجرة', 'Galactic centre', '26,700 ' + tx('سنة', 'yr')], ['أندروميدا', 'Andromeda', '2.5 ' + tx('مليون سنة', 'M yr')], ['أبعد مجرة (MoM-z14)', 'Farthest galaxy (MoM-z14)', '13.5 ' + tx('مليار سنة', 'B yr')]],
   });
 }
 
@@ -439,7 +439,7 @@ const cut = (x, w) => x.b === w;
       if (x.b === 3) return { k: ['احتمال الاندماج', 'Chance of merging'], v: '≈ 50', u: ['%', '%'], sub: ['خلال 10 مليارات سنة', 'within 10 billion years'] };
       return { k: ['لو التقتا: بعد', 'If they meet: in'], v: num(4.0 + (step(x) * DT) * GYR, 1), u: ['مليار سنة', 'billion years'] };
     },
-    facts: () => [['المسافة إليها', 'Distance', '2.5 M ' + tx('سنة ضوئية', 'ly')], ['سرعة الاقتراب', 'Approach speed', '110 km/s'], ['احتمال الاندماج', 'Chance of merging', tx('نحو النصف', 'about half')], ['خلال', 'Within', '10 B ' + tx('سنة', 'yr')], ['نجوم في المحاكاة', 'Stars simulated', num(NP)], ['المصدر', 'Source', 'Sawala et al. 2025']],
+    facts: () => [['المسافة إليها', 'Distance', '2.5 ' + tx('مليون سنة ضوئية', 'M ly')], ['سرعة الاقتراب', 'Approach speed', '110 km/s'], ['احتمال الاندماج', 'Chance of merging', tx('نحو النصف', 'about half')], ['خلال', 'Within', '10 ' + tx('مليارات سنة', 'B yr')], ['نجوم في المحاكاة', 'Stars simulated', num(NP)], ['المصدر', 'Source', 'Sawala et al. 2025']],
   });
 }
 

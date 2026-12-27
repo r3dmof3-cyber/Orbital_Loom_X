@@ -109,6 +109,8 @@
   /* ── labels (own pool, same styling as the engine's) ── */
   /* a name keeps its own element for as long as it is on the screen, so no word ever turns into another one in place */
   const pool = [], byName = new Map(); let used = 0, tickNo = 0, asked = new Map();
+  /* inside an Arabic page a figure and its Latin unit (32 M☉, 1.05 R⊕) are isolated, or the two trade places */
+  const apart = (s) => (S.language === 1 ? s : s.replace(/[\d.,]+(?: [A-Za-z☉⊕]+)+/g, '\u2066$&\u2069'));
   function label(pos, name, sub, color, center, alpha) {
     if (!used) { tickNo++; asked = new Map(); }
     used++;
@@ -123,12 +125,13 @@
     el._tick = tickNo;
     const cls = 'lbl ' + (center ? 'bh' : 'planet'); if (el._cls !== cls) { el._cls = cls; el.className = cls; }
     const nEl = el.children[1], dEl = el.children[2];
-    if (nEl.textContent !== name) nEl.textContent = name;
-    if (dEl.textContent !== (sub || '')) dEl.textContent = sub || '';
+    const n = apart(name), d = apart(sub || '');
+    if (nEl.textContent !== n) nEl.textContent = n;
+    if (dEl.textContent !== d) dEl.textContent = d;
     if (el._c !== color) { el._c = color; el.style.setProperty('--c', color || '#fff'); }
     E.place(el, project(cam.vp, pos), E.immersive() || (S.showLabels && S.hudLayout !== 2) ? E.fade() * (alpha === undefined ? 1 : alpha) : 0, center ? 0 : 6, center ? -4 : 0, center, 100 - used);
   }
-  const tx = (ar, en) => (S.language === 1 ? en : S.language === 2 && !E.isPortrait() ? `${ar} · ${en}` : ar);
+  const tx = (ar, en) => (S.language === 1 ? en : S.language === 2 && !E.isPortrait() ? `${ar} · \u2066${en}\u2069` : ar);
 
   /* ── fabric helper ── */
   const FAB_L = 62, NO_ORB = new Array(8).fill(1e5);
@@ -331,7 +334,7 @@
     if (cam.dist > 150) label([0, RS * 1.02, centre[2]], 'TON 618', tx('قطر أفق الحدث: 2600 وحدة فلكية', 'event horizon: 2,600 AU across'), '#ffcf8a', true);
     audio.tick = 0; audio.chirp = 0;
     facts = [['الكتلة', 'Mass', '66 <small>' + tx('مليار شمس', 'billion M☉') + '</small>'], ['قطر الأفق', 'Horizon width', '2,600 <small>AU</small>'], ['مقارنة بنبتون', 'vs Neptune’s orbit', '× 43'],
-      ['البعد', 'Distance', '10.4 <small>' + tx('مليار س.ض', 'billion ly') + '</small>'], ['مقارنة بالرامي A*', 'vs Sagittarius A*', '× 15,000'], ['الضوء يعبره في', 'Light crosses in', '15 <small>' + tx('يوماً', 'days') + '</small>']];
+      ['البعد', 'Distance', '10.4 <small>' + tx('مليار س.ض', 'billion ly') + '</small>'], ['مقارنة بالرامي A*\u200e', 'vs Sagittarius A*', '× 15,000'], ['الضوء يعبره في', 'Light crosses in', '15 <small>' + tx('يوماً', 'days') + '</small>']];
   }
 
   /* ═════════ parade of sizes ═════════ */
@@ -1028,7 +1031,7 @@
     kit: { st, X: X0, drawPath, circle, sprite, corona, label, tx, setMasses, depth, setWell: (L) => { fabL = L; }, drawFabric, stateBodies, stateGlow, upBasis, smooth, HDR, audio, TAU },
     odyssey: { build: odBuild, get sys() { return OD.sys; }, get chapter() { return OD.ch; }, get plan() { return OD.plan; } },
     hud(id, grid, lang) {
-      const html = facts.map((f) => `<div class="tv"><div class="l">${lang === 1 ? f[1] : lang === 2 ? f[0] + ' · ' + f[1] : f[0]}</div><div class="v">${f[2]}</div></div>`).join('');
+      const html = facts.map((f) => `<div class="tv"><div class="l">${lang === 1 ? f[1] : lang === 2 ? f[0] + ' · ' + f[1] : f[0]}</div><div class="v">${E.reading(String(f[2]))}</div></div>`).join('');
       if (html !== factsKey || grid._by !== id || (html && !grid.firstChild)) { factsKey = html; grid._by = id; grid.innerHTML = html; }
     },
   };
