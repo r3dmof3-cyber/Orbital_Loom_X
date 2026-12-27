@@ -359,6 +359,8 @@ body.story .legend, body.story #wave { display: none; }
 .lbl.planet.heard .n::after { content: ''; display: inline-block; width: .82em; height: .82em; margin-inline-start: .4em; vertical-align: -.08em; background: currentColor; opacity: .85; -webkit-mask: var(--wave) center / contain no-repeat; mask: var(--wave) center / contain no-repeat;
   --wave: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.4' stroke-linecap='round'%3E%3Cpath d='M4 9.500v5M9 5.500v13M14 8v8M19 10.500v3'/%3E%3C/svg%3E"); }
 #snd { position: fixed; z-index: 45; width: min(292px, calc(100vw - 20px)); padding: 6px; border-radius: 12px; background: rgba(9, 14, 25, .96); border: 1px solid var(--glass-edge); color: #e9eef8; font-size: 14.5px; line-height: 1.5; }
+#snd { max-height: min(68vh, 440px); overflow-y: auto; }
+#snd canvas { display: block; width: calc(100% - 24px); margin: 6px 12px; }
 #snd[hidden] { display: none; }
 #snd button { all: unset; box-sizing: border-box; display: flex; align-items: center; gap: 10px; width: 100%; min-height: 42px; padding: 6px 12px; border-radius: 8px; cursor: pointer; }
 #snd button::before { content: ''; flex: none; width: 9px; height: 9px; border-radius: 50%; border: 1.5px solid rgba(230, 236, 250, .5); }
@@ -545,4 +547,40 @@ body:not(.story) .lbl { transition: opacity .14s ease; }
 }
 @media (max-width: 470px) {
   body.portrait .brand { display: none; }
+}
+
+/* Two experiments, one calendar. */
+#echo .experiments, #echo .actions { display: flex; gap: 6px; }
+#echo .experiments { margin-inline-start: auto; }
+#echo button[aria-pressed=true] { background: #15354c; color: #94ebff; border-color: #59c9ff88; }
+#echo .send { flex: 1; }
+#echo .cues { font-size: 13px; }
+#echo.doppler .numbers strong { font-size: clamp(17px,1.7vw,23px); color: var(--shift); }
+#echo.doppler .curve path { stroke: var(--shift); }
+#echo.doppler .send { background: var(--shift); }
+#echo .readHead { display: none; }
+#echo.listening .readHead {
+  display: block; position: absolute; top: 27%; left: 6.67%; height: 22%; width: 2px;
+  background: #fff; box-shadow: 0 0 10px 2px #c8edff;
+  animation: listen-scan 2.55s linear both;
+}
+@keyframes listen-scan {
+  0% { left: 6.67%; }
+  45% { left: 93.33%; top: 27%; opacity: 1; }
+  46% { opacity: 0; }
+  54% { opacity: 0; }
+  55% { top: 62%; left: 6.67%; opacity: 1; }
+  100% { top: 62%; left: 93.33%; }
+}
+@media (max-width:740px) {
+  #echo header { flex-wrap: wrap; row-gap: 8px; }
+  #echo .experiments { order: 3; width: 100%; }
+  #echo .experiments button { flex: 1; padding: 6px; font-size: 14px; }
+  #echo header small { font-size: 10px; }
+  #echo .actions button { padding: 10px 7px; font-size: 13px; }
+  #echo .sky { width: min(100%,33dvh); }
+  #echo .numbers { gap: 4px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  #echo.listening .readHead { animation: none; display: none; }
 }

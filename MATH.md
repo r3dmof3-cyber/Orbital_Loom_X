@@ -247,3 +247,16 @@ The belt is an illustrative population with deterministic seeds. Semimajor axes 
 the same optional time compression used for the planets. Two Newton corrections solve
 Kepler's equation at small eccentricity. The particles are not catalogued asteroids.
 Solar filaments and auroral ovals are procedural art, independent of space-weather observations.
+
+## 18. Doppler lab
+
+For a selected UTC midnight, differentiate three-dimensional Earth–planet separation
+using samples ten minutes on either side. At the first epoch use a forward three-point
+difference. Positive radial speed v means recession. The first-order, one-way shift
+at a hypothetical carrier of 1 GHz is −10⁹ v/c in hertz. The annual graph uses these
+unamplified daily shifts. This model omits light-time corrections, terrestrial rotation
+and relativistic effects. It uses the same approximate heliocentric elements as the map.
+
+For listening, compare 440 Hz with 440 × (1 − 1500 v/c) Hz. Both traces span 20 ms.
+The coloured filaments decorate the central sinusoid. The separate light-time replay
+uses sound cues at departure, relay and return, panned by projected position.

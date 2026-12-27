@@ -177,6 +177,21 @@ function planetPos(i, jd) {
   const q = planetEl(i, jd), s = orbitState(q.a, q.e, q.M * D2R, 1);
   return planeToEcl(s.x, s.y, q.w, q.I, q.node);
 }
+// Instantaneous separation rate: sample symmetric about the epoch.
+// Use one-sided differences at the edges of the element table.
+function doppler(i, jd) {
+  if (!Number.isInteger(i) || i < 0 || i > 7 || i === 2 || !Number.isFinite(jd)) throw new RangeError('Invalid transmitter');
+  const h = 1/144, first = jdOf(Date.UTC(1800,0,1));
+  const range = t => {
+    const a = planetPos(2,t), b = planetPos(i,t);
+    return Math.hypot(...a.map((x,k) => x-b[k]))*AU_KM;
+  };
+  const speed = jd-h < first ? (-3*range(jd)+4*range(jd+h)-range(jd+2*h))/(2*h*DAY_S)
+    : (range(jd+h)-range(jd-h))/(2*h*DAY_S);
+  // First order one-way radio Doppler. Only the listening example is exaggerated.
+  return { speed, shiftHz: -1e9*speed/C_KMS, audible: 440*(1-1500*speed/C_KMS) };
+}
+
 // A radio echo with an instantaneous relay. Hold the transmitter at emission,
 // iterate the receiver at arrival. Recompute the path for the return leg.
 function lightEcho(i, jd) {
@@ -333,6 +348,6 @@ function sunLight(air, sunEl) {
 
 root.OLX_PHYS = { AIR, skyLight, sunLight, D2R, R2D, TAU, AU_KM, C_KMS, LY_KM, LIGHT_AU_S, GM_SUN, YEAR_D, DAY_S, EPS, PRECESSION_YR, J2000, mod, wrap180, angle,
   eclToWorld, eqToEcl, eclLonLat, fromLonLat, jdOf, dateOf, STARS, starById, FIGURES, DIPPER, starDir, starSpace, northPole, poleDir, poleStar,
-  keplerE, orbitState, planeToEcl, planetEl, planetPos, planetEllipse, lightEcho, skyOf, constellationAt, moon, moonName, V_SUN, sunCourse, earthLead,
+  keplerE, orbitState, planeToEcl, planetEl, planetPos, planetEllipse, lightEcho, doppler, skyOf, constellationAt, moon, moonName, V_SUN, sunCourse, earthLead,
   HALLEY, halley, S2, s2, SUN_LIFE, sunAt, EARTH_AU_RSUN, GAL, galDir, BRIGHT };
 })(typeof window !== 'undefined' ? window : globalThis);

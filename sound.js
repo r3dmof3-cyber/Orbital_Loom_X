@@ -446,7 +446,9 @@ function create(C, out, o) {
     },
   };
   function build(id, w) {
-    const g = gain(0, Z.dry), gw = gain(0, Z.wet), src = [], keep = (s) => { src.push(s); return s; }, L = {
+    // Keep reflections wide while the direct planetary voice follows the image.
+    const seat = BODY.includes(id) && id !== 'sun' ? pan(0, Z.dry) : Z.dry;
+    const g = gain(0, seat), gw = gain(0, Z.wet), src = [], keep = (s) => { src.push(s); return s; }, L = {
       out(p, send) { const n = gain(1), q = pan(p, g); n.connect(q); n.connect(gain(send, gw)); return n; },
       osc: (type, f, to, ct) => keep(osc(type, f, to, ct)), loop(k, to, rate) { const n = C.createBufferSource(); n.buffer = sample(k); n.loop = true; n.playbackRate.value = rate || 1; n.connect(to); n.start(0, ran(0, 5)); return keep(n); }, noise: (to, rate) => L.loop('noise', to, rate),
       sweep(t, f0, f1, d, vol, p, to, slow) { const o = C.createOscillator(), e = gain(0, pan(p, to)); o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(f1, t + d); e.gain.setValueAtTime(0, t); e.gain.linearRampToValueAtTime(vol, t + d * (slow ? 0.4 : 0.25)); e.gain.linearRampToValueAtTime(0, t + d); o.connect(e); o.start(t); o.stop(t + d + 0.02); o.onended = () => e.disconnect(); },
@@ -456,7 +458,7 @@ function create(C, out, o) {
       /* stars: soft glassy notes of the scene's maqam, far apart in place and in pitch */
       stars(rate, vol, shift) { const o = L.out(0, 1.2); let a = 0; return (t, w2) => { while (a < t + 0.12) { a = Math.max(a, t) - Math.log(ran(0.05, 1)) / rate; const d = one([0, 2, 4, 6, 7, 9, 11, 14]), f = w2.root * 8 * st(degree(w2.mq, d)) * shift(); bell(f, vol * ran(0.35, 1) * Math.pow(700 / Math.max(f, 300), 0.4), ran(-0.95, 0.95), ran(2, 4), a + 0.02, o); } }; },
     };
-    const step = LAYER[id](L, w); return { g, gw, step, off: 0, end() { src.forEach((s) => { try { s.stop(); } catch (e) { /* over */ } }); g.disconnect(); gw.disconnect(); } };
+    const step = LAYER[id](L, w); return { g, gw, seat, step, off: 0, end() { if (seat !== Z.dry) seat.disconnect(); src.forEach((s) => { try { s.stop(); } catch (e) { /* over */ } }); g.disconnect(); gw.disconnect(); } };
   }
   /* so that every sound sits at a similar loudness (measured, tools/test_sound.html) */
   const TRIM = { sun: 0.24, dwarf: 0.34, earth: 1.1, mercury: 1.6, venus: 0.5, mars: 1, jupiter: 0.6, saturn: 1, uranus: 0.62, neptune: 1.1, galaxy: 0.85, cosmos: 1, far: 1, hole: 0.8, grav: 0.8, three: 0.8, decay: 1, field: 0.8, comet: 1, voyager: 1.5, night: 0.9 };
@@ -464,7 +466,12 @@ function create(C, out, o) {
   function voicesOfSpace(t, w, on) {
     const want = on ? (SPACE[w.shot] || SPACE.vortex)(w) : {}; let best = 0; main = '';
     Object.entries(want).forEach(([id, v]) => { if (v > best && !(id === 'decay' && !lastBoom)) { best = v; main = id; } if (!live[id] && v > 0.01 && sample('noise') && (!/sun|dwarf/.test(id) || sample('sun'))) live[id] = build(id, w); });
-    Object.entries(live).forEach(([id, L]) => { const v = (want[id] || 0) * TRIM[id] * w.f; set(L.g.gain, v, 0.7); set(L.gw.gain, v, 0.7); if (v > 0.003) { L.off = 0; L.step(t, w); } else if (!L.off) L.off = t; else if (t - L.off > 5) { L.end(); delete live[id]; } });
+    Object.entries(live).forEach(([id, L]) => {
+      if (L.seat.pan) {
+        const x = w.planet && BODY[w.planet.i] === id ? w.planet.pan || 0 : 0;
+        set(L.seat.pan, clamp(x, -0.8, 0.8), 0.14);
+      }
+      const v = (want[id] || 0) * TRIM[id] * w.f; set(L.g.gain, v, 0.7); set(L.gw.gain, v, 0.7); if (v > 0.003) { L.off = 0; L.step(t, w); } else if (!L.off) L.off = t; else if (t - L.off > 5) { L.end(); delete live[id]; } });
   }
   /* the inspiral and the fast pulsar */
   const chG = gain(0, Z.both(0.35)), ch1 = osc('sine', 40, chG), ch2 = osc('triangle', 80, gain(0.22, chG)), toG = gain(0, Z.both(0.2)), toO = osc('triangle', 716, filt('lowpass', 1500, 0.5, toG));
@@ -527,5 +534,43 @@ function create(C, out, o) {
   A.bell = bell; A.boom = boom; A.oud = oud; A.qanun = qanun; A.ney = ney; A.kaman = kaman; A.choir = choir; A.bass = bass; A.layers = () => Object.keys(live);
   return A;
 }
-window.OLX_SOUND = { create, SCN, SPACE, HEARD, BODY, MAQAM, NAME, TUNE, FORM, SCORE, IQA, degree, planetNote, chirpHz, whistle };
+// Observatory cues. One short-lived bus per demonstration. Cancel the bus
+// as well as the scheduled oscillators when the visitor changes the date.
+function signal(C, output, options) {
+  const bus = C.createGain(), start = C.currentTime + 0.025, voices = [];
+  bus.gain.value = 0.14;
+  bus.connect(output);
+  function sweep(delay, length, from, to, position, level) {
+    const t = start + delay, end = t + length;
+    const src = C.createOscillator(), env = C.createGain();
+    const pan = C.createStereoPanner ? C.createStereoPanner() : null;
+    src.frequency.setValueAtTime(from, t);
+    src.frequency.exponentialRampToValueAtTime(to, end);
+    env.gain.setValueAtTime(0,t);
+    env.gain.linearRampToValueAtTime(level,t+Math.min(0.035,length/5));
+    env.gain.setValueAtTime(level,end-length*0.35);
+    env.gain.exponentialRampToValueAtTime(0.0001,end);
+    src.connect(env);
+    if (pan) { pan.pan.value = position; env.connect(pan); pan.connect(bus); }
+    else env.connect(bus);
+    src.start(t); src.stop(end+0.01);
+    voices.push(src);
+  }
+  if (options.audible) {
+    sweep(0,1.15,440,440,0,0.83);
+    sweep(1.4,1.15,options.audible,options.audible,0,0.83);
+  } else {
+    const [earth, planet] = options.pan;
+    sweep(0,0.36,330,890,earth,0.75);
+    sweep(options.relay,0.42,1170,780,planet,0.59);
+    sweep(6,0.65,670,335,earth,0.7);
+    sweep(6.12,0.63,670,335,earth,0.23);
+  }
+  voices[voices.length-1].onended = () => bus.disconnect();
+  return () => {
+    bus.gain.setTargetAtTime(0,C.currentTime,0.008);
+    voices.forEach(v => v.stop(C.currentTime+0.05));
+  };
+}
+window.OLX_SOUND = { signal, create, SCN, SPACE, HEARD, BODY, MAQAM, NAME, TUNE, FORM, SCORE, IQA, degree, planetNote, chirpHz, whistle };
 })();

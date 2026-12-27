@@ -108,4 +108,11 @@ for (const i of [0, 1, 3, 4, 5, 6, 7]) {
   check('Echo path residual, planet ' + i, residual, 0, 0.01, ' km');
 }
 check('Mars during close approach, Aug 2003', P.lightEcho(3,day(2003,8,27)).outbound, 186, 2, ' s');
+for (const i of [0,1,3,4,5,6,7]) {
+  const jd = day(2026,12,27), d = P.doppler(i,jd);
+  const v = (P.skyOf(i,jd+0.01).dist-P.skyOf(i,jd-0.01).dist)*P.AU_KM/(0.02*86400);
+  check('Radial speed '+i, d.speed, v, 0.0001, ' km/s');
+  check('Radio shift '+i, d.shiftHz, -v*1e9/P.C_KMS, 0.4, ' Hz');
+  check('Audio mapping '+i, d.audible, 440*(1+d.shiftHz*1500/1e9), 1e-8);
+}
 console.log(bad ? `\n${bad} check(s) FAILED` : '\nall checks passed'); process.exit(bad ? 1 : 0);

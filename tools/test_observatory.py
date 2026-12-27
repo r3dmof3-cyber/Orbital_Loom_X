@@ -29,6 +29,15 @@ def check_page(browser, mode, width, height, url):
     for planet in [0, 1, 3, 4, 5, 6, 7]:
         page.select_option('#echo select', str(planet))
         assert page.locator('#echo strong').first.inner_text() != '00:00:00'
+    page.click('#echo .waveTab')
+    assert page.locator('#echo .distance').inner_text().startswith('440 Hz')
+    page.click('#echo .send')
+    page.wait_for_selector('#echo.listening')
+    page.click('#echo .send')
+    assert not page.locator('#echo.listening').count()
+    page.click('#echo .ends button')
+    page.click('#echo .echoTab')
+    page.click('#echo .cues')
     page.click('#echo .send')
     page.evaluate("document.querySelector('#echo i').getAnimations()[0].finish()")
     page.wait_for_function("document.querySelector('#echo .send').textContent.match(/Reply received|وصل الرد/)")
@@ -39,6 +48,12 @@ def check_page(browser, mode, width, height, url):
     page.click('#echoLaunch')
     page.click('#echo .dismiss')
     if mode == 'web':
+        page.click('#tools button[aria-haspopup=menu]')
+        page.locator('#snd button').nth(2).click()
+        page.wait_for_function('OLX_WEB.audio.score && __olx.sim.mixLevel > 0')
+        assert page.locator('#snd canvas').is_visible()
+        page.locator('#snd button').nth(3).click()
+        page.keyboard.press('Escape')
         page.keyboard.press('g')
         page.wait_for_selector('.gal.on')
         page.keyboard.press('Escape')

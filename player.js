@@ -345,7 +345,7 @@ window.addEventListener('olx:prop', (e) => { if (e.detail.name === 'language') {
 window.OLX_PLAYER = { open, close, go, jump, gallery, paint, state: P, list: LIST, frameFor };
 
 /* a phone held upright starts with the stories; a wide screen starts with the living wallpaper */
-const want = URLP.get('story'), plain = ['shot', 'hud', 'clean', 'export', 'follow', 'set', 'free', 'echo'].some((k) => URLP.has(k));
+const want = URLP.get('story'), plain = ['shot', 'hud', 'clean', 'export', 'follow', 'set', 'free', 'echo', 'lab'].some((k) => URLP.has(k));
 if (want && at(want) >= 0) open(want, Math.max(0, (+URLP.get('ch') || 1) - 1));
 else if (!plain && innerWidth < innerHeight * 0.8 && matchMedia('(pointer: coarse)').matches) open(upNext());
 })();

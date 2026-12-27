@@ -904,7 +904,7 @@ function updateSim(dt) {
   PLANETS.forEach((p, i) => { sim.phases[i] = (sim.phases[i] + wOf(p) * sdt) % TAU; });
   sim.scrollY = (sim.scrollY - S.sunVelocity * COS_T * sdt) % 1000;
   sim.realTime += dt;
-  sim.audio = lerp(sim.audio, S.audioReactive ? sim.audioT : 0, expK(dt, 10));
+  sim.audio = lerp(sim.audio, S.audioReactive ? Math.max(sim.audioT, sim.mixLevel || 0) : 0, expK(dt, 10));
 
   // camera
   cam.idle += dt;
@@ -1856,6 +1856,7 @@ window.livelyWallpaperPlaybackState = function (state) {
   const s = typeof state === 'object' && state ? state : { isPaused: state };
   const p = s.isPaused !== undefined ? bool(s.isPaused) || /pause|stop/i.test(String(s.isPaused)) : /pause|stop/i.test(String(state));
   livelyPaused = p;
+  if (p) window.OLX_WEB?.stopSignal();
   if (!p) last = performance.now();
 };
 

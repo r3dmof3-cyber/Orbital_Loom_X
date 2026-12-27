@@ -16,7 +16,7 @@ A live wallpaper for Windows that also runs in the browser and on a phone. It sh
 
 [مرصد الضوء · Light Observatory](https://r3dmof3-cyber.github.io/Orbital_Loom_X/?echo=mars)
 
-<sub>[v4.3.0](https://github.com/r3dmof3-cyber/Orbital_Loom_X/releases/latest) &nbsp;·&nbsp; WebGL2 &nbsp;·&nbsp; 4K &nbsp;·&nbsp; [MIT](LICENSE)</sub>
+<sub>[v4.4.0](https://github.com/r3dmof3-cyber/Orbital_Loom_X/releases/latest) &nbsp;·&nbsp; WebGL2 &nbsp;·&nbsp; 4K &nbsp;·&nbsp; [MIT](LICENSE)</sub>
 
 </div>
 
@@ -31,6 +31,14 @@ A live wallpaper for Windows that also runs in the browser and on a phone. It sh
 بدأتُ بهذا المشهد وحده، ثم كبر المشروع: ثقب أسود ينحني حوله الضوء، وغلاف الشمس وهو يشق ما بين النجوم، ونسيج الزمكان، وأغلفة جوية تشتت الضوء بقوانينها. وبعدها جاءت القصص، لأن المشهد الجميل يترك سؤالاً، والسؤال يستحق جواباً.
 
 كل ما تراه وتسمعه مكتوب بالكود، دون محرك ألعاب ولا مكتبات خارجية ولا ملفات صوتية، ونسخة Lively تعمل دون إنترنت. الصور الوحيدة في المشهد هي خرائط الكواكب المبنية على بيانات ناسا، ويمكنك إيقافها من الإعدادات لتظهر الأسطح المرسومة بالكود.
+
+## مختبر دوبلر
+
+افتح [مختبر دوبلر](https://r3dmof3-cyber.github.io/Orbital_Loom_X/?lab=doppler&echo=neptune) واختر «الأعلى» ثم «الأدنى». في كل مرة اضغط «استمع للمرجع ثم الإشارة». تسمع ترددًا مرجعيًا ثم تمثيلًا صوتيًا لانزياح التردد. الإشارة المفترضة راديوية بتردد غيغاهرتز واحد، والفرق النسبي مكبّر ١٥٠٠ مرة في الصوت ورسم الموجتين فقط.
+
+[عيّنة صوتية من المحرك](docs/Orbital-Loom-Signals.wav) — اسمع النبضة تنتقل من اليسار إلى اليمين وتعود، ثم قارن نغمتَي دوبلر. هذا الملف للمعاينة فقط.
+
+<img src="docs/screenshots/doppler.jpg" alt="مقارنة الموجة المرجعية بإشارة من نبتون" width="100%">
 
 ## مرصد الضوء
 
@@ -198,6 +206,7 @@ A live wallpaper for Windows that also runs in the browser and on a phone. It sh
 
 ## الإصدارات
 
+- **4.4.0** — مختبر دوبلر، ومؤثرات للنبضة الضوئية، وصوت الكوكب يتحرك معه بين السماعتين. افتح قائمة الصوت لرؤية طيف الترددات الحي.
 - **4.3.0** — اضغط **O** أو اختر «مرصد الضوء» لإرسال إشارة إلى أحد الكواكب السبعة. حرّك المؤشر على منحنى السنة لتعرف كيف يتغيّر زمن الرد. وفي الرحلة اختر كوكبًا لمشاهدته عن قرب، أو أوقف حزام الكويكبات من الإعدادات.
 - **[4.2.1](https://github.com/r3dmof3-cyber/Orbital_Loom_X/releases/tag/v4.2.1):** محور كل كوكب يشير إلى اتجاهه الحقيقي، فتميل حلقات زحل وأورانوس كما في الواقع، وتدور الكواكب حول نفسها في الاتجاه الصحيح.
 - **[4.2](https://github.com/r3dmof3-cyber/Orbital_Loom_X/releases/tag/v4.2):** أربعة خيارات للصوت، وموسيقى أغنى، وصوت لكل كوكب ومجرة.
@@ -342,6 +351,7 @@ Sunsets come from following sunlight through the air of each planet, so the same
 
 ### Versions
 
+- **4.4.0** — [Doppler lab](https://r3dmof3-cyber.github.io/Orbital_Loom_X/?lab=doppler&lang=1), timed pulse cues, moving stereo planet voices and a live spectrum in the sound menu. The on-demand listening example works even with the voyage muted and leaves the saved mode alone.
 - **4.3.0** — Press **O** for the Light Observatory. Send a pulse, scrub a year of echo times, or open a date directly with `?echo=mars&date=2026-12-27`. Select a planet for an inclined close-up. The asteroid belt can be switched off under Trails & planets.
 - **[4.2.1](https://github.com/r3dmof3-cyber/Orbital_Loom_X/releases/tag/v4.2.1):** every planet’s axis points where the real one does, so the rings of Saturn and Uranus lean as they should, and the planets turn the right way.
 - **[4.2](https://github.com/r3dmof3-cyber/Orbital_Loom_X/releases/tag/v4.2):** four sound choices, richer music, a voice for every planet and galaxy.
