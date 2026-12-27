@@ -9,16 +9,21 @@
   const name = i => planets[i][t('ar','en')];
   const dateOf = day => P.dateOf(Math.floor(day-.5)+.5).toISOString().slice(0,10);
   const clip = jd => E.clamp(jd,P.SKY_START,P.SKY_END);
-  const today = () => clip(P.jdOf(Date.parse(new Date().toISOString().slice(0,10))));
+  const now = () => clip(P.jdOf(Date.now()));
+  // One millisecond absorbs the rounding of a Julian date, so 12:23 never reads 12:22.
+  const stamp = () => new Date(P.dateOf(day).getTime()+1).toISOString();
   const parse = str => {
     const jd = P.jdOf(Date.parse(str));
     return Number.isFinite(jd) && jd>=P.SKY_START && jd<=P.SKY_END && dateOf(jd) === str ? jd : null;
   };
   const key = param => planets.findIndex(p=>p.key===params.get(param));
-  let observer = key('skyfrom'), target = key('target'), day = parse(params.get('date')) ?? today();
+  let observer = key('skyfrom'), target = key('target'), day = parse(params.get('date')) ?? now();
+  if (parse(params.get('date'))!==null && /^([01]\d|2[0-3]):[0-5]\d$/.test(params.get('time'))) {
+    day=clip(P.jdOf(Date.parse(params.get('date')+'T'+params.get('time')+'Z')));
+  }
   if (observer<0 || observer===8) observer=3;
   if (target<0 || target===observer) target=observer===2 ? 3 : 2;
-  let playing=false, speed=1, yaw=0, tilt=0, current, lastDay, dirty=true, drag, picks=[];
+  let playing=false, speed=1/24, shown=null, shownFor, settled=true, slowed=false, copied, manual='', yaw=0, tilt=0, current, lastDay, dirty=true, drag, picks=[];
   const box = document.createElement('dialog'), launch = document.createElement('button');
   launch.className='tbtn'; launch.id='timeLaunch';
   launch.title='آلة الزمن الكونية · Time machine (T)';
@@ -55,15 +60,15 @@
         <div>${t('الاستطالة الشمسية','Solar elongation')}<strong id="timeAngle" dir="ltr"></strong></div>
       </aside>
       <section class="timeDeck">
-        <div class="timeCaption"><b id="timeSummary"></b><small id="timeClock" dir="ltr"></small><button id="timeLens"></button></div>
+        <div class="timeCaption"><b id="timeSummary"></b><small id="timeClock" dir="ltr"></small><span class="timeTools"><button id="timeLink"></button><button id="timeLens"></button></span></div>
         <input type="range" dir="ltr" id="timeSeek" aria-label="${t('يوم السنة','Day of year')}" step="1">
         <div class="timeControls">
           <button id="timePlay"></button>
           <select id="timeRate" dir="ltr" aria-label="${t('سرعة الزمن','Rate')}">${[-12,-1,1/24,1,12].map(n=>`<option value="${n}">${n===1/24?t('ساعة/ث','1 h/s'):n+' '+t('يوم/ث','d/s')}</option>`).join('')}</select>
           <input type="date" id="timeDate" dir="ltr" min="${dateOf(P.SKY_START)}" max="${dateOf(P.SKY_END)}" aria-label="${t('التاريخ العالمي','UTC date')}">
-          <button id="timeToday">${t('اليوم','Today')}</button>
+          <button id="timeNow">${t('الآن','Now')}</button>
         </div>
-        <p>${t('من مركز الكوكب بتوقيت UTC. مواضع تقريبية، والأجرام مكبّرة. اسحب لاستكشاف السماء.','Planet-centred view · UTC · Approximate positions, enlarged bodies. Drag to explore.')}</p>
+        <p id="timeNote"></p>
       </section>`;
     $('Close').onclick=()=>box.close();
     $('Observer').onchange=e=>{
@@ -76,7 +81,8 @@
     $('Lens').onclick=()=>{scope.enlarged=!scope.enlarged; aim();};
     $('Play').onclick=()=>play(!playing);
     $('Rate').value=speed; $('Rate').onchange=e=>{speed=+e.target.value;};
-    $('Today').onclick=()=>seek(today());
+    $('Now').onclick=()=>seek(now());
+    $('Link').onclick=copyLink;
     $('Date').onfocus=()=>play(false);
     $('Date').onchange=e=>{const jd=parse(e.target.value);if(jd!==null)seek(jd);};
     $('Date').onblur=e=>{e.target.value=dateOf(day);};
@@ -106,12 +112,12 @@
     };
     chart.onpointercancel=()=>{drag=null;};
     document.body.classList.add('timeOpen');
-    box.showModal(); scope.bounds=null; scope.enlarged=true; aim(); play(false);
+    box.showModal(); scope.bounds=null; scope.enlarged=true; shown=null; manual=''; linked(false); aim(); play(false);
     E.telescope(scope);
   }
   box.onclose=()=>{
     if(box.open)return;
-    E.telescope(null); playing=false;drag=null;
+    E.telescope(null); playing=false;drag=null;clearTimeout(copied);
     document.body.classList.remove('timeOpen'); box.replaceChildren();
   };
   launch.onclick=()=>open();
@@ -136,8 +142,61 @@
     lens();dirty=true;tick(0);
   }
   function play(on){
-    playing=on; $('Play').textContent=on?t('إيقاف','Pause'):t('تشغيل','Play');
+    playing=on; settled=false; $('Play').textContent=on?t('إيقاف','Pause'):t('تشغيل','Play');
     $('Play').setAttribute('aria-pressed',on);
+  }
+  function note(){
+    const s=manual || (slowed ? t('دوران الكوكب مبطّأ لراحة العين. المواضع والقياسات تتبع السرعة المختارة.','Spin slowed for comfort. Positions and readings follow the chosen rate.')
+      : t('من مركز الكوكب بتوقيت UTC. مواضع تقريبية، والأجرام مكبّرة. اسحب لاستكشاف السماء.','Planet-centred view · UTC · Approximate positions, enlarged bodies. Drag to explore.'));
+    if($('Note').textContent!==s)$('Note').textContent=s;
+    $('Note').classList.toggle('link',!!manual);
+  }
+  function linked(done){
+    const s=done?t('نُسخ الرابط','Link copied'):t('انسخ الرابط','Copy link');
+    $('Link').innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="'+(done?'M5 13l4 4L19 7':'M10 14a4 4 0 0 0 6 .4l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-6-.4l-3 3a4 4 0 0 0 5.7 5.7l1-1')+'"/></svg><span role="status">'+s+'</span>';
+    $('Link').title=t('انسخ رابط هذه اللحظة','Copy a link to this moment');
+    $('Link').setAttribute('aria-label',done?s:$('Link').title);
+  }
+  // The link carries the viewpoint, target, UTC minute and language.
+  function link(){
+    const web=/^https?:$/.test(location.protocol) && !window.OLX_DESKTOP;
+    const url=new URL(web?location.origin+location.pathname:'https://r3dmof3-cyber.github.io/Orbital_Loom_X/'), at=stamp();
+    url.search=new URLSearchParams({skyfrom:planets[observer].key,target:planets[target].key,date:at.slice(0,10)})
+      +'&time='+at.slice(11,16)+(E.lang()===1?'&lang=1':'');
+    return url.href;
+  }
+  async function copyLink(){
+    const url=link(); let ok=false;
+    try { await navigator.clipboard.writeText(url); ok=true; }
+    catch {
+      // Wallpaper hosts may refuse the clipboard API. The field must sit inside the modal dialog to take focus.
+      const field=document.createElement('textarea');
+      field.value=url; field.style.cssText='position:fixed;opacity:0'; box.append(field); field.select();
+      try { ok=document.execCommand('copy'); } catch { /* shown below */ }
+      field.remove();
+    }
+    if(!box.open)return;
+    clearTimeout(copied);
+    manual=ok?'':url; linked(ok); note();
+    copied=setTimeout(()=>{manual='';if(box.open){linked(false);note();}},ok?2000:12000);
+  }
+  // A day a second would spin Jupiter more than twice a second. Cap the drawn spin at SPIN_CAP,
+  // then ease back to the computed angle once the rate allows it.
+  const SPIN_CAP=40*P.D2R;
+  function turn(dt,light){
+    const o=P.orientation(target,day-light/P.DAY_S), id=observer+':'+target;
+    const rate=playing?speed*o.rate*P.D2R:0;
+    slowed=scope.enlarged && Math.abs(rate)>SPIN_CAP;
+    if(shown===null || shownFor!==id || !scope.enlarged){shown=o.spin;shownFor=id;}
+    else {
+      shown+=E.clamp(rate,-SPIN_CAP,SPIN_CAP)*dt;
+      if(!slowed){
+        const gap=P.wrap180((o.spin-shown)*P.R2D)*P.D2R, size=Math.abs(gap);
+        shown=size<0.004?o.spin:shown+Math.sign(gap)*Math.min(size,Math.min(size*5,2.1)*dt);
+      }
+    }
+    settled=slowed||shown===o.spin;
+    scope.orientation={...o,spin:shown};
   }
   function seek(jd){play(false); day=clip(jd);dirty=true;tick(0);}
   function tick(dt){
@@ -146,7 +205,7 @@
       day=clip(day+dt*speed);
       if((day===P.SKY_END && speed>0)||(day===P.SKY_START && speed<0))play(false);
     }
-    if(!dirty && lastDay===day)return;
+    if(!dirty && lastDay===day && settled)return;
     if(day!==lastDay || current?.observer!==observer){
       current=P.skyFrom(observer,day);current.observer=observer;lastDay=day;
     }
@@ -155,8 +214,9 @@
     scope.direction=scope.enlarged?b.dir:P.fromLonLat(lon+yaw,E.clamp(lat+tilt,-87,87));
     const maxR = Math.max(50, innerHeight/2 - (innerHeight<521 ? 80 : innerWidth<761 ? 193 : 190));
     scope.radius=Math.min(innerWidth<600?0.29:0.195,maxR/(1.18*Math.min(innerWidth,innerHeight)));
-    scope.orientation=P.orientation(target,day-b.light/P.DAY_S);
-    $('Clock').textContent=P.dateOf(day).toISOString().slice(11,16)+' UTC';
+    turn(dt,b.light);
+    note();
+    $('Clock').textContent=stamp().slice(11,16)+' UTC';
     const date=dateOf(day), yr=+date.slice(0,4);
     if($('Date').value!==date && document.activeElement!==$('Date'))$('Date').value=date;
     const range=$('Seek'),start=clip(P.jdOf(Date.UTC(yr,0,1)));

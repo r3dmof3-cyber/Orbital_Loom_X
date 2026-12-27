@@ -280,7 +280,7 @@ const MERIDIAN = [
 function orientation(i, emissionJD) {
   const [ra,dec] = i === 8 ? [286.13,63.87] : NORTH_POLE[i];
   const [w,rate] = MERIDIAN[i];
-  return { axis:eqToEcl(ra,dec), node:eqToEcl(ra+90,0),
+  return { axis:eqToEcl(ra,dec), node:eqToEcl(ra+90,0), rate,
     spin:mod(w+rate*(emissionJD-J2000),360)*D2R };
 }
 const SKY_START = jdOf(Date.UTC(1800, 0, 2)), SKY_END = jdOf(Date.UTC(2049, 11, 31));

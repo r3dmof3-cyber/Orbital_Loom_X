@@ -278,8 +278,11 @@ Surface orientation uses fixed J2000 poles, a reference node at right ascension
 α + 90° and the constant and linear prime meridian terms from the
 [NAIF planetary constants kernel](https://naif.jpl.nasa.gov/pub/naif/generic_kernels/pck/pck00011.tpc)
 at emission. Textures, clouds and city lights are illustrative. Neither their
-geographic registration nor historical weather is guaranteed. Fast playback
-can alias the spin. The clock shows UTC to the minute.
+geographic registration nor historical weather is guaranteed. The clock shows
+UTC to the minute.
+
+At high playback rates the drawn spin is capped at 40° a second for comfort, since Jupiter would otherwise turn 29 times a second at
+12 days a second. Positions, phase and readings keep the chosen rate, and the surface returns to its computed angle on pause.
 
 The merged catalogue contains 46 stars with proper motion and observer parallax
 and 62 additional fixed directions. Magnitudes are held constant. Fainter filler

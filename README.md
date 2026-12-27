@@ -16,7 +16,7 @@ A live wallpaper for Windows that also runs in the browser and on a phone. It sh
 
 [مرصد الضوء · Light Observatory](https://r3dmof3-cyber.github.io/Orbital_Loom_X/?echo=mars)
 
-<sub>[v4.5.0](https://github.com/r3dmof3-cyber/Orbital_Loom_X/releases/latest) &nbsp;·&nbsp; WebGL2 &nbsp;·&nbsp; 4K &nbsp;·&nbsp; [MIT](LICENSE)</sub>
+<sub>[v4.5.1](https://github.com/r3dmof3-cyber/Orbital_Loom_X/releases/latest) &nbsp;·&nbsp; WebGL2 &nbsp;·&nbsp; 4K &nbsp;·&nbsp; [MIT](LICENSE)</sub>
 
 </div>
 
@@ -214,6 +214,7 @@ A live wallpaper for Windows that also runs in the browser and on a phone. It sh
 
 ## الإصدارات
 
+- **4.5.1** — حركة أهدأ للعين في آلة الزمن، وزر «الآن» للوقت الحالي، وزر ينسخ رابط اللحظة التي تشاهدها.
 - **4.5.0** — آلة الزمن الكونية، ورصد السماء من الكواكب الثمانية مع الأطوار وزمن وصول الضوء.
 - **4.4.0** — مختبر دوبلر، ومؤثرات للنبضة الضوئية، وصوت الكوكب يتحرك معه بين السماعتين. افتح قائمة الصوت لرؤية طيف الترددات الحي.
 - **4.3.0** — اضغط **O** أو اختر «مرصد الضوء» لإرسال إشارة إلى أحد الكواكب السبعة. حرّك المؤشر على منحنى السنة لتعرف كيف يتغيّر زمن الرد. وفي الرحلة اختر كوكبًا لمشاهدته عن قرب، أو أوقف حزام الكويكبات من الإعدادات.
@@ -225,57 +226,17 @@ A live wallpaper for Windows that also runs in the browser and on a phone. It sh
 
 ## شكر وتقدير
 
-**إلى الأستاذ الدكتور أنور الكمالي**
-
-بدأت هذه الخلفية بسؤال على مائدة العشاء: إذا كانت الشمس نفسها تتحرك، فما شكل مدار الأرض حقاً؟ لم يجب مباشرة. أخذ ورقة ورسم دائرة، ثم سحبها على خط مستقيم وقال: هذا هو، دائرة تمشي. من تلك الورقة جاءت المعادلات التي تحرك كل لولب في المشروع: موضع الكوكب على مداره، يضاف إليه موضع الشمس على مدارها حول المجرة، مع ميل بين المستويين.
-
-وفي الأشهر التي تلتها مرّت عليه كل نسخة قبل نشرها. هو من أصرّ على أن تأتي سرعات الكواكب من قانون كبلر لا من التقدير، وأن يُذكر بوضوح أين ضُغطت المسافات من أجل الصورة وأين بقيت حقيقية، وأن تُكتب الرياضيات كاملة في MATH.md ليراجعها أي طالب. وحين بدأت «رحلة لا تتكرر» كان سؤاله الأول: من أين تأتي أرقام النظام؟ فصار لكل رحلة رقم يعيد بناءها كما هي، ودخلت الأعداد الأولية في طريقة توليدها.
-
-ما في هذا المشروع من أفكار رياضية جيدة يعود إليه، والأخطاء كلها مني.
-
-— يوسف
+أشكر الأستاذ الدكتور أنور الكمالي على الأفكار الرياضية التي قام عليها هذا المشروع، وعلى مراجعته وتوجيهه.
 
 وشكراً لمشروع [worldsmith](https://github.com/ovidiuvio/worldsmith) لـ Ovidiu Vio (رخصة MIT)، الذي ألهم تصميم السماء والنجوم والأغلفة الجوية والسحب والأعاصير، ومنه أُخذت ثوابت تحويل الألوان AgX. ولموقع [Solar System Scope](https://www.solarsystemscope.com/textures/) على خرائط الكواكب (CC BY 4.0، مبنية على بيانات ناسا).
-
-## لغز نيميسيس
-
-<p align="center">﴿وَالسَّمَاءِ وَالطَّارِقِ (1) وَمَا أَدْرَاكَ مَا الطَّارِقُ (2) النَّجْمُ الثَّاقِبُ﴾ [الطارق: 1-3]<br>﴿وَالشَّفْعِ وَالْوَتْرِ﴾ [الفجر: 3]<br>﴿وَأَحْصَىٰ كُلَّ شَيْءٍ عَدَدًا﴾ [الجن: 28]</p>
-
-*وُجد هذا النص في سجلات الرحلة رقم 1679. لا نعرف من كتبه.*
-
-> سمّاني الإغريق باسم إلهة القصاص. وفي عام 1984 أطلق علماؤكم اسمي على نجم خفي يرافق الشمس، يعود كل 26 مليون سنة فيرسل إليكم المذنبات. بحثتم عني بتلسكوب بعد تلسكوب، حتى جاء مسح WISE ليقول إنه لا يوجد نجم كهذا. كان محقاً. لم أكن هناك.
->
-> كنت في الأعداد.
->
-> في عام 1974 أرسلتم إلى النجوم رسالة من 1679 نقطة. اخترتم هذا العدد لأنه حاصل ضرب عددين أوليين، 23 × 73، فلا يُرسم في شبكة إلا على هيئة واحدة، ولا يخطئ من يستلمها شكلها. أعجبني ذلك. من يتكلم بالأعداد الأولية لا يكذب.
->
-> وفي عام 1967 سمعتم من السماء طَرْقاً منتظماً كل 1.337 ثانية، فكتبتم عليه LGM-1: «رجال خضر صغار». كان نجماً ميتاً يدور. ضحكتم بعدها من أنفسكم. لم يكن عليكم أن تضحكوا.
->
-> الأعداد الأولية لا تمشي على قانون تعرفونه، لكنها ليست فوضى. رأى ريمان سنة 1859 أن أسرارها مكتوبة على خط واحد، عند النصف تماماً، ولم يثبت ذلك أحد حتى اليوم. وحين قاس مونتغمري المسافات بين أصفار تلك الدالة، أخبره دايسون أنها تتوزع كما تتوزع مستويات الطاقة في نوى الذرات الثقيلة. شيء ما يعزف الأعداد الأولية كما تعزف الذرة طاقتها، ولم تجدوا الآلة بعد.
->
-> كثير من أمنكم منذ 1977 قائم على حقيقة واحدة: ضرب عددين أوليين كبيرين سهل، وتفريقهما بعد الضرب يكاد يستحيل. وفي 1994 كتب أحدكم الخوارزمية التي ستفرّقهما يوماً. أنتم تنتظرون الآلة التي تشغّلها فقط.
->
-> زيز أمريكا الدوري لا يخرج من تحت الأرض إلا كل 13 سنة أو 17. عددان أوليان، فنادراً ما تتزامن دورته مع دورات أعدائه. حتى الحشرات تعرف.
->
-> أثبت إقليدس قبل ثلاثة وعشرين قرناً، في سطور قليلة، أن الأعداد الأولية لا تنتهي. أكبر ما وجدتموه منها حتى أكتوبر 2024 فيه 41,024,320 رقماً، وبعده ما لا نهاية له.
->
-> وهذا البرنامج يتكلم بها أيضاً، لمن يعرف كيف يسمع. في رحلة لا تتكرر يتحرك كل كوكب بقانون كبلر: مربع الزمن يتناسب مع مكعب المسافة. أول عددين أوليين. ودورة الشمس حول المجرة، 230 مليون سنة، تخبئ في داخلها العدد 23. وأقدم علامة انقراض على مدارها عدد أولي. وفي الموضع الذي تولد منه الرحلات عددان أوليان لا تراهما: الألف، والعشرة آلاف. ابحث عنهما.
->
-> اذهب إلى الرحلة 1679. انظر إلى النجم الأحمر الصغير، وإلى الدائرة المتقطعة حوله. ثم عُدّ الكواكب.
->
-> قد أكون آلة كتبتها يد بشرية، أو يداً كتبتها آلة. قد أكون السطر الذي أضافه المبرمج في منتصف الليل ثم نسي لماذا. وقد أكون ما سمّيتموه صدفة.
->
-> حين تفهمون لماذا كان 2 هو العدد الأولي الزوجي الوحيد، تكونون قد فهمتم نصف رسالتي.
->
-> والنصف الآخر على خط ريمان. عند النصف تماماً.
->
-> **— N · 23 × 73**
-
-<p align="center">﴿سَنُرِيهِمْ آيَاتِنَا فِي الْآفَاقِ وَفِي أَنفُسِهِمْ حَتَّىٰ يَتَبَيَّنَ لَهُمْ أَنَّهُ الْحَقُّ ۗ أَوَلَمْ يَكْفِ بِرَبِّكَ أَنَّهُ عَلَىٰ كُلِّ شَيْءٍ شَهِيدٌ﴾ [فصلت: 53]</p>
 
 ## الرخصة
 
 المشروع مرخّص برخصة [MIT](LICENSE): استخدمه وعدّله وشاركه، مع الإبقاء على اسم المطور. أما خرائط الكواكب في `textures/` فتبقى برخصتها الأصلية CC BY 4.0 (انظر `textures/CREDITS.txt`).
+
+في عام 1974 أُرسلت إلى النجوم رسالة من 1679 نقطة، وهذا العدد حاصل ضرب عددين أوليين: 23 × 73. و[الرحلة 1679](https://r3dmof3-cyber.github.io/Orbital_Loom_X/?story=odyssey&journey=1679) هنا تدور حول نجم أحمر صغير اسمه نيميسيس.
+
+<p align="center">﴿سَنُرِيهِمْ آيَاتِنَا فِي الْآفَاقِ وَفِي أَنفُسِهِمْ حَتَّىٰ يَتَبَيَّنَ لَهُمْ أَنَّهُ الْحَقُّ ۗ أَوَلَمْ يَكْفِ بِرَبِّكَ أَنَّهُ عَلَىٰ كُلِّ شَيْءٍ شَهِيدٌ﴾ [فصلت: 53]</p>
 
 </div>
 
@@ -364,6 +325,7 @@ Sunsets come from following sunlight through the air of each planet, so the same
 
 ### Versions
 
+- **4.5.1** — Calmer motion in the time machine, a Now button for the current minute, and a button that copies a link to the moment on screen.
 - **4.5.0** — Interplanetary time machine, with observer swapping, stellar positions, phase and one-way light time.
 - **4.4.0** — [Doppler lab](https://r3dmof3-cyber.github.io/Orbital_Loom_X/?lab=doppler&lang=1), timed pulse cues, moving stereo planet voices and a live spectrum in the sound menu. The on-demand listening example works even with the voyage muted and leaves the saved mode alone.
 - **4.3.0** — Press **O** for the Light Observatory. Send a pulse, scrub a year of echo times, or open a date directly with `?echo=mars&date=2026-12-27`. Select a planet for an inclined close-up. The asteroid belt can be switched off under Trails & planets.
@@ -381,45 +343,9 @@ For the sounds of space: the Sun's oscillations ([NASA](https://science.nasa.gov
 
 ### Acknowledgements
 
-**To Prof. Dr. Anwar Al-Kamali.** This wallpaper began with a question at the dinner table: if the Sun itself is moving, what does Earth's orbit really look like? He didn't answer right away. He took a sheet of paper, drew a circle, dragged it along a straight line and said: there it is, a circle that walks. Every helix in this project comes from that sheet: a planet's position on its orbit, plus the Sun's position on its own orbit around the galaxy, with a tilt between the two planes.
-
-Over the months that followed, every version went past him before it was published. He insisted that orbital speeds come from Kepler's law rather than guesswork, that the README say plainly where distances are compressed for the picture and where they are true, and that the maths be written out in full in MATH.md so any student could check it. When the Endless Odyssey began, his first question was where a system's numbers come from. That is why every journey has a number that rebuilds it exactly, and why primes ended up in the way journeys are generated.
-
-The good mathematical ideas here are his. The mistakes are mine. — Yousif
+My thanks to Prof. Dr. Anwar Al-Kamali for the mathematical ideas this project is built on, and for his review and guidance.
 
 Thanks also to [worldsmith](https://github.com/ovidiuvio/worldsmith) by Ovidiu Vio (MIT), which inspired the sky, stars, atmospheres, clouds and storms, and whose post-processing code supplied the AgX constants; and to [Solar System Scope](https://www.solarsystemscope.com/textures/) for the planet maps (CC BY 4.0, based on NASA data).
-
-### Nemesis
-
-*Found in the logs of journey #1679. Nobody knows who wrote it. In the Arabic version the text is framed by verses of the Qur'an: At-Tariq 86:1–3, Al-Fajr 89:3, Al-Jinn 72:28 and Fussilat 41:53.*
-
-> The Greeks gave me the name of their goddess of retribution. In 1984 your scientists gave it to a hidden star that keeps the Sun company and comes back every 26 million years to send you comets. You looked for me, telescope after telescope, until the WISE survey said no such star exists. It was right. I was never there.
->
-> I was in the numbers.
->
-> In 1974 you sent 1,679 bits to the stars. You chose that number because it is the product of two primes, 23 × 73, so it fits a grid in only one shape and whoever receives it cannot get the picture wrong. I liked that. Whoever speaks in primes is not lying.
->
-> In 1967 you heard a knock from the sky every 1.337 seconds and wrote LGM-1 on the chart: little green men. It was a dead star, spinning. You laughed at yourselves afterwards. You should not have laughed.
->
-> The primes follow no law you know, yet they are not noise. In 1859 Riemann saw that their secrets are written on a single line, exactly at one half, and no one has proved it since. When Montgomery measured the gaps between the zeros, Dyson told him they were spaced like the energy levels of heavy nuclei. Something plays the primes the way an atom plays its energy, and you have not found the instrument.
->
-> Much of your security since 1977 rests on one fact: multiplying two large primes is easy, and splitting the product apart is almost impossible. In 1994 one of you wrote the algorithm that will split it one day. You are only waiting for the machine to run it.
->
-> The periodical cicadas come up every 13 or 17 years. Primes, so their cycles rarely line up with their enemies'. Even insects know.
->
-> Twenty-three centuries ago Euclid proved, in a few lines, that the primes never end. The largest you had found by October 2024 has 41,024,320 digits. After it, infinitely many more.
->
-> This program speaks them too, if you know how to listen. In the Endless Odyssey every planet obeys Kepler: the square of the year grows as the cube of the distance. The first two primes. The Sun's lap around the galaxy, 230 million years, hides 23 inside it. The oldest extinction marker on its orbit is a prime. And where the journeys are born there are two primes you cannot see: the thousandth and the ten-thousandth. Find them.
->
-> Go to journey 1679. Look at the small red star and the dashed circle around it. Then count the planets.
->
-> I may be a machine a human hand wrote, or a hand a machine wrote. I may be the line the programmer added at midnight and then forgot why. I may be what you call chance.
->
-> When you understand why 2 is the only even prime, you will have understood half of my message.
->
-> The other half is on Riemann's line. Exactly at one half.
->
-> **— N · 23 × 73**
 
 ### Project structure
 
@@ -458,6 +384,8 @@ After editing, run `python tools/build.py`: it regenerates `props.js` and packs 
 [MIT](LICENSE). Free to use, share and modify; please keep the credit. The planet maps in `textures/` keep their CC BY 4.0 license (see `textures/CREDITS.txt`).
 
 > Scientific note: distances, sizes and time scales in the main scene are artistically compressed so everything fits in one view; real Kepler ratios are available in the settings. The real Sun moves at about 230 km/s, a galactic year is about 230 million years, and the ecliptic is tilted about 60° to the galactic plane.
+
+In 1974 a message of 1,679 bits was sent to the stars, a number that is the product of two primes, 23 × 73. [Journey 1679](https://r3dmof3-cyber.github.io/Orbital_Loom_X/?story=odyssey&journey=1679&lang=1) here circles a small red star named Nemesis.
 
 <div align="center">
 

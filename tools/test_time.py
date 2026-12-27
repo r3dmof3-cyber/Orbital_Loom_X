@@ -57,6 +57,8 @@ def check_page(browser, mode, width, height, url):
     lens.click()
     assert lens.get_attribute('aria-pressed') == initial
 
+    assert page.input_value('#timeRate').startswith('0.041')
+    page.select_option('#timeRate', '1')
     page.click('#timePlay')
     page.wait_for_selector('#timePlay[aria-pressed=true]')
     # Wait for the simulation clock. Shader compilation on software GPUs can stall the first frame.
@@ -64,6 +66,34 @@ def check_page(browser, mode, width, height, url):
     page.click('#timePlay')
     page.wait_for_selector('#timePlay[aria-pressed=false]')
     assert page.evaluate('__olx.gl.getError()') == 0
+
+    # The drawn spin is capped at high rates and the note says so.
+    target.select_option('4')
+    page.select_option('#timeRate', '12')
+    page.click('#timePlay')
+    page.wait_for_function("/slowed|مبطّأ/.test(document.querySelector('#timeNote').textContent)")
+    page.click('#timePlay')
+    page.wait_for_function("!/slowed|مبطّأ/.test(document.querySelector('#timeNote').textContent)")
+
+    # A copied link restores the viewpoint, the target and the minute.
+    page.evaluate('''() => { window.copied = '';
+        Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText: async s => { window.copied = s; } } }); }''')
+    page.click('#timeNow')
+    clock = page.inner_text('#timeClock')[:5]
+    day = date.input_value()
+    page.click('#timeLink')
+    page.wait_for_function('window.copied')
+    link = page.evaluate('window.copied')
+    assert f'skyfrom=mars&target=jupiter&date={day}&time={clock}' in link, link
+    assert link.startswith('https://r3dmof3-cyber.github.io/Orbital_Loom_X/?' if mode == 'desktop' else url), link
+    again = browser.new_page()
+    again.goto(url + '?' + link.split('?')[1])
+    again.wait_for_selector('#timeScope[open]')
+    assert again.inner_text('#timeClock')[:5] == clock and again.input_value('#timeDate') == day
+    assert (again.input_value('#timeObserver'), again.input_value('#timeTarget')) == ('3', '4')
+    again.close()
+    target.select_option('2')
+
     page.click('#timeClose')
     scope.wait_for(state='hidden')
     page.keyboard.press('t')

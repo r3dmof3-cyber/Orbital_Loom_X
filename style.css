@@ -613,6 +613,11 @@ body.timeOpen :is(#labels,#hud,#tools,#openStories,#snd) { visibility:hidden; }
 #timeScope .timeCaption { justify-content:space-between; }
 #timeScope .timeCaption b { font-size:18px; font-weight:500; }
 #timeScope #timeLens { padding:5px 12px; min-height:32px; color:#a8e7ff; font-size:14px; }
+#timeScope .timeTools { display:flex; gap:8px; }
+#timeScope #timeLink { display:flex; align-items:center; gap:6px; padding:5px 12px; min-height:32px; color:#a8e7ff; font-size:14px; }
+#timeLink svg { width:16px; height:16px; }
+#timeScope #timeNote { overflow-wrap:anywhere; }
+#timeScope #timeNote.link { display:block; user-select:all; }
 #timeSeek { width:100%; accent-color:#93e4ff; height:32px; display:block; cursor:ew-resize; }
 #timeScope .timeControls { justify-content:space-between; gap:6px; }
 #timeScope #timePlay { background:#93e4ff; color:#031628; font-weight:600; flex:1; }
@@ -633,7 +638,7 @@ body.timeOpen :is(#labels,#hud,#tools,#openStories,#snd) { visibility:hidden; }
  #timeScope .timeCaption b { font-size:15px; }
  #timeScope .timeControls :is(select,button,input[type=date]) { padding:5px; min-width:0; font-size:13px; }
  #timeScope .timeControls { gap:4px; }
- #timeScope p { font-size:11px; }
+ #timeScope p { font-size:11px; min-height:3em; }
  #echo .experiments button { padding:3px; font-size:12px; }
 }
 @media (max-height:650px) {
@@ -659,6 +664,9 @@ body.timeOpen :is(#labels,#hud,#tools,#openStories,#snd) { visibility:hidden; }
 @media (max-width:540px) {
  #timeScope .timeCaption { gap:4px; }
  #timeScope #timeLens { font-size:12px; padding:4px 6px; }
+ #timeScope .timeTools { gap:4px; }
+ #timeScope #timeLink { padding:4px 8px; }
+ #timeLink span { display:none; }
  #timeScope #timeClock { font-size:10px; }
  #timeScope .timeCaption b { font-size:13px; }
 }
