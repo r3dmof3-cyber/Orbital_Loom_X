@@ -262,14 +262,25 @@
       prev=p;
     }
     c.stroke();c.setLineDash([]);
-    const stars=new Map(), taken=[];
+    const stars=new Map(), taken=[], dots=current.bodies.map(b=>point(b.dir)).filter(p=>p&&inFrame(p));
     const text=(p,s,color,offset)=>{
       if(!s)return;
-      const y=p.y-offset;
       const width=c.measureText(s).width+12;
-      const x=Math.max(width/2,Math.min(w-width/2,p.x));
-      if(y<12||covered(x,y,width/2)||taken.some(q=>Math.abs(q.x-x)<(width+q.width)/2&&Math.abs(q.y-y)<20))return;
-      taken.push({x,y,width}); c.strokeStyle='#030912';c.lineWidth=3;c.strokeText(s,x,y);c.fillStyle=color;c.fillText(s,x,y);
+      // Above the dot, or below it when that place is taken. Beside the enlarged
+      // planet the whole name moves outwards, since the disc is masked out, but
+      // stays by its own dot and never covers another body's.
+      const place=[p.y-offset,p.y+offset+11].map(y=>{
+        let x=p.x;
+        if(scope.enlarged){
+          const reach=r*1.08+3,dy=Math.max(0,Math.abs(y-5-cy)-10);
+          const gap=dy<reach?Math.sqrt(reach*reach-dy*dy)+width/2:0;
+          if(Math.abs(x-cx)<gap)x=cx+(p.x<cx?-gap:gap);
+        }
+        return {x:Math.max(width/2,Math.min(w-width/2,x)),y,width};
+      }).find(({x,y})=>Math.abs(x-p.x)<=width*.65&&!dots.some(q=>Math.hypot(q.x-p.x,q.y-p.y)>1&&Math.abs(q.x-x)<width/2&&q.y>y-18&&q.y<y+8)&&y>=12&&y<h-4&&!covered(x,y,width/2)&&!taken.some(q=>Math.abs(q.x-x)<(width+q.width)/2&&Math.abs(q.y-y)<20));
+      if(!place)return;
+      const {x,y}=place;
+      taken.push(place); c.strokeStyle='#030912';c.lineWidth=3;c.strokeText(s,x,y);c.fillStyle=color;c.fillText(s,x,y);
     };
     for(const s of current.stars) stars.set(s.id,point(s.dir));
     c.strokeStyle='#89caff4d';c.beginPath();
