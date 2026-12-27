@@ -177,6 +177,23 @@ function planetPos(i, jd) {
   const q = planetEl(i, jd), s = orbitState(q.a, q.e, q.M * D2R, 1);
   return planeToEcl(s.x, s.y, q.w, q.I, q.node);
 }
+// A radio echo with an instantaneous relay. Hold the transmitter at emission,
+// iterate the receiver at arrival. Recompute the path for the return leg.
+function lightEcho(i, jd) {
+  if (!Number.isInteger(i) || i < 0 || i > 7 || i === 2 || !Number.isFinite(jd)) throw new RangeError('Invalid relay');
+  function leg(from, to, start) {
+    let seconds = 0, end;
+    for (let n = 0; n < 5; n++) {
+      end = planetPos(to, start + seconds / DAY_S);
+      seconds = Math.hypot(end[0] - from[0], end[1] - from[1], end[2] - from[2]) * LIGHT_AU_S;
+    }
+    return { seconds, end };
+  }
+  const earth = planetPos(2, jd), out = leg(earth, i, jd);
+  const back = leg(out.end, 2, jd + out.seconds / DAY_S);
+  return { earth, relay: out.end, home: back.end, outbound: out.seconds, inbound: back.seconds, total: out.seconds + back.seconds };
+}
+
 /* the whole ellipse of planet i as n points (AU, ecliptic J2000) */
 function planetEllipse(i, jd, n) {
   const q = planetEl(i, jd), b = Math.sqrt(1 - q.e * q.e), out = [];
@@ -316,6 +333,6 @@ function sunLight(air, sunEl) {
 
 root.OLX_PHYS = { AIR, skyLight, sunLight, D2R, R2D, TAU, AU_KM, C_KMS, LY_KM, LIGHT_AU_S, GM_SUN, YEAR_D, DAY_S, EPS, PRECESSION_YR, J2000, mod, wrap180, angle,
   eclToWorld, eqToEcl, eclLonLat, fromLonLat, jdOf, dateOf, STARS, starById, FIGURES, DIPPER, starDir, starSpace, northPole, poleDir, poleStar,
-  keplerE, orbitState, planeToEcl, planetEl, planetPos, planetEllipse, skyOf, constellationAt, moon, moonName, V_SUN, sunCourse, earthLead,
+  keplerE, orbitState, planeToEcl, planetEl, planetPos, planetEllipse, lightEcho, skyOf, constellationAt, moon, moonName, V_SUN, sunCourse, earthLead,
   HALLEY, halley, S2, s2, SUN_LIFE, sunAt, EARTH_AU_RSUN, GAL, galDir, BRIGHT };
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -218,3 +218,32 @@ M = a³ / P²        (a in astronomical units, P in years, M in Suns)
 ---
 
 © 2026 Y.A Al-Kmali · MIT License
+
+## 16. Light Observatory
+
+The calendar uses the same approximate JPL elements and J2000 ecliptic frame as the sky stories.
+Each sample starts at 00:00 UTC. With time in seconds, positions in AU and k = AU_KM / C_KMS,
+the outward light time solves
+
+    out = k |planet(t + out) - earth(t)|
+
+and the immediate answer solves
+
+    back = k |earth(t + out + back) - planet(t + out)|
+
+Each leg uses five fixed-point updates, converting seconds to days before adding to the Julian date.
+The checks compare each path with the separation of its independently evaluated endpoints.
+A small equation residual measures numerical convergence, not the accuracy of the ephemeris.
+Earth uses the Earth–Moon barycentre approximation. UTC approximates dynamical time here.
+The model ignores planetary radii, occultation, relativity and relay delays.
+The plotted distance is the outward path. The annual extrema use daily samples, not a continuous search.
+The six-second animation splits its duration in proportion to the two legs. The view projects
+onto the ecliptic with uniform scale and enlarged markers, while timing uses all three coordinates.
+
+## 17. Cinematic details
+
+The belt is an illustrative population with deterministic seeds. Semimajor axes from 2.1 to
+3.3 AU map into the compressed gap between Mars and Jupiter. Periods scale as a^1.5 before
+the same optional time compression used for the planets. Two Newton corrections solve
+Kepler's equation at small eccentricity. The particles are not catalogued asteroids.
+Solar filaments and auroral ovals are procedural art, independent of space-weather observations.

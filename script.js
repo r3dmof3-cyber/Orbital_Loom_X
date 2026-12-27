@@ -22,7 +22,7 @@ const S = {
   trailStyle: 0, trailColor: 0, orbitModel: 0, planetStyle: 0, planetScale: 1, waveAmplitude: 40, waveCount: 4,
   background: 0, quality: 1, renderScale: 1, fpsLimit: DESK ? 0 : 1, bloom: 1, exposure: 1, sunGlow: 1, cinematicFx: true,
   showLabels: true, showDropLines: true, showExtinctions: true, showGalaxyGrid: true, heliosphere: 0,
-  hudLayout: 0, hudOpacity: 0.9, showClock: true, accent: '#64D2FF', audioReactive: true, mouseParallax: true, directorStories: true, autoPerf: true, resolution: 0, photoMaps: true, showMoons: true, atmospheres: true, toneMap: 0, starDensity: 45, weather: true,
+  hudLayout: 0, hudOpacity: 0.9, showClock: true, accent: '#64D2FF', audioReactive: true, mouseParallax: true, directorStories: true, autoPerf: true, resolution: 0, photoMaps: true, showBelt: true, showMoons: true, atmospheres: true, toneMap: 0, starDensity: 45, weather: true,
   directorShuffle: false, journeyMode: 0, journeySeed: 2026, chapterLength: 15,
 };
 
@@ -60,7 +60,7 @@ const EVENTS = [
 /* frame: m = co-moving with the Sun's orbit, w = world, f = spacetime fabric plane */
 const SHOTS = [
   null,
-  { id: 'vortex',  tc: 0,    frame: 'm', yaw: 1.05, pitch: 0.36, dist: 66,   rate: 0.30, trail: 7,   gain: 1.0,  drift: 0.22, helio: 0, fabric: 0, grid: 0, ext: 0 },
+  { id: 'vortex',  tc: 0,    frame: 'm', yaw: 2.28, pitch: 0.56, dist: 57,   rate: 0.30, trail: 7,   gain: 1.0,  drift: 0.16, helio: 0, fabric: 0, grid: 0, ext: 0 },
   { id: 'side',    tc: 0,    frame: 'm', yaw: 1.42, pitch: 0.10, dist: 108,  rate: 0.38, trail: 15,  gain: 0.9,  drift: 0.10, helio: 0, fabric: 0, grid: 0, ext: 0 },
   { id: 'galaxy',  tc: 0.36, frame: 'm', yaw: 0.85, pitch: 0.50, dist: 2350, rate: 3.2,  trail: 140, gain: 0.24, drift: 0.12, helio: 0, fabric: 0, grid: 1, ext: 1 },
   { id: 'bh',      tc: 1,    frame: 'w', yaw: 0.30, pitch: 0.15, dist: 300,  rate: 0.9,  trail: 60,  gain: 0.5,  drift: 0.35, helio: 0, fabric: 0, grid: 0.5, ext: 0 },
@@ -256,6 +256,7 @@ const P = {}, FIXED = {
   skyStars: [SH.VS_SKYSTARS, SH.FS_POINT],
   galaxy: [SH.VS_GALAXY, SH.FS_GALAXY],
   bh: [SH.VS_FULL, SH.FS_BH],
+  belt: [SH.VS_BELT, SH.FS_BELT],
   corona: [SH.VS_BILL, SH.FS_CORONA],
   ring: [SH.VS_RING, SH.FS_RING],
   trail: [SH.VS_TRAIL, SH.FS_TRAIL],
@@ -877,7 +878,11 @@ function updateSim(dt) {
 
   // smoothed scene parameters
   const k = expK(dt, 0.9);
-  const rateTarget = shot.rate * S.timeSpeed * (cam.followIdx >= 0 ? 0.6 : 1);
+  const following = cam.followIdx >= 0;
+  const subject = following && PLANETS[cam.followIdx];
+  // Slow the orbital clock while inspecting a body. Keep even Mercury's
+  // portrait from sweeping the background around in a few seconds.
+  const rateTarget = S.timeSpeed * (following ? Math.min(shot.rate * 0.45, periodOf(subject) / 65) : shot.rate);
   cam.rate = Math.exp(lerp(Math.log(cam.rate), Math.log(rateTarget), expK(dt, 0.7)));
   cam.trail = Math.exp(lerp(Math.log(cam.trail), Math.log(shot.trail * S.trailLength), expK(dt, 0.55)));
   cam.gain = lerp(cam.gain, shot.gain, k);
@@ -885,9 +890,9 @@ function updateSim(dt) {
   cam.fabric = lerp(cam.fabric, shot.fabric, k);
   cam.grid = lerp(cam.grid, S.showGalaxyGrid ? shot.grid : 0, k);
   cam.ext = lerp(cam.ext, S.showExtinctions ? shot.ext : 0, k);
-  cam.wM = lerp(cam.wM, shot.frame === 'm' ? 1 : 0, k);
-  cam.wW = lerp(cam.wW, shot.frame === 'w' ? 1 : 0, k);
-  cam.wF = lerp(cam.wF, shot.frame === 'f' ? 1 : 0, k);
+  cam.wM = lerp(cam.wM, following || shot.frame === 'm' ? 1 : 0, k);
+  cam.wW = lerp(cam.wW, !following && shot.frame === 'w' ? 1 : 0, k);
+  cam.wF = lerp(cam.wF, !following && shot.frame === 'f' ? 1 : 0, k);
 
   // advance time
   const sdt = sim.paused ? 0 : dt * cam.rate;
@@ -911,18 +916,26 @@ function updateSim(dt) {
   cam.pX = lerp(cam.pX, S.mouseParallax ? cam.hoverX : 0, expK(dt, 2));
   cam.pY = lerp(cam.pY, S.mouseParallax ? cam.hoverY : 0, expK(dt, 2));
   const drift = Math.sin(sim.realTime * 0.045) * shot.drift + (shot.frame === 'w' && !shot.still ? sim.realTime * 0.02 : 0);
-  const yawT = shot.yaw + drift + cam.userYaw + cam.pX * 0.12;
-  const pitchT = clamp(shot.pitch + cam.userPitch - cam.pY * 0.06, -1.35, 1.35);
-  const following = cam.followIdx >= 0;
-  let distT = shot.dist;
-  if (following) distT = Math.max(PLANETS[cam.followIdx].size * S.planetScale * 14, PLANETS[cam.followIdx].R * 1.4 + 8);
+  let yaw = shot.yaw + drift, pitch = shot.pitch, distT = shot.dist;
+  if (following) {
+    // View from the day side at an oblique phase, above the orbital plane.
+    // Components in the moving camera frame (-t, vertical, radial).
+    const a = sim.phases[cam.followIdx] + (subject.ring ? 0.70 : 1.16);
+    const x = COS_T*Math.sin(a) - 0.32*SIN_T, z = -Math.cos(a);
+    yaw = Math.atan2(z,x);
+    pitch = Math.atan2(-SIN_T*Math.sin(a) + 0.32*COS_T, Math.hypot(x,z));
+    distT = subject.size * S.planetScale * (subject.ring ? 9.4 : 5.8);
+  }
+  const yawT = yaw + cam.userYaw + cam.pX * 0.12;
+  const pitchT = clamp(pitch + cam.userPitch - cam.pY * 0.06, -1.35, 1.35);
   if (shot.story) distT *= cam.storyDist || 1;
   distT *= Math.exp(cam.zoom);
+  if (following) distT = Math.max(distT, subject.size * S.planetScale * 2.65);
   cam.yaw.step(yawT, dt, 1.25, true);
   cam.pitch.step(pitchT, dt, 1.25);
   cam.logDist.step(Math.log(distT), dt, 1.05);
   cam.tc.step(following ? 0 : shot.tc, dt, 1.0);
-  cam.follow.step(following ? 1 : 0, dt, 1.4);
+  cam.follow.step(following ? 1 : 0, dt, following ? 2.1 : 1.4);
 }
 
 function planetRenderPos(i, F) {
@@ -1262,6 +1275,15 @@ function render() {
   gl.blendFunc(gl.ONE, gl.ONE);
   gl.bindVertexArray(emptyVAO);
 
+  // A single depth-tested point draw. Keep the diagram and story views clear.
+  const beltGain = (1 - cam.fabric) * (1 - clamp((cam.dist - 80) / 120, 0, 1));
+  if (S.showBelt && beltGain > 0.01) {
+    use(P.belt, { uVP: cam.vp, uSun: F.Sun, uX: F.r, uY: F.e2, uNormal: F.n,
+      uClock: sim.T, uPower: S.orbitModel === 1 ? 1 : 0.65, uFocal: cam.focal,
+      uScale: Math.max(0.7, pxScale), uGain: beltGain });
+    gl.drawArrays(gl.POINTS, 0, PHONE || DESK || GPU_TIER === 0 ? 1400 : 3600);
+  }
+
   // ── galactic plane grid ──
   if (cam.grid > 0.01) {
     use(P.plane, { uVP: cam.vp, uSize: 1900, uColor: accent, uGain: 0.10 * cam.grid, uSunR: RG });
@@ -1280,7 +1302,7 @@ function render() {
   if (S.showDropLines && cam.fabric < 0.98) {
     const N = 110;
     use(P.drop, Object.assign(pathUniforms(F), { uVP: cam.vp, uViewport: [W, Hh], uStep: trailYears * 1.1 / N, uCount: N, uWidth: 1.4 * pxScale,
-      uColor: [0.75, 0.82, 1.0], uGain: 0.32 * (1 - cam.fabric) }));
+      uColor: [0.75, 0.82, 1.0], uGain: 0.16 * (1 - cam.fabric) }));
     gl.drawArraysInstanced(gl.TRIANGLES, 0, 6, N);
   }
 
@@ -1292,7 +1314,7 @@ function render() {
     uGain: 0.45 * (1 - cam.fabric), uFadePow: 1.0, uHead: 0, uDash: 38, uStyle: 1, uHeadP: sunPos, uClear: SUN_R * sunScale * 1.6 }, 380);
 
   // ── planet helices ──
-  const tGain = cam.gain * (1 - cam.fabric) * (1 + sim.audio * 0.35);
+  const tGain = cam.gain * (1 - 0.88 * cam.follow.x) * (1 - cam.fabric) * (1 + sim.audio * 0.35);
   if (tGain > 0.003) {
     const width = (S.trailStyle === 1 ? 2.2 : S.trailStyle === 2 ? 5 : 7.5) * pxScale;
     PLANETS.forEach((p, i) => {
@@ -1332,7 +1354,7 @@ function render() {
   {
     const d = v3.len(v3.sub(sunPos, cam.eye));
     const q = clamp(sunRadius * 7.5, 30 * pxScale * d / cam.focal, Math.max(sunRadius * 2.2, 0.30 * Hh * d / cam.focal));   // never wider than a third of the view
-    use(P.corona, { uView: cam.view, uProj: cam.proj, uCenter: sunPos, uQuad: q, uTime: sim.realTime, uGain: S.sunGlow, uAudio: sim.audio, uTint: [1.0, 0.72, 0.38] });
+    use(P.corona, { uView: cam.view, uProj: cam.proj, uCenter: sunPos, uQuad: q, uDisc: sunRadius / q, uTime: sim.realTime, uGain: S.sunGlow, uAudio: sim.audio, uTint: [1.0, 0.72, 0.38] });
     gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
   }
 
@@ -1416,7 +1438,7 @@ function setLabelText() {
    each one tries its usual side, then the other sides, and fades out if there is no room. The interface panels count as
    taken space too. A label keeps the side it has as long as that side works, and glides when it has to move. */
 const askedLabels = [], everLabels = new Set();
-let labelEpoch = 0, panelBoxes = [], panelT = 0;
+let sunBox = null, labelEpoch = 0, panelBoxes = [], panelT = 0;
 /* a cut: the names of the scene that has gone leave with it, at once, instead of fading over the next one */
 function clearLabels() {
   panelT = 0; askedLabels.length = 0; everLabels.clear();
@@ -1434,12 +1456,18 @@ function layoutLabels(dt) {
   panelT -= dt;
   if (panelT <= 0) {
     panelT = 0.4; panelBoxes = [];
-    document.querySelectorAll('.modes, .legend, .telemetry, .caption, .clock, [data-solid]').forEach((e) => {
+    document.querySelectorAll('.modes, .legend, .telemetry, .caption, .clock, .brand, #tools, #openStories, [data-solid]').forEach((e) => {
       const st = getComputedStyle(e); if (st.display === 'none' || st.visibility === 'hidden' || +st.opacity < 0.1 || (e.closest('#hud') && hud.classList.contains('hidden'))) return;
       const b = e.getBoundingClientRect(); if (b.width > 4 && b.height > 4) panelBoxes.push([b.left - 4, b.top - 4, b.right + 4, b.bottom + 4]);
     });
   }
   const boxes = panelBoxes.slice(), hit = (b) => boxes.some((q) => b[0] < q[2] && b[2] > q[0] && b[1] < q[3] && b[3] > q[1]);
+  // Reserve the projected discs too, especially when several planets align.
+  if (!storyOf(activeShot) && sunBox) boxes.push(sunBox);
+  if (!storyOf(activeShot)) for (const body of screenPlanets) {
+    const p = project(cam.vp, body.pos), r = Math.max(4, body.pxR * viewW / W);
+    if (p) boxes.push([p.x-r, p.y-r, p.x+r, p.y+r]);
+  }
   askedLabels.sort((a, b) => b._ask.pri - a._ask.pri);
   const live = new Set(askedLabels);
   for (const el of askedLabels) {
@@ -1456,7 +1484,7 @@ function layoutLabels(dt) {
       if (b[0] < 2 || b[2] > iw - 2 || b[1] < 2 || b[3] > ih - 2 || hit(b)) continue;
       pick = i; boxes.push(b); break;
     }
-    const seen = el._a > 0.02, spot = pick < 0 ? (el._spot || 0) : pick, s = spots[spot] || spots[0], ox = s[0] - q.x, oy = s[1] - q.y;
+    const seen = el._a > 0.02 && el._spot === pick, spot = pick < 0 ? (el._spot || 0) : pick, s = spots[spot] || spots[0], ox = s[0] - q.x, oy = s[1] - q.y;
     el._spot = spot;
     el._ox = seen ? el._ox + (ox - el._ox) * k : ox; el._oy = seen ? el._oy + (oy - el._oy) * k : oy;
     el._a = pick < 0 ? 0 : q.a;
@@ -1486,7 +1514,9 @@ function updateLabels(F, sunPos) {
   const name = far ? (bi() ? `${T.ar.solar} · ${T.en.solar}` : l.solar) : (bi() ? `${T.ar.sun} · ${T.en.sun}` : l.sun);
   if (sunName.textContent !== name) sunName.textContent = name;
   if (sunD.textContent !== l.sunD) sunD.textContent = l.sunD;
-  place(labels.sun, sp, show * (1 - cam.fabric * 0.5), 0, -16 * s, true, 7);
+  const sr = sp ? Math.max(5, SUN_R * (0.5 + S.planetScale * 0.5) * cam.focal / sp.w * viewW / W) : 0;
+  sunBox = sp && [sp.x-sr, sp.y-sr, sp.x+sr, sp.y+sr];
+  place(labels.sun, sp, show * (1 - cam.fabric * 0.5), 0, -sr-6*s, true, 7);
   // direction of motion arrow
   const ahead = frameAt(sim.theta + Math.min(cam.trail * 0.45, 400) * omega());
   const ap = project(vp, ahead.Sun);
@@ -1592,6 +1622,11 @@ function buildLegend() {
   el.innerHTML = '';
   PLANETS.forEach((p, i) => {
     const r = document.createElement('div');
+    r.tabIndex = 0;
+    r.setAttribute('role', 'button');
+    r.addEventListener('keydown', (event) => {
+      if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); event.stopPropagation(); r.click(); }
+    });
     r.className = 'leg-row'; r.dataset.i = i;
     const c = trailColor(i).map((x) => Math.round(Math.min(1, x) * 255)).join(',');
     r.style.setProperty('--c', `rgb(${c})`);
@@ -1629,8 +1664,8 @@ function updateCaption(force) {
 function fmt(n, d) { return n.toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d }); }
 let hudTimer = 1, fpsAcc = 0, fpsN = 0, fps = 60;
 function updateHud(dt) {
-  fpsAcc += dt; fpsN++;
   if (immersive) return;                       // the story player has its own text; the panels underneath are hidden
+  fpsAcc += dt; fpsN++;
   hudTimer += dt;
   $('shotProgress').style.width = (S.viewMode === 0 && cam.followIdx < 0 ? clamp(shotTimer / directorHold(), 0, 1) * 100 : 100) + '%';
   if (hudTimer < 0.2) return;
@@ -1735,7 +1770,7 @@ canvas.addEventListener('wheel', (e) => { cam.zoom = clamp(cam.zoom + Math.sign(
 canvas.addEventListener('dblclick', () => { cam.userYaw = 0; cam.userPitch = 0; cam.zoom = 0; followPlanet(-1); });
 function pick(x, y) {
   let best = -1, bd = 1e9;
-  const dpr = (window.devicePixelRatio || 1) * S.renderScale;
+  const dpr = W / viewW;
   screenPlanets.forEach((sp) => {
     const p = project(cam.vp, sp.pos); if (!p) return;
     const d = Math.hypot(p.x - x, p.y - y), r = Math.max(sp.pxR / dpr, 4) + 16;
@@ -1781,6 +1816,7 @@ window.livelyPropertyListener = function (name, val) {
     case 'directorStories': S.directorStories = bool(val); DIRECTOR_ORDER = directorBase(); directorIdx = 0; if (S.viewMode === 0) setShot(DIRECTOR_ORDER[0]); break;
     case 'autoPerf': S.autoPerf = bool(val); if (!S.autoPerf) { drs = 1; resize(); } break;
     case 'photoMaps': S.photoMaps = bool(val); break;
+    case 'showBelt': S.showBelt = bool(val); break;
     case 'showMoons': S.showMoons = bool(val); break;
     case 'atmospheres': S.atmospheres = bool(val); break;
     case 'starDensity': S.starDensity = clamp(n, 0, 100); break;
@@ -1815,7 +1851,7 @@ window.livelyAudioListener = function (arr) {
   for (let i = 0; i < n; i++) { let v = Number(arr[i]) || 0; if (v > 1) v /= 255; s += v; }
   sim.audioT = clamp(s / n * 2.2, 0, 1);
 };
-let livelyPaused = false;
+let livelyPaused = false, chartOpen = false;
 window.livelyWallpaperPlaybackState = function (state) {
   const s = typeof state === 'object' && state ? state : { isPaused: state };
   const p = s.isPaused !== undefined ? bool(s.isPaused) || /pause|stop/i.test(String(s.isPaused)) : /pause|stop/i.test(String(state));
@@ -1827,18 +1863,22 @@ window.livelyWallpaperPlaybackState = function (state) {
 let last = performance.now(), lastDraw = 0;
 function frame(now) {
   requestAnimationFrame(frame);
-  if (livelyPaused || document.hidden) { last = now; return; }
+  if (chartOpen || livelyPaused || document.hidden) { last = now; return; }
   const cap = [30, 60, 0][S.fpsLimit];
-  if (cap && now - lastDraw < 1000 / cap - 1.5) return;
-  lastDraw = now;
+  // Keep fractional frame time on 90/120/144 Hz panels. Drop missed
+  // deadlines after stalls instead of trying to draw a burst of frames.
+  const interval = cap ? 1000 / cap : 0, elapsed = now - lastDraw;
+  if (elapsed < interval - 1.5) return;
+  lastDraw = interval && elapsed < 2 * interval ? lastDraw + interval : now;
   // some hosts hand the first frame a timestamp older than the page clock: a negative step would run the
   // simulation backwards and freeze the HUD timer for as long as the gap, so never step below zero
-  const dt = clamp((now - last) / 1000, 0, 0.1);
+  const wall = Math.max(0, (now - last) / 1000);
+  const dt = Math.min(wall, 0.1);
   last = now;
   updateSim(dt);
   render();
   startEarly(now); sendMap(now);
-  updateHud(dt);
+  updateHud(wall);
   autoPerf(dt);
 }
 /* dynamic resolution: drop the render scale when frames run long, creep back up when there is headroom */
@@ -1879,6 +1919,7 @@ window.__olx = { prebuild, PHONE, S, sim, cam, setShot, selectMode, followPlanet
   fabricMesh, T, SHOTS, labelLayer, hooks, render, resize, canvas, clamp, lerp, PLANETS,
   size: () => [W, Hh], view: () => [viewW, viewH], place, shot: () => activeShot, fade: () => fade, lang: () => S.language,
   setFixedSize: (sz) => { fixedSize = sz; resize(); }, setFrame: (f, snap) => { frameBox = f; if (snap) cam.lensSnap = true; }, frame: frameNow,
+  setChartOpen: (on) => { chartOpen = on; },
   setImmersive: (on) => { immersive = !!on; }, immersive: () => immersive, galaxy: () => galaxy, GAL: { RG, THETA0, RS }, hsl, tabOf, modeIcon, isPortrait: () => W < Hh * 0.8, onScreen: () => screenPlanets, planetLabel: (i) => labels.planets[i], followed: () => cam.followIdx, dip, maps, nebula, bake, freeBake, bakeClouds, blackbody, mulberry32, ATMOS, desk: DESK, tier: () => GPU_TIER, renderNow: () => { updateSim(0); render(); }, step: (dt) => { updateSim(dt); render(); } };
 requestAnimationFrame(frame);
 })();

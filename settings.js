@@ -23,7 +23,7 @@
   const GROUPS = [
     { ar: 'المشهد والحركة', en: 'Scene & motion', keys: ['language', 'viewMode', 'directorStories', 'directorInterval', 'directorShuffle', 'timeSpeed', 'sunVelocity', 'orbitModel', 'waveAmplitude', 'waveCount'] },
     { ar: 'رحلة لا تتكرر', en: 'Endless Odyssey', keys: ['journeyMode', 'journeySeed', 'chapterLength'] },
-    { ar: 'المسارات والكواكب', en: 'Trails & planets', keys: ['trailLength', 'trailStyle', 'trailColor', 'planetStyle', 'photoMaps', 'showMoons', 'atmospheres', 'weather', 'planetScale'] },
+    { ar: 'المسارات والكواكب', en: 'Trails & planets', keys: ['trailLength', 'trailStyle', 'trailColor', 'planetStyle', 'photoMaps', 'showBelt', 'showMoons', 'atmospheres', 'weather', 'planetScale'] },
     { ar: 'المظهر', en: 'Look', keys: ['accent', 'background', 'starDensity', 'sunGlow', 'bloom', 'exposure', 'toneMap', 'cinematicFx', 'heliosphere', 'showLabels', 'showDropLines', 'showExtinctions', 'showGalaxyGrid'] },
     { ar: 'الواجهة والتفاعل', en: 'Interface', keys: ['hudLayout', 'hudOpacity', 'showClock', 'showTools', 'soundMode', 'volume', 'audioReactive', 'mouseParallax'] },
     { ar: 'الأداء', en: 'Performance', keys: ['resolution', 'autoPerf', 'quality', 'renderScale', 'fpsLimit'] },

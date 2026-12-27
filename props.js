@@ -156,6 +156,11 @@ window.LIVELY_PROPS = {
   "value": true,
   "text": "خرائط حقيقية للكواكب (مع النمط الواقعي) / Photographic planet maps (Realistic style)"
  },
+ "showBelt": {
+  "type": "checkbox",
+  "value": true,
+  "text": "حزام الكويكبات / Asteroid belt"
+ },
  "showMoons": {
   "type": "checkbox",
   "value": true,

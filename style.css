@@ -252,7 +252,7 @@ html, body {
 .leg-row .hx .en2 { font-size: .9em; }
 #hud.bi .mode-btn { padding-top: calc(4px * var(--s)); padding-bottom: calc(4px * var(--s)); }
 #hud.bi .legend { top: calc(545px * var(--s)); }
-.leg-row .en2 { display: inline; margin-inline-start: .5em; margin-top: 0; }
+.leg-row .en2 { display: inline; margin-inline: .5em; margin-top: 0; }
 .leg-row .hx .en2 { display: none; }
 
 /* ───────── settings gear + drawer ───────── */
@@ -451,3 +451,98 @@ body.portrait .mode-tabs { position: static; margin: 0; padding: 0; background: 
 
 /* drawn scene icons */
 .mode-btn .ic svg { width: 1.35em; height: 1.35em; display: block; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+
+/* Light Observatory */
+#echoLaunch { width: auto; grid-auto-flow: column; gap: 7px; padding: 0 13px; border-radius: 30px; color: #a7eaff; opacity: 1; background: #091829d9; font-size: 14px; }
+#echoLaunch svg { width: 18px; height: 18px; }
+@media (max-width: 820px) {
+  #echoLaunch span { display: none; }
+  #echoLaunch { width: 34px; padding: 0; }
+}
+#echo {
+  margin: auto; width: min(1110px, 96vw); max-width: none; max-height: 95dvh; padding: 22px 30px 28px;
+  background: radial-gradient(ellipse at 55% 20%, #11233c, #060d1b 73%); color: #eff7ff;
+  border-radius: 24px; border: 1px solid #8fccff33; color-scheme: dark; overscroll-behavior: contain;
+  font: 15px/1.5 var(--font); box-shadow: 0 20px 90px #000b;
+}
+#echo::backdrop { background: #01050bc9; }
+#echo header, #echo .dates, #echo .route, #echo .ends, #echo .numbers { display: flex; align-items: center; gap: 12px; justify-content: space-between; }
+#echo header { padding-bottom: 14px; border-bottom: 1px solid #a8d9ff22; }
+#echo small { display: block; color: #aac1db; font-size: 13px; }
+#echo header small { font: 12px var(--mono); color: #7edcff; letter-spacing: 1px; }
+#echo h2 { font-size: 26px; font-weight: 600; }
+#echo button, #echo input, #echo select { font: inherit; cursor: pointer; border: 1px solid #aadfff33; border-radius: 10px; color: inherit; background: #101e32; padding: 8px 12px; }
+#echo button:hover { border-color: #8cdfff; background: #203954; }
+#echo .dismiss { font-size: 28px; line-height: 1; border-radius: 50%; width: 44px; height: 44px; }
+.echoGrid { display: grid; grid-template-columns: minmax(0,1fr) minmax(355px,38%); align-items: center; gap: 3%; padding-top: 20px; }
+#echo .sky { position: relative; background: radial-gradient(circle,#20365577,transparent 70%); }
+#echo canvas { width: 100%; display: block; }
+#echo .sky i { position: absolute; opacity: 0; width: 11px; height: 11px; border-radius: 50%; background: white; box-shadow: 0 0 7px 3px #fff,0 0 22px 9px #63e4ff; transform: translate(-50%,-50%); }
+#echo .deck { display: grid; gap: 12px; }
+#echo .route { justify-content: flex-start; gap: 20px; }
+#echo .route b { width: 78px; height: 78px; border-radius: 50%; background: #324358 center/cover; box-shadow: inset -19px -6px 24px 3px #020612e6,inset 3px 1px 5px #ffeaca99,0 0 26px #70bbff20; }
+#echo select { font-size: 26px; font-weight: 600; background: transparent; padding: 0 6px; border: none; min-width: 148px; }
+#echo option { background: #101e32; }
+#echo .dates { gap: 6px; }
+#echo input[type=date] { min-width: 0; padding-inline: 6px; }
+#echo .numbers { padding-top: 6px; font-size: 14px; color: #c6d6ed; }
+#echo strong { display: block; font: 500 clamp(23px,2.6vw,32px) var(--mono); color: #89e5ff; }
+#echo .numbers div:last-child strong { color: #ffc586; }
+#echo .distance { font: 14px var(--mono); color: #bed0ea; text-align: center; }
+#echo .send { background: #93e5ff; color: #021327; font-weight: 650; padding: 12px; }
+#echo .send:hover { background: #c0f2ff; }
+#echo .curve { position: relative; background: repeating-linear-gradient(#abcfff20 0 1px,transparent 1px 22px); }
+#echo .curve svg { display: block; width: 100%; height: 66px; }
+#echo input[type=range] { position: absolute; inset: 0; height: 100%; width: 100%; appearance: none; padding: 0; border: none; background: transparent; }
+#echo input::-webkit-slider-thumb { appearance: none; height: 66px; width: 4px; background: #ffc586; box-shadow: 0 0 10px #ffc586aa; }
+#echo .ends button { font-size: 13px; flex: 1; padding: 8px 2px; }
+#echo p { font-size: 13px; color: #a4b8d1; }
+@media (max-width: 740px) {
+  #echo { padding: 14px; width: 100vw; max-height: 100dvh; border-radius: 0; }
+  #echo .echoGrid { grid-template-columns: 1fr; gap: 8px; padding-top: 4px; }
+  #echo .sky { margin: auto; width: min(100%, 37dvh); }
+  #echo .deck { gap: 8px; }
+  #echo .route b { width: 54px; height: 54px; }
+  #echo header { padding-bottom: 6px; }
+  #echo h2, #echo select { font-size: 21px; }
+  #echo .dates { font-size: 13px; }
+  #echo .dates small { font-size: 11px; }
+}
+
+/* Keep the centre open for the orbits. Give the controls a solid contrast
+   floor even over the brightest part of the galactic plane. */
+body:not(.portrait) #hud .legend {
+  right: auto; left: calc(40px * var(--s)); top: max(106px, calc(165px * var(--s)));
+  min-width: calc(244px * var(--s)); padding: calc(14px * var(--s));
+}
+body:not(.portrait) .telemetry { left: calc(40px * var(--s)); right: auto; bottom: calc(36px * var(--s)); }
+body:not(.portrait) .panel, body:not(.portrait) #openStories {
+  background: linear-gradient(135deg, rgba(15,25,44,.91), rgba(4,10,21,.80));
+  border: 1px solid rgba(158,204,249,.19); border-radius: 14px;
+  box-shadow: inset 0 1px #cee7ff0d,0 10px 32px #0003;
+}
+body:not(.portrait) .tbtn { opacity: .93; background-color: #081121de; }
+body:not(.portrait) .tbtn:hover { background-color: #172b42; }
+body:not(.portrait) #hud .leg-row { padding: calc(6px * var(--s)) 0; font-size: max(11px,calc(13px * var(--s))); }
+body:not(.portrait) #hud .mode-btn { font-size: max(12px,calc(14px * var(--s))); }
+body:not(.portrait) .brand { background: #0309148f; padding: 7px 14px; border-radius: 12px; }
+body:not(.portrait) .shot-desc { font-size: max(13px,calc(16px * var(--s))); }
+body:not(.story) .lbl.planet .d { display: none; }
+body:not(.story) .lbl.planet .n, body:not(.story) .lbl.sun .n {
+  display: inline-block; padding: 3px 7px; background: #040c19ad; border-radius: 6px; font-size: max(11px,calc(13px * var(--s)));
+}
+body:not(.story) .lbl { transition: opacity .14s ease; }
+@media (max-aspect-ratio: 3/2) {
+  body:not(.portrait) .telemetry { display: none; }
+  body:not(.portrait) .brand .subtitle { display: none; }
+}
+@media (max-width: 1050px) {
+  body:not(.portrait) .brand { display: none; }
+  body:not(.portrait) #openStories .b { max-width: 166px; }
+}
+@media (max-height: 670px) {
+  body:not(.portrait) .telemetry { display: none; }
+}
+@media (max-width: 470px) {
+  body.portrait .brand { display: none; }
+}

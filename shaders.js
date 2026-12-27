@@ -830,7 +830,22 @@ void main(){
       float F = 0.02 + 0.98 * pow(1.0 - max(dot(V, H2), 0.0), 5.0);
       col += sunT * vec3(1.0, 0.96, 0.9) * (D * F * 0.25 * max(ndl, 0.0) + pow(nh, 12.0) * 0.05) * spec * step(0.0, ndl);
     }
-    col += night * uNight * smoothstep(0.1, -0.15, ndl);
+    col += night * uNight * (1.0 - smoothstep(-0.15, 0.1, ndl));
+#ifndef LITE
+    // Stylised auroral ovals in the rotating Earth frame. Use unit-circle
+    // coordinates so both the folds and the moving rays join across longitude.
+    if (uType == 2 && airy && uLod > 0.04 && ndl < 0.1 && abs(lat) > 0.68) {
+      float pole = abs(dot(p, normalize(vec3(0.06,-0.15,1.0))));
+      vec2 az = p.xy / max(length(p.xy),0.001);
+      float phase = uTime*0.12;
+      float wave = vnoise(vec3(az*3.5,phase));
+      float ray = vnoise(vec3(az*43.0,phase*2.0));
+      float arc = (pole - 0.92 + (wave-0.5)*0.09 + 0.006*sin(az.x*36.0+phase))*64.0;
+      vec3 curtain = vec3(0.04,1.0,0.55)*exp(-arc*arc);
+      curtain += vec3(0.38,0.12,0.74)*exp(-0.55*(arc-1.6)*(arc-1.6));
+      col += curtain*(0.12+ray*ray)*smoothstep(0.04,0.42,uLod)*(1.0-smoothstep(-0.45,0.1,ndl));
+    }
+#endif
     if (!airy) col += atm * atmK * (rim * 1.3 + pow(1.0 - mu, 1.4) * 0.10) * clamp(ndl + 0.45, 0.0, 1.0);
   } else if (uStyle == 1) {
     col = uColor * (0.18 + diff * 0.7) + uColor * pow(rim + 0.05, 1.3) * 3.2;
@@ -879,7 +894,7 @@ void main(){
 
 const FS_CORONA = H + NOISE + `
 in vec3 vPos; in vec2 vQ; out vec4 o;
-uniform float uTime, uGain, uAudio; uniform vec3 uTint;
+uniform float uTime, uGain, uAudio, uDisc; uniform vec3 uTint;
 void main(){
   float r = length(vQ);
   if (r > 1.0) discard;
@@ -892,7 +907,20 @@ void main(){
   float core = exp(-r * 15.0) * 1.15;
   float halo = rim / (1.0 + 46.0 * r * r) * (0.30 + 0.75 * rays * (0.55 + 0.9 * comb));
   float f = core * (1.0 - r) + halo * 0.95;
-  o = vec4(uTint * f * uGain * (1.0 + uAudio * 0.8), 0.0);
+  // Fine radial streamers and looping prominences fade below pixel scale.
+  float pixel = max(fwidth(r),0.0001);
+  vec3 light = uTint * f;
+  if (uDisc > 0.0) {
+    float h = max(0.0,r/uDisc-1.0);
+    float aa = smoothstep(5.0,22.0,uDisc/pixel);
+    float twist = ang + 0.035*comb + 0.012*h;
+    float arch = 0.26*abs(sin(11.0*twist + 0.35*sin(uTime*0.22)));
+    float loop = exp(-abs(h-arch)*32.0)*smoothstep(0.43,0.69,rays);
+    float filaments = pow(0.5+0.5*sin(66.0*twist + 7.0*rays),4.0);
+    light += vec3(1.0,0.32,0.075) * aa * (loop*0.95 + exp(-h*2.6)*(0.28+filaments*0.6));
+    light += uTint * rim * (0.12+0.32*rays)*comb;
+  }
+  o = vec4(light * uGain * (1.0 + uAudio * 0.8), 0.0);
 }`;
 
 // ── planetary rings ──
@@ -990,6 +1018,42 @@ void main(){
   o = vec4(col, a);
 }`;
 
+// Deterministic illustrative main belt. Map semimajor axes to the compressed
+// Mars–Jupiter gap. Solve Kepler twice for the deliberately small eccentricities.
+const VS_BELT = H + `
+uniform mat4 uVP;
+uniform vec3 uSun, uX, uY, uNormal;
+uniform float uClock, uPower, uFocal, uScale, uGain;
+out vec3 vFlux;
+float seed(uint x) {
+  x ^= x >> 16u; x *= 0x7feb352du; x ^= x >> 15u; x *= 0x846ca68bu; x ^= x >> 16u;
+  return float(x >> 8u) / 16777216.0;
+}
+void main() {
+  uint id = uint(gl_VertexID) * 9u;
+  float t = (seed(id)+seed(id+1u))*0.5;
+  float a = mix(2.1,3.3,t), e = seed(id+2u)*0.049;
+  float M = TAU * fract(seed(id+3u) + uClock / pow(a,1.5*uPower));
+  float E = M + e*sin(M);
+  E -= (E-e*sin(E)-M)/(1.0-e*cos(E));
+  float w = TAU*seed(id+4u), tilt = (seed(id+5u)-0.5)*0.17;
+  vec3 X = cos(w)*uX + sin(w)*uY;
+  vec3 Y = cos(tilt)*(cos(w)*uY - sin(w)*uX) + sin(tilt)*uNormal;
+  vec3 offset = mix(8.25,9.48,t) * ((cos(E)-e)*X + sqrt(1.0-e*e)*sin(E)*Y);
+  gl_Position = uVP*vec4(uSun+offset,1.0);
+  float z = max(0.01,gl_Position.w), size = seed(id+6u);
+  gl_PointSize = clamp((0.055+0.15*size*size)*uFocal/z,1.8,6.0*uScale);
+  vFlux = mix(vec3(0.49,0.67,0.89),vec3(1.0,0.72,0.48),seed(id+7u))
+    * (0.035+size*size*0.34)*uGain*smoothstep(0.7,4.0,z);
+}`;
+const FS_BELT = H + `
+in vec3 vFlux; out vec4 o;
+void main(){
+  vec2 p = gl_PointCoord*2.0-1.0;
+  float d = max(0.0,1.0-dot(p,p));
+  o = vec4(vFlux*d*d,0.0);
+}`;
+
 // ── analytic helical trails ──
 const PATH = `
 uniform float uTheta, uOmega, uRg, uAmp, uK, uCosT, uSinT;
@@ -1039,13 +1103,21 @@ void main(){
   float halo = exp(-x * x * 3.5);
   float prof = uStyle == 1.0 ? exp(-x*x*9.0) : core * 1.0 + halo * 0.32;
   float fade = uFadePow > 0.0 ? pow(max(1.0 - vS, 0.0), uFadePow) : 1.0;
-  fade *= smoothstep(1.0, 0.97, vS);
+  fade *= (1.0 - smoothstep(0.97, 1.0, vS));
   if (uDash > 0.0) fade *= step(0.45, fract(vS * uDash));
   if (uStyle == 2.0) { float k = fract(vS * uDots); fade *= pow(1.0 - abs(k - 0.5) * 2.0, 6.0) * 2.5; }
   float head = uHead * exp(-vS * 70.0);
   // a trail is the path of the body's centre: where it runs toward the camera it would show as a bright dot on the body's face
   if (uClear > 0.0) { float k = smoothstep(uClear * 0.95, uClear * 1.9, vD); fade *= k; head *= k; }
   vec3 col = mix(uColor, uColor2, vS);
+  if (uStyle == 0.0 && uHead > 0.0) {
+    // A hot core over a coloured sheath. Broaden subpixel cores without
+    // adding energy, so oblique strands survive at reduced resolution.
+    float variance = 1.0 + min(12.0, 4.3 * fwidth(x) * fwidth(x));
+    float centre = exp(-26.0*x*x/variance) * inversesqrt(variance);
+    prof = centre * 1.14 + halo * 0.31;
+    col = mix(col*col, col, 0.45+0.48*centre);
+  }
   o = vec4(col * prof * (fade + head) * uGain, 0.0);
 }`;
 
@@ -1300,7 +1372,7 @@ void main(){
   o = vec4(col, 1.0);
 }`;
 
-window.SH = { VS_FULL, FS_NEBGEN, FS_SKY, VS_SKYSTARS, FS_POINT, VS_GALAXY, FS_GALAXY, FS_BH, VS_BILL, FS_BODY, FS_BODY_MIN, FS_CORONA,
+window.SH = { VS_BELT, FS_BELT, VS_FULL, FS_NEBGEN, FS_SKY, VS_SKYSTARS, FS_POINT, VS_GALAXY, FS_GALAXY, FS_BH, VS_BILL, FS_BODY, FS_BODY_MIN, FS_CORONA,
   FS_CLOUDGEN, FS_WORLDGEN, VS_RING, FS_RING, VS_TRAIL, FS_TRAIL, VS_DROP, FS_DROP, VS_PLANE, FS_PLANE, VS_HELIO, FS_HELIO, VS_ISM, FS_ISM,
   VS_FABRIC, FS_FABRIC, FS_PRE, FS_DOWN, FS_UP, VS_COMP, FS_COMP };
 })();

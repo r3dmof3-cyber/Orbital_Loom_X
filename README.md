@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="docs/screenshots/hero.jpg" alt="Orbital Loom X: the Sun and its planets trailing helices past a crimson nebula, above the band of the Milky Way" width="100%">
+<img src="docs/screenshots/hero.jpg" alt="Orbital Loom X: the Sun, illustrative asteroid belt and planetary helices against the Milky Way" width="100%">
 
 # Orbital Loom X
 
@@ -14,7 +14,9 @@ A live wallpaper for Windows that also runs in the browser and on a phone. It sh
 
 **[Live demo](https://r3dmof3-cyber.github.io/Orbital_Loom_X/)** &nbsp;·&nbsp; **[Download the latest version for Lively](https://github.com/r3dmof3-cyber/Orbital_Loom_X/releases/latest/download/Orbital_Loom_X_Galactic_Voyage.zip)** &nbsp;·&nbsp; **[The maths](MATH.md)**
 
-<sub>[v4.2.1](https://github.com/r3dmof3-cyber/Orbital_Loom_X/releases/latest) &nbsp;·&nbsp; WebGL2 &nbsp;·&nbsp; 4K &nbsp;·&nbsp; [MIT](LICENSE)</sub>
+[مرصد الضوء · Light Observatory](https://r3dmof3-cyber.github.io/Orbital_Loom_X/?echo=mars)
+
+<sub>[v4.3.0](https://github.com/r3dmof3-cyber/Orbital_Loom_X/releases/latest) &nbsp;·&nbsp; WebGL2 &nbsp;·&nbsp; 4K &nbsp;·&nbsp; [MIT](LICENSE)</sub>
 
 </div>
 
@@ -29,6 +31,16 @@ A live wallpaper for Windows that also runs in the browser and on a phone. It sh
 بدأتُ بهذا المشهد وحده، ثم كبر المشروع: ثقب أسود ينحني حوله الضوء، وغلاف الشمس وهو يشق ما بين النجوم، ونسيج الزمكان، وأغلفة جوية تشتت الضوء بقوانينها. وبعدها جاءت القصص، لأن المشهد الجميل يترك سؤالاً، والسؤال يستحق جواباً.
 
 كل ما تراه وتسمعه مكتوب بالكود، دون محرك ألعاب ولا مكتبات خارجية ولا ملفات صوتية، ونسخة Lively تعمل دون إنترنت. الصور الوحيدة في المشهد هي خرائط الكواكب المبنية على بيانات ناسا، ويمكنك إيقافها من الإعدادات لتظهر الأسطح المرسومة بالكود.
+
+## مرصد الضوء
+
+كم تنتظر لو أرسلت رسالة إلى المريخ وردّ عليك فورًا؟ افتح [المرصد](https://r3dmof3-cyber.github.io/Orbital_Loom_X/?echo=mars) واختر تاريخًا بين 1800 و2049. يحدّد الخط الأزرق زمن رحلة الذهاب والعودة لكل يوم عند منتصف الليل بالتوقيت العالمي. اسحب على المنحنى أو اختر «الأقصر» و«الأطول» للمقارنة. تستغرق إعادة العرض ست ثوانٍ، ويظهر الزمن المحسوب فوق الزر.
+
+<img src="docs/screenshots/observatory.jpg" alt="مرصد الضوء في رحلة من الأرض إلى المريخ" width="100%">
+
+اختر الأرض من قائمة الكواكب لتقترب الكاميرا منها، واسحب لتدوير المشهد. انقر الفراغ للعودة إلى الرحلة.
+
+<img src="docs/screenshots/earth-portrait.jpg" alt="الأرض والقمر في وضع التتبع" width="100%">
 
 ## القصص
 
@@ -186,6 +198,7 @@ A live wallpaper for Windows that also runs in the browser and on a phone. It sh
 
 ## الإصدارات
 
+- **4.3.0** — اضغط **O** أو اختر «مرصد الضوء» لإرسال إشارة إلى أحد الكواكب السبعة. حرّك المؤشر على منحنى السنة لتعرف كيف يتغيّر زمن الرد. وفي الرحلة اختر كوكبًا لمشاهدته عن قرب، أو أوقف حزام الكويكبات من الإعدادات.
 - **[4.2.1](https://github.com/r3dmof3-cyber/Orbital_Loom_X/releases/tag/v4.2.1):** محور كل كوكب يشير إلى اتجاهه الحقيقي، فتميل حلقات زحل وأورانوس كما في الواقع، وتدور الكواكب حول نفسها في الاتجاه الصحيح.
 - **[4.2](https://github.com/r3dmof3-cyber/Orbital_Loom_X/releases/tag/v4.2):** أربعة خيارات للصوت، وموسيقى أغنى، وصوت لكل كوكب ومجرة.
 - **[4.1](https://github.com/r3dmof3-cyber/Orbital_Loom_X/releases/tag/v4.1):** موسيقى على طريقة الموشحات، وتنقل أنعم بين القصص، وفتح أسرع على الهاتف.
@@ -251,6 +264,10 @@ A live wallpaper for Windows that also runs in the browser and on a phone. It sh
 ---
 
 ## English
+
+### Light Observatory
+
+Press **O** in the voyage or use the radio icon. Choose a planet and a date from 1800 through 2049. The simulation follows the moving receiver on both legs. The curve shows round-trip times at midnight UTC. Drag along it to change the date. Six seconds of playback represent the full round trip. See [the model and assumptions](MATH.md#16-light-observatory).
 
 ### About
 
@@ -325,6 +342,7 @@ Sunsets come from following sunlight through the air of each planet, so the same
 
 ### Versions
 
+- **4.3.0** — Press **O** for the Light Observatory. Send a pulse, scrub a year of echo times, or open a date directly with `?echo=mars&date=2026-12-27`. Select a planet for an inclined close-up. The asteroid belt can be switched off under Trails & planets.
 - **[4.2.1](https://github.com/r3dmof3-cyber/Orbital_Loom_X/releases/tag/v4.2.1):** every planet’s axis points where the real one does, so the rings of Saturn and Uranus lean as they should, and the planets turn the right way.
 - **[4.2](https://github.com/r3dmof3-cyber/Orbital_Loom_X/releases/tag/v4.2):** four sound choices, richer music, a voice for every planet and galaxy.
 - **[4.1](https://github.com/r3dmof3-cyber/Orbital_Loom_X/releases/tag/v4.1):** music in the manner of the muwashshah, smoother moves between stories, a faster start on phones.
@@ -386,6 +404,7 @@ index.html              page layout and HUD
 style.css               interface styling
 shaders.js              GLSL ES 3.00 shaders
 script.js               engine: simulation, camera director, renderer, Lively bridge
+echo.js                 Light Observatory, UTC calendar and signal replay
 physics.js              orbits, stars, precession and skies, with no drawing in it
 stories.js              the cosmic stories and the Endless Odyssey generator
 shorts.js, films.js     the question-and-answer stories
@@ -400,6 +419,7 @@ MATH.md                 the maths behind the motion and the rendering
 posters/, s/            story pictures and the page behind each shared link
 tools/build.py          rebuilds props.js, the share pages and the Lively ZIP
 tools/test_physics.mjs  checks physics.js against published values
+tools/test_observatory.py  optional browser and offline ZIP checks (Python Playwright and Chrome)
 tools/test_sound.html   renders the sound offline and measures it
 release/                the ready-to-import Lively ZIP
 docs/screenshots/       images for this README

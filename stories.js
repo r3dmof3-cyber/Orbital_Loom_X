@@ -81,7 +81,7 @@
     gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
   }
   function corona(pos, size, tint, gain) {
-    use(P.corona, { uView: cam.view, uProj: cam.proj, uCenter: pos, uQuad: size, uTime: sim.realTime, uGain: gain, uAudio: 0, uTint: tint });
+    use(P.corona, { uView: cam.view, uProj: cam.proj, uCenter: pos, uQuad: size, uDisc: 0, uTime: sim.realTime, uGain: gain, uAudio: 0, uTint: tint });
     gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
   }
 

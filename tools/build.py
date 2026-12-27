@@ -19,7 +19,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 os.chdir(ROOT)
 
 props = json.load(io.open('LivelyProperties.json', encoding='utf-8-sig'))
-json.load(io.open('LivelyInfo.json', encoding='utf-8-sig'))  # validate
+info = json.load(io.open('LivelyInfo.json', encoding='utf-8-sig'))
 
 web_props = dict(props)
 with io.open('props.js', 'w', encoding='utf-8', newline='\n') as f:
@@ -29,6 +29,9 @@ with io.open('props.js', 'w', encoding='utf-8', newline='\n') as f:
     f.write(';\n')
 
 html = io.open('index.html', encoding='utf-8').read()
+version = info['AppVersion'].rsplit('.', 1)[0]
+for asset in re.findall(r'(?:src|href)="([^":]+\.(?:js|css)[^"]*)"', html):
+    assert asset.endswith('?v=' + version), f'Check cache version for {asset}'
 desk = re.sub(r'\s*<!-- web-only:start.*?web-only:end -->', '', html, flags=re.S)
 assert 'settings.js' not in desk and 'web.js' in desk and 'player.' not in desk
 # WebGL will not accept images loaded from file://, so the wallpaper carries the maps as data URIs
@@ -79,7 +82,7 @@ for q in json.load(io.open('tools/stories.json', encoding='utf-8')):
 </html>
 ''')
 
-FILES = ['style.css', 'shaders.js', 'physics.js', 'script.js', 'stories.js', 'shorts.js', 'films.js', 'skies.js', 'sound.js', 'web.js',
+FILES = ['style.css', 'shaders.js', 'physics.js', 'script.js', 'stories.js', 'shorts.js', 'films.js', 'skies.js', 'sound.js', 'web.js', 'echo.js',
          'LivelyInfo.json', 'thumbnail.jpg', 'preview.gif',
          'README_AR.txt', 'LICENSE']
 os.makedirs('release', exist_ok=True)

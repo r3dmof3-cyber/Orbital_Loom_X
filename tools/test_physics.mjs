@@ -94,4 +94,18 @@ const lb = (ra, dec) => { const g = P.galDir(ra, dec); return [(Math.atan2(g[1],
   const at = { Sirius: [101.287, -16.716], Betelgeuse: [88.793, 7.407], Vega: [279.235, 38.784], Antares: [247.352, -26.432], Deneb: [310.358, 45.280], Spica: [201.298, -11.161] }[n];
   if (!P.BRIGHT.some((s) => s[0] === at[0] && s[1] === at[1])) { bad++; console.log('FAIL', n, 'missing from the list'); }
   const g = lb(...at); check(`${n}, galactic longitude`, g[0], l, 0.15, '°'); check(`${n}, galactic latitude`, g[1], b, 0.15, '°'); });
+// Independent endpoint check, including a leap day and the date limits.
+for (const i of [0, 1, 3, 4, 5, 6, 7]) {
+  let residual = 0;
+  for (const jd of [day(1800,1,1), day(2024,2,29), day(2049,12,31)]) {
+    const q = P.lightEcho(i, jd);
+    const dist = (a,b) => Math.hypot(...a.map((v,j) => v - b[j])) * P.AU_KM;
+    const relay = P.planetPos(i, jd + q.outbound / 86400);
+    const home = P.planetPos(2, jd + q.total / 86400);
+    residual = Math.max(residual, Math.abs(dist(P.planetPos(2,jd), relay) - q.outbound * P.C_KMS),
+      Math.abs(dist(relay, home) - q.inbound * P.C_KMS));
+  }
+  check('Echo path residual, planet ' + i, residual, 0, 0.01, ' km');
+}
+check('Mars during close approach, Aug 2003', P.lightEcho(3,day(2003,8,27)).outbound, 186, 2, ' s');
 console.log(bad ? `\n${bad} check(s) FAILED` : '\nall checks passed'); process.exit(bad ? 1 : 0);
