@@ -82,7 +82,7 @@ for q in json.load(io.open('tools/stories.json', encoding='utf-8')):
 </html>
 ''')
 
-FILES = ['style.css', 'shaders.js', 'physics.js', 'script.js', 'stories.js', 'shorts.js', 'films.js', 'skies.js', 'sound.js', 'web.js', 'echo.js',
+FILES = ['style.css', 'shaders.js', 'physics.js', 'script.js', 'stories.js', 'shorts.js', 'films.js', 'skies.js', 'sound.js', 'web.js', 'echo.js', 'time.js',
          'LivelyInfo.json', 'thumbnail.jpg', 'preview.gif',
          'README_AR.txt', 'LICENSE']
 os.makedirs('release', exist_ok=True)

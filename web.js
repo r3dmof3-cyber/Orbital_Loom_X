@@ -96,7 +96,9 @@
   function mark(i) { if (i === marked) return; const at = (k) => k >= 0 && k < 8 && E.planetLabel(k); if (at(marked)) at(marked).classList.remove('heard'); if (at(i)) at(i).classList.add('heard'); marked = i; }
   function audioTick() {
     if (!A.ctx || A.ctx.state !== 'running') return;
-    const s = (window.OLX_STORIES && window.OLX_STORIES.audio) || {}, story = !!E.SHOTS[E.shot()].story, live = A.on && !E.sim.paused, planet = planetInTurn(s, story), space = A.mode !== 1;
+    const subject = window.OLX_TIME?.voice();
+    const s = !subject && window.OLX_STORIES?.audio || {}, story = !subject && !!E.SHOTS[E.shot()].story;
+    const live = A.on && !E.sim.paused, planet = subject || planetInTurn(s, story), space = A.mode !== 1;
     mark(live && space && !story && planet ? planet.i : -1);
     // Sample the internal mix, never the microphone. The wallpaper's own
     // system-audio input stays separate to avoid feeding it back into itself.
@@ -109,7 +111,7 @@
       E.sim.mixLevel = Math.min(0.65, Math.sqrt(energy/A.samples.length)*7);
     }
     A.master.gain.setTargetAtTime(live ? A.vol * (finishCue ? 0.14 : 0.75) : 0, A.ctx.currentTime, live ? 0.25 : 0.12);
-    A.score.step({ shot: shotId(), fade: E.fade(), live, music: A.mode !== 2, space, planet, sun: story ? s.sun : 1, sunRate: story ? s.sunRate : 1, level: story ? s.level : undefined, bodies: story ? s.bodies : null, tick: story ? s.tick : 0, chirp: story ? s.chirp : 0, boom: s.boom || 0, cueN: s.cueN || 0, cue: s.cue, notes: s.notes, phases: story && shotId() !== 'tonight' && shotId() !== 'vortexmyth' ? null : E.sim.phases });
+    A.score.step({ shot: subject ? 'sizes' : shotId(), fade: subject ? 1 : E.fade(), live, music: A.mode !== 2, space, planet, sun: story ? s.sun : 1, sunRate: story ? s.sunRate : 1, level: story ? s.level : undefined, bodies: story ? s.bodies : null, tick: story ? s.tick : 0, chirp: story ? s.chirp : 0, boom: s.boom || 0, cueN: s.cueN || 0, cue: s.cue, notes: s.notes, phases: story && shotId() !== 'tonight' && shotId() !== 'vortexmyth' ? null : E.sim.phases });
   }
   /* a video always carries its sound; if the visitor had it off, it is recorded without being heard */
   function hush(on) {

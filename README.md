@@ -16,7 +16,7 @@ A live wallpaper for Windows that also runs in the browser and on a phone. It sh
 
 [مرصد الضوء · Light Observatory](https://r3dmof3-cyber.github.io/Orbital_Loom_X/?echo=mars)
 
-<sub>[v4.4.0](https://github.com/r3dmof3-cyber/Orbital_Loom_X/releases/latest) &nbsp;·&nbsp; WebGL2 &nbsp;·&nbsp; 4K &nbsp;·&nbsp; [MIT](LICENSE)</sub>
+<sub>[v4.5.0](https://github.com/r3dmof3-cyber/Orbital_Loom_X/releases/latest) &nbsp;·&nbsp; WebGL2 &nbsp;·&nbsp; 4K &nbsp;·&nbsp; [MIT](LICENSE)</sub>
 
 </div>
 
@@ -31,6 +31,14 @@ A live wallpaper for Windows that also runs in the browser and on a phone. It sh
 بدأتُ بهذا المشهد وحده، ثم كبر المشروع: ثقب أسود ينحني حوله الضوء، وغلاف الشمس وهو يشق ما بين النجوم، ونسيج الزمكان، وأغلفة جوية تشتت الضوء بقوانينها. وبعدها جاءت القصص، لأن المشهد الجميل يترك سؤالاً، والسؤال يستحق جواباً.
 
 كل ما تراه وتسمعه مكتوب بالكود، دون محرك ألعاب ولا مكتبات خارجية ولا ملفات صوتية، ونسخة Lively تعمل دون إنترنت. الصور الوحيدة في المشهد هي خرائط الكواكب المبنية على بيانات ناسا، ويمكنك إيقافها من الإعدادات لتظهر الأسطح المرسومة بالكود.
+
+## آلة الزمن الكونية
+
+[راقب الأرض من المريخ](https://r3dmof3-cyber.github.io/Orbital_Loom_X/?skyfrom=mars&target=earth&date=2026-12-27) ثم اضغط ⇄. ما الذي تغيّر في الجزء المضاء؟ اختر أيًا من الكواكب الثمانية للرصد، وحرّك الزمن في الاتجاهين. اسحب السماء لتخرج من التكبير، واضغط على كوكب لتتبّعه.
+
+<img src="docs/screenshots/time-machine.jpg" alt="الأرض كما تُرى من مركز المريخ في آلة الزمن" width="100%">
+
+الرصد من المركز الهندسي التقريبي، دون أفق محلي. يوضّح القرص المكبّر الطور واتجاه الإضاءة، ولا يمثّل الحجم الزاوي الحقيقي. تظهر 108 نجوم من الفهرس عندما تقع في مجال الرؤية، وتكملها نجوم وسدم فنية. في مرصد الضوء اختر «آلة الزمن» لمشاهدة الأرض من وجهة الإشارة.
 
 ## مختبر دوبلر
 
@@ -206,6 +214,7 @@ A live wallpaper for Windows that also runs in the browser and on a phone. It sh
 
 ## الإصدارات
 
+- **4.5.0** — آلة الزمن الكونية، ورصد السماء من الكواكب الثمانية مع الأطوار وزمن وصول الضوء.
 - **4.4.0** — مختبر دوبلر، ومؤثرات للنبضة الضوئية، وصوت الكوكب يتحرك معه بين السماعتين. افتح قائمة الصوت لرؤية طيف الترددات الحي.
 - **4.3.0** — اضغط **O** أو اختر «مرصد الضوء» لإرسال إشارة إلى أحد الكواكب السبعة. حرّك المؤشر على منحنى السنة لتعرف كيف يتغيّر زمن الرد. وفي الرحلة اختر كوكبًا لمشاهدته عن قرب، أو أوقف حزام الكويكبات من الإعدادات.
 - **[4.2.1](https://github.com/r3dmof3-cyber/Orbital_Loom_X/releases/tag/v4.2.1):** محور كل كوكب يشير إلى اتجاهه الحقيقي، فتميل حلقات زحل وأورانوس كما في الواقع، وتدور الكواكب حول نفسها في الاتجاه الصحيح.
@@ -273,6 +282,10 @@ A live wallpaper for Windows that also runs in the browser and on a phone. It sh
 ---
 
 ## English
+
+### Cosmic time machine
+
+Press **T** or open [Earth from Mars](https://r3dmof3-cyber.github.io/Orbital_Loom_X/?skyfrom=mars&target=earth&date=2026-12-27&lang=1). Choose an observing planet, then another planet or the Sun. Swap viewpoints, run time in either direction or drag to pan the wide sky. A click on a planet brings back the magnified view. Dates run from 1800-01-02 to 2049-12-31 UTC. This is a planet-centred model without a local horizon. The inset illustrates phase and pole direction at an enlarged scale. See [model limits](MATH.md#19-interplanetary-sky).
 
 ### Light Observatory
 
@@ -351,6 +364,7 @@ Sunsets come from following sunlight through the air of each planet, so the same
 
 ### Versions
 
+- **4.5.0** — Interplanetary time machine, with observer swapping, stellar positions, phase and one-way light time.
 - **4.4.0** — [Doppler lab](https://r3dmof3-cyber.github.io/Orbital_Loom_X/?lab=doppler&lang=1), timed pulse cues, moving stereo planet voices and a live spectrum in the sound menu. The on-demand listening example works even with the voyage muted and leaves the saved mode alone.
 - **4.3.0** — Press **O** for the Light Observatory. Send a pulse, scrub a year of echo times, or open a date directly with `?echo=mars&date=2026-12-27`. Select a planet for an inclined close-up. The asteroid belt can be switched off under Trails & planets.
 - **[4.2.1](https://github.com/r3dmof3-cyber/Orbital_Loom_X/releases/tag/v4.2.1):** every planet’s axis points where the real one does, so the rings of Saturn and Uranus lean as they should, and the planets turn the right way.
@@ -414,6 +428,7 @@ index.html              page layout and HUD
 style.css               interface styling
 shaders.js              GLSL ES 3.00 shaders
 script.js               engine: simulation, camera director, renderer, Lively bridge
+time.js                 interplanetary sky, calendar, playback and target tracking
 echo.js                 Light Observatory, UTC calendar and signal replay
 physics.js              orbits, stars, precession and skies, with no drawing in it
 stories.js              the cosmic stories and the Endless Odyssey generator
@@ -429,6 +444,7 @@ MATH.md                 the maths behind the motion and the rendering
 posters/, s/            story pictures and the page behind each shared link
 tools/build.py          rebuilds props.js, the share pages and the Lively ZIP
 tools/test_physics.mjs  checks physics.js against published values
+tools/test_time.py      time machine integration checks (Python Playwright and Chrome)
 tools/test_observatory.py  optional browser and offline ZIP checks (Python Playwright and Chrome)
 tools/test_sound.html   renders the sound offline and measures it
 release/                the ready-to-import Lively ZIP

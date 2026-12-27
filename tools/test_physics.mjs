@@ -115,4 +115,62 @@ for (const i of [0,1,3,4,5,6,7]) {
   check('Radio shift '+i, d.shiftHz, -v*1e9/P.C_KMS, 0.4, ' Hz');
   check('Audio mapping '+i, d.audible, 440*(1+d.shiftHz*1500/1e9), 1e-8);
 }
+
+console.log('── sky from every planet');
+{
+  const norm = v => Math.hypot(...v);
+  const separation = (a, b) => norm(a.map((v, k) => v - b[k]));
+  let directionError = 0, pathError = 0, phaseError = 0, starError = 0;
+  for (let observer = 0; observer < 8; observer++) {
+    for (const jd of [day(1800,1,2), P.J2000, day(2024,2,29), day(2049,12,31,23)]) {
+      const origin = P.planetPos(observer, jd), view = P.skyFrom(observer, jd);
+      const ids = new Set(view.bodies.map(b => b.i));
+      if (ids.size !== 8 || ids.has(observer) || view.bodies.length !== 8 || !ids.has(8)) throw Error('Invalid sky membership');
+      for (const b of view.bodies) {
+        const source = b.i === 8 ? [0,0,0] : P.planetPos(b.i, jd - b.light / P.DAY_S);
+        const reconstructed = b.dir.map((v,k) => origin[k] + v*b.dist);
+        directionError = Math.max(directionError, Math.abs(norm(b.dir)-1));
+        pathError = Math.max(pathError, separation(source, reconstructed)*P.AU_KM, Math.abs(b.light*P.C_KMS - b.dist*P.AU_KM));
+        if (b.i === 8) {
+          if (b.sunDir !== null || b.phase !== 1 || b.elong !== 0) throw Error('Invalid Sun values');
+        } else {
+          directionError = Math.max(directionError, separation(b.sunDir, source.map(v => -v/norm(source))));
+          // Check the phase independently with all three sides of the triangle.
+          const cosPhase = (norm(source)**2 + b.dist**2 - norm(origin)**2) / (2*norm(source)*b.dist);
+          phaseError = Math.max(phaseError, Math.abs(b.phase - (1+cosPhase)/2));
+        }
+      }
+      for (const s of view.stars) {
+        directionError = Math.max(directionError, Math.abs(norm(s.dir)-1));
+        if (s.ly === null) continue;
+        const emitted = P.starSpace(P.starById[s.id], 2000+(jd-P.J2000)/P.YEAR_D);
+        const relative = emitted.map((v,k) => v*P.LY_KM/P.AU_KM - origin[k]);
+        starError = Math.max(starError, separation(s.dir, relative.map(v => v/norm(relative))));
+      }
+    }
+  }
+  check('Unit directions and solar lighting vectors', directionError, 0, 1e-10);
+  check('Reconstructed emission position and light path', pathError, 0, 0.01, ' km');
+  check('Illuminated fraction by triangle geometry', phaseError, 0, 1e-10);
+  check('Stellar proper motion and parallax', starError, 0, 1e-12);
+  const opposition = P.skyFrom(2,day(2026,1,10));
+  check('Merged catalogue, 19 overlapping stars', opposition.stars.length, P.STARS.length + P.BRIGHT.length - 19, 0);
+  check('Jupiter near opposition from Earth', opposition.bodies.find(b => b.i === 4).elong, 180, 1, '°');
+  check('Venus near inferior conjunction from Earth', P.skyFrom(2,day(2025,3,23)).bodies.find(b => b.i === 1).phase, 0, 0.02);
+  const echo = P.lightEcho(3, P.J2000);
+  const earth = P.skyFrom(3, P.J2000 + echo.outbound/P.DAY_S).bodies.find(b => b.i === 2);
+  check('Earth in the Martian sky at signal arrival', earth.light, echo.outbound, 1e-6, ' s');
+  let rejected = 0;
+  for (const [i,jd] of [[8,P.J2000],[-1,P.J2000],[2.5,P.J2000],[0,NaN],[0,P.SKY_START-1],[0,P.SKY_END+1]]) {
+    try { P.skyFrom(i,jd); } catch (error) { if (error.name === 'RangeError') rejected++; }
+  }
+  check('Invalid observers and epochs rejected', rejected, 6, 0);
+}
+for (const i of [0,1,2,3,4,5,6,7,8]) {
+  const a = P.orientation(i,P.J2000), b = P.orientation(i,P.J2000+0.125);
+  check('Equatorial node orthogonal to pole '+i, a.node.reduce((sum,x,k)=>sum+x*a.axis[k],0), 0, 1e-12);
+  const step = P.wrap180((b.spin-a.spin)*P.R2D);
+  check('Signed rotation '+i, Math.sign(step), i===1||i===6?-1:1, 0);
+}
+check('Earth J2000 rotation in 6 hours', P.mod((P.orientation(2,P.J2000+.25).spin-P.orientation(2,P.J2000).spin)*P.R2D,360), 90.246405875, 1e-7);
 console.log(bad ? `\n${bad} check(s) FAILED` : '\nall checks passed'); process.exit(bad ? 1 : 0);

@@ -267,6 +267,64 @@ const sunCourse = (() => { const v = [0, 1, 2].map((k) => V_SUN[0] * GAL.x[k] + 
 /* how far the Earth is ahead of (+) or behind (−) the Sun along that course, in km */
 const earthLead = (jd) => dot(planetPos(2, jd), sunCourse) * AU_KM;
 
+/* ── Time machine: astrometric sky at the centre of a planet, ecliptic J2000 ── */
+// Even the longest path takes less than a day. Reserve one day for emission.
+// Linear prime meridian angles and signed rates (degrees per day).
+// NAIF generic planetary constants pck00011.tpc, BODY*_PM. The reference
+// direction is the ascending node on the J2000 equator, not ecliptic +X.
+const MERIDIAN = [
+  [329.5988,6.1385108],[160.20,-1.4813688],[190.147,360.9856235],
+  [176.049863,350.891982443297],[284.95,870.536],[38.90,810.7939024],
+  [203.81,-501.1600928],[249.978,541.1397757],[84.176,14.18440]
+];
+function orientation(i, emissionJD) {
+  const [ra,dec] = i === 8 ? [286.13,63.87] : NORTH_POLE[i];
+  const [w,rate] = MERIDIAN[i];
+  return { axis:eqToEcl(ra,dec), node:eqToEcl(ra+90,0),
+    spin:mod(w+rate*(emissionJD-J2000),360)*D2R };
+}
+const SKY_START = jdOf(Date.UTC(1800, 0, 2)), SKY_END = jdOf(Date.UTC(2049, 11, 31));
+// BRIGHT rounds coordinates to 0.001°. Prefer the full motion record on overlap.
+const SKY_FIXED = BRIGHT.flatMap(([ra, dec, mag, T], i) => {
+  if (STARS.some(s => Math.abs(ra - s.ra) < 0.002 && Math.abs(dec - s.dec) < 0.002)) return [];
+  const id = 'bright-' + i, dir = Object.freeze(eqToEcl(ra, dec));
+  return [Object.freeze({ id, name: id, ar: '', en: '', mag, T, ly: null, dir })];
+});
+function skyFrom(observer, jd) {
+  if (!Number.isInteger(observer) || observer < 0 || observer > 7) throw new RangeError('Invalid observer');
+  if (!Number.isFinite(jd) || jd < SKY_START || jd >= SKY_END + 1) throw new RangeError('Invalid sky date');
+  const origin = planetPos(observer, jd), sun = origin.map(v => -v), sunDist = len(sun);
+  const bodies = [];
+  for (let i = 0; i < 8; i++) {
+    if (i === observer) continue;
+    // Reception is fixed. Iterate backwards for the planet at emission.
+    let light = 0, source, ray, dist;
+    for (let n = 0; n < 5; n++) {
+      source = planetPos(i, jd - light / DAY_S);
+      ray = source.map((v, k) => v - origin[k]);
+      dist = len(ray);
+      const next = dist * LIGHT_AU_S;
+      if (Math.abs(next - light) < 1e-8) { light = next; break; }
+      light = next;
+    }
+    const dir = ray.map(v => v / dist), radius = len(source), sunDir = source.map(v => -v / radius);
+    // The target-to-observer vector points opposite the viewing ray.
+    const phase = Math.max(0, Math.min(1, (1 - dot(dir, sunDir)) / 2));
+    bodies.push({ i, dir, sunDir, dist, light, phase, elong: angle(dir, sun) });
+  }
+  bodies.push({ i: 8, dir: sun.map(v => v / sunDist), sunDir: null, dist: sunDist,
+    light: sunDist * LIGHT_AU_S, phase: 1, elong: 0 });
+
+  // Catalogue directions are already observed at an epoch. Apply proper motion
+  // and the current observer's parallax without subtracting stellar light time again.
+  const year = 2000 + (jd - J2000) / YEAR_D, originLY = origin.map(v => v * AU_KM / LY_KM);
+  const stars = STARS.map(s => {
+    const ray = starDir(s, year).map((v, k) => v * s.ly - originLY[k]), d = len(ray);
+    return { id: s.id, name: s.en || s.id, ar: s.ar, en: s.en, mag: s.mag, T: s.T, ly: s.ly, dir: ray.map(v => v / d) };
+  });
+  return { bodies, stars: stars.concat(SKY_FIXED) };
+}
+
 /* ── Halley's comet: osculating elements of the 1986 return ── */
 const HALLEY = { q: 0.5871, e: 0.96714, I: 162.262, w: 111.332, node: 58.420, T: 2446470.9589, nextPeri: Date.UTC(2061, 6, 28) };
 HALLEY.a = HALLEY.q / (1 - HALLEY.e); HALLEY.n = GAUSS_K / Math.pow(HALLEY.a, 1.5);     // rad/day
@@ -348,6 +406,6 @@ function sunLight(air, sunEl) {
 
 root.OLX_PHYS = { AIR, skyLight, sunLight, D2R, R2D, TAU, AU_KM, C_KMS, LY_KM, LIGHT_AU_S, GM_SUN, YEAR_D, DAY_S, EPS, PRECESSION_YR, J2000, mod, wrap180, angle,
   eclToWorld, eqToEcl, eclLonLat, fromLonLat, jdOf, dateOf, STARS, starById, FIGURES, DIPPER, starDir, starSpace, northPole, poleDir, poleStar,
-  keplerE, orbitState, planeToEcl, planetEl, planetPos, planetEllipse, lightEcho, doppler, skyOf, constellationAt, moon, moonName, V_SUN, sunCourse, earthLead,
+  keplerE, orbitState, planeToEcl, planetEl, planetPos, planetEllipse, lightEcho, doppler, skyOf, skyFrom, orientation, SKY_START, SKY_END, constellationAt, moon, moonName, V_SUN, sunCourse, earthLead,
   HALLEY, halley, S2, s2, SUN_LIFE, sunAt, EARTH_AU_RSUN, GAL, galDir, BRIGHT };
 })(typeof window !== 'undefined' ? window : globalThis);

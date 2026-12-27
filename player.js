@@ -214,7 +214,7 @@ touch.addEventListener('pointerup', up); touch.addEventListener('pointercancel',
 touch.addEventListener('contextmenu', (e) => e.preventDefault());
 touch.addEventListener('wheel', (e) => { cam.zoom = clamp(cam.zoom + Math.sign(e.deltaY) * 0.10, -1.6, 1.8); cam.idle = 0; }, { passive: true });
 window.addEventListener('keydown', (e) => {
-  if (e.ctrlKey || e.metaKey || e.altKey || document.getElementById('echo')?.open) return;
+  if (e.ctrlKey || e.metaKey || e.altKey || document.getElementById('echo')?.open || document.getElementById('timeScope')?.open) return;
   const k = e.key, typing = /^(INPUT|SELECT|TEXTAREA)$/.test((e.target && e.target.tagName) || '');
   if (!P.open && !(gal && !gal.hidden)) { if (k === 'g' && !typing && !document.body.classList.contains('exporting')) { gallery(true); e.stopImmediatePropagation(); } return; }
   if (k === 'Tab' || k === 'Enter') return;
@@ -345,7 +345,7 @@ window.addEventListener('olx:prop', (e) => { if (e.detail.name === 'language') {
 window.OLX_PLAYER = { open, close, go, jump, gallery, paint, state: P, list: LIST, frameFor };
 
 /* a phone held upright starts with the stories; a wide screen starts with the living wallpaper */
-const want = URLP.get('story'), plain = ['shot', 'hud', 'clean', 'export', 'follow', 'set', 'free', 'echo', 'lab'].some((k) => URLP.has(k));
+const want = URLP.get('story'), plain = ['shot', 'hud', 'clean', 'export', 'follow', 'set', 'free', 'echo', 'lab', 'skyfrom'].some((k) => URLP.has(k));
 if (want && at(want) >= 0) open(want, Math.max(0, (+URLP.get('ch') || 1) - 1));
 else if (!plain && innerWidth < innerHeight * 0.8 && matchMedia('(pointer: coarse)').matches) open(upNext());
 })();

@@ -1157,11 +1157,50 @@ function drawBody(center, R, type, extra) {
 function mulPoint(m, p) { return [m[0] * p[0] + m[4] * p[1] + m[8] * p[2] + m[12], m[1] * p[0] + m[5] * p[1] + m[9] * p[2] + m[13], m[2] * p[0] + m[6] * p[1] + m[10] * p[2] + m[14]]; }
 function mulDir(m, p) { return [m[0] * p[0] + m[4] * p[1] + m[8] * p[2], m[1] * p[0] + m[5] * p[1] + m[9] * p[2], m[2] * p[0] + m[6] * p[1] + m[10] * p[2]]; }
 
+// The voyage and the time machine share a context, meshes, maps and HDR pass.
+// Use the wide lens for sky directions and a narrow lens only for the inset.
+let telescope = null;
+function scopeCamera() {
+  const eye = [0,0,0], la = lookAt(eye,telescope.direction,[0,0,1]);
+  cam.view = la.m; cam.eye = eye; cam.basis = la; cam.sx = cam.sy = 0;
+  cam.tanX = Math.min(2.6, Math.max(1.05, W/Hh * 0.92));
+  cam.tanY = cam.tanX * Hh/W;
+  cam.proj = perspective(2*Math.atan(cam.tanY), W/Hh, 0.1, 500);
+  cam.vp = mat4mul(cam.proj,cam.view);
+}
+function scopeBody() {
+  telescope.paint(cam.vp);
+  if (!telescope.enlarged) return;
+  const b = telescope.body, i = b.i, item = PLANETS[i], d = 42;
+  const centre = v3.mul(b.dir,d), {axis:pole,node:a1,spin} = telescope.orientation;
+  const a2 = v3.cross(pole,a1);
+  const basis = { a1, a2, axis:pole };
+  const sun = b.sunDir ? v3.add(centre,v3.mul(b.sunDir,10000)) : centre;
+  const extent = item?.ring || 1;
+  cam.focal = d*telescope.radius*Math.min(W,Hh)/extent;
+  cam.proj = perspective(2*Math.atan(Hh/(2*cam.focal)), W/Hh, 0.1, 500);
+  cam.vp = mat4mul(cam.proj,cam.view);
+  gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LEQUAL); gl.depthMask(true);
+  gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+  drawBody(centre,1,i,{ uBasis:basisMat(basis), uSpin:spin, uEmis:1,
+    uColor:item ? item.col : [1,0.8,0.4], uSunV:mulPoint(cam.view,sun), uRingN:mulDir(cam.view,pole) });
+  gl.depthMask(false);
+  if (item?.ring) {
+    use(P.ring,{ uLightTint:[1,1,1], uRingSeed:0, uVP:cam.vp, uCenter:centre, uA1:a1, uA2:a2,
+      uR:1, uOut:item.ring, uSun:sun, uCam:cam.eye, uN:pole, uType:i, uStyle:S.planetStyle, uTint:item.col });
+    gl.drawArrays(gl.TRIANGLE_STRIP,0,4);
+  } else if (i === 8) {
+    gl.blendFunc(gl.ONE,gl.ONE);
+    use(P.corona,{uView:cam.view,uProj:cam.proj,uCenter:centre,uQuad:2.6,uDisc:1/2.6,
+      uTime:sim.realTime,uGain:S.sunGlow,uAudio:0,uTint:[1,0.72,0.38]});
+    gl.drawArrays(gl.TRIANGLE_STRIP,0,4);
+  }
+}
 const screenPlanets = [];
 function render() {
   upgradeBodies();
   const F = frameAt(sim.theta);
-  computeCamera(F);
+  if (telescope) scopeCamera(); else computeCamera(F);
   const accent = hexToRgb(S.accent);
   const right = cam.basis.x, up = cam.basis.y;
   // the ray through the middle of the picture: straight ahead, moved by the lens shift (the full-screen shaders add x and y to it)
@@ -1185,8 +1224,8 @@ function render() {
     gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, nebula.band); gl.activeTexture(gl.TEXTURE0);
     const inDisc = clamp((1250 - Math.hypot(cam.eye[0], cam.eye[2])) / 500, 0, 1) * clamp(1 - Math.abs(cam.eye[1]) / 420, 0, 1);
     nebDim += ((storyOf(activeShot) && window.OLX_STORIES ? window.OLX_STORIES.nebGain : 1) - nebDim) * expK(sim.dtReal || 0.016, 2.2);
-    use(P.sky, { uNeb: 0, uBandT: 1, uFwd: fwd, uRight: right, uUp: up, uTan: [cam.tanX, cam.tanY], uGain: nebDim,
-      uBand: storyOf(activeShot) ? 0.35 : 0.18 + 0.44 * inDisc });
+    use(P.sky, { uNeb: 0, uBandT: 1, uFwd: fwd, uRight: right, uUp: up, uTan: [cam.tanX, cam.tanY], uGain: telescope ? 0.68 : nebDim,
+      uBand: telescope ? 0.25 : storyOf(activeShot) ? 0.35 : 0.18 + 0.44 * inDisc });
     gl.drawArrays(gl.TRIANGLES, 0, 3);
   }
   gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE);
@@ -1195,12 +1234,14 @@ function render() {
     const want = storyOf(activeShot) && window.OLX_STORIES && window.OLX_STORIES.skyDim ? window.OLX_STORIES.skyDim : 1;
     skyDim += (want - skyDim) * expK(sim.dtReal || 0.016, 1.5);
     use(P.skyStars, { uView: cam.view, uProj: cam.proj, uTime: sim.realTime, uScale: Math.max(1, pxScale), uGain: (0.55 + 0.45 * S.starDensity / 100) * skyDim });
-    gl.drawArrays(gl.POINTS, 0, skyCount());
+    const skip = telescope ? sky.heroes : 0;
+    gl.drawArrays(gl.POINTS, skip, skyCount()-skip);
     gl.bindVertexArray(emptyVAO);
   }
 
   const story = storyOf(activeShot);
-  if (story && window.OLX_STORIES) {
+  if (telescope) scopeBody();
+  else if (story && window.OLX_STORIES) {
     screenPlanets.length = 0;
     window.OLX_STORIES.draw(story, { fwd, right, up, accent, W, Hh, pxScale, dt: sim.paused ? 0 : (sim.dtReal || 0) * (immersive ? 1 : S.timeSpeed) });
     gl.bindVertexArray(emptyVAO);
@@ -1396,11 +1437,12 @@ function render() {
   gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, scene.tex);
   gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, bloom[0].tex);
   gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, bloom[bloom.length - 1].tex);
-  use(P.comp, { uScene: 0, uBloom: 1, uTiny: 2, uEye: fx ? 0.55 : 0, uBloomStr: fx ? S.bloom * 0.16 : 0, uExposure: S.exposure * 1.05 * fade * fade, uTone: S.toneMap, uTime: sim.realTime,
+  use(P.comp, { uScene: 0, uBloom: 1, uTiny: 2, uEye: fx ? 0.55 : 0, uBloomStr: fx ? S.bloom * 0.16 : 0, uExposure: S.exposure * 1.05 * (telescope ? 1 : fade * fade), uTone: S.toneMap, uTime: sim.realTime,
     uGrain: S.cinematicFx ? 1 : 0, uVig: S.cinematicFx ? 0.55 : 0.15, uCA: S.cinematicFx ? 0.0035 : 0, uRes: [W, Hh] });
   gl.drawArrays(gl.TRIANGLES, 0, 3);
   gl.activeTexture(gl.TEXTURE0);
 
+  if (telescope) return;
   if (!storyOf(activeShot)) updateLabels(F, sunPos);
   layoutLabels(sim.dtReal || 0);
   if (hooks.onFrame) hooks.onFrame();
@@ -1876,6 +1918,18 @@ function frame(now) {
   const wall = Math.max(0, (now - last) / 1000);
   const dt = Math.min(wall, 0.1);
   last = now;
+  if (telescope) {
+    telescope.tick(Math.min(wall,1));
+    const building = liteJobs || (fullJobs && fullJobs !== 'done') || bakes.length ||
+      (S.background === 0 && !nebula.done);
+    if (!building && !mapQueue.length && !telescope.needsFrame() && !telescope.lastUpload) return;
+    // The optical camera is temporary. Restore the director's exact pose.
+    const saved = {...cam};
+    try { render(); } finally { Object.assign(cam,saved); }
+    telescope.lastUpload = mapQueue.length > 0;
+    sendMap(now);
+    return;
+  }
   updateSim(dt);
   render();
   startEarly(now); sendMap(now);
@@ -1920,6 +1974,7 @@ window.__olx = { prebuild, PHONE, S, sim, cam, setShot, selectMode, followPlanet
   fabricMesh, T, SHOTS, labelLayer, hooks, render, resize, canvas, clamp, lerp, PLANETS,
   size: () => [W, Hh], view: () => [viewW, viewH], place, shot: () => activeShot, fade: () => fade, lang: () => S.language,
   setFixedSize: (sz) => { fixedSize = sz; resize(); }, setFrame: (f, snap) => { frameBox = f; if (snap) cam.lensSnap = true; }, frame: frameNow,
+  telescope: scope => { telescope = scope; },
   setChartOpen: (on) => { chartOpen = on; },
   setImmersive: (on) => { immersive = !!on; }, immersive: () => immersive, galaxy: () => galaxy, GAL: { RG, THETA0, RS }, hsl, tabOf, modeIcon, isPortrait: () => W < Hh * 0.8, onScreen: () => screenPlanets, planetLabel: (i) => labels.planets[i], followed: () => cam.followIdx, dip, maps, nebula, bake, freeBake, bakeClouds, blackbody, mulberry32, ATMOS, desk: DESK, tier: () => GPU_TIER, renderNow: () => { updateSim(0); render(); }, step: (dt) => { updateSim(dt); render(); } };
 requestAnimationFrame(frame);

@@ -260,3 +260,29 @@ and relativistic effects. It uses the same approximate heliocentric elements as 
 For listening, compare 440 Hz with 440 × (1 − 1500 v/c) Hz. Both traces span 20 ms.
 The coloured filaments decorate the central sinusoid. The separate light-time replay
 uses sound cues at departure, relay and return, panned by projected position.
+
+## 19. Interplanetary sky
+
+At reception time t the observer is at O(t). Five fixed-point iterations at most
+solve τ = |B(t − τ) − O(t)| / c for a moving planet. The Sun is the stationary
+origin. Dates begin on 1800-01-02 so the emission epoch stays within the element
+range. UTC approximates dynamical time. The Earth uses the Earth–Moon barycentre.
+
+The normalized ray points from the observer to the emission position. Solar
+elongation is its angle from the Sun. If L points from the planet towards the
+Sun, the illuminated disc fraction is (1 − ray · L) / 2. The telescope uses a
+separate narrow projection for this enlarged disc and the rings. The background
+uses a wide projection with ecliptic north up. The inset can cover nearby objects.
+
+Surface orientation uses fixed J2000 poles, a reference node at right ascension
+α + 90° and the constant and linear prime meridian terms from the
+[NAIF planetary constants kernel](https://naif.jpl.nasa.gov/pub/naif/generic_kernels/pck/pck00011.tpc)
+at emission. Textures, clouds and city lights are illustrative. Neither their
+geographic registration nor historical weather is guaranteed. Fast playback
+can alias the spin. The clock shows UTC to the minute.
+
+The merged catalogue contains 46 stars with proper motion and observer parallax
+and 62 additional fixed directions. Magnitudes are held constant. Fainter filler
+stars and nebulae are decorative. No surface latitude, atmosphere of the observer,
+local horizon, aberration, occultations or relativistic corrections are modelled.
+Use the scene for exploration rather than pointing a telescope.

@@ -41,13 +41,13 @@
   });
   let stars, series, flight, pulse, selected, pending;
   function open() {
-    if (box.open || E.immersive() || document.querySelector('.gal.on, body.exporting, body.set-open, #xdlg.open')) return;
+    if (box.open || document.getElementById('timeScope')?.open || E.immersive() || document.querySelector('.gal.on, body.exporting, body.set-open, #xdlg.open')) return;
     if (planets.includes(E.followed())) target = E.followed();
     box.dir = en() ? 'ltr' : 'rtl';
     box.innerHTML = `
       <header><div><small dir="ltr">ORBITAL LOOM X &nbsp; / &nbsp; 299 792 km/s</small><h2 id="echoTitle">${title()}</h2></div>
-      <div class="experiments"><button class="echoTab">${t('زمن الضوء','Light time')}</button><button class="waveTab">${t('مختبر دوبلر','Doppler lab')}</button></div>
-      <button class="dismiss"  aria-label="${t('إغلاق','Close')}">×</button></header>
+      <div class="experiments"><button class="echoTab">${t('زمن الضوء','Light time')}</button><button class="waveTab">${t('مختبر دوبلر','Doppler lab')}</button><button class="timeTab">${t('آلة الزمن','Time machine')}</button></div>
+      <button class="dismiss" aria-label="${t('إغلاق','Close')}">×</button></header>
       <div class="echoGrid">
         <section class="sky" dir="ltr"><canvas width="1200" height="1200" role="img"></canvas><i></i><div class="readHead"></div></section>
         <section class="deck">
@@ -70,6 +70,11 @@
     $('.waveTab').onclick = () => { lab = true; update(); };
     $('.cues').onclick = () => { cueOn = !cueOn; update(); };
     $('select').value = target;
+    $('.timeTab').disabled = date < '1800-01-02';
+    $('.timeTab').onclick = () => {
+      box.addEventListener('close', () => window.OLX_TIME.open(target,date), {once:true});
+      box.close();
+    };
     $('.dismiss').onclick = () => box.close();
     $('select').onchange = e => { target = +e.target.value; update(); };
     $('[type=date]').onblur = e => { if (!valid(e.target.value)) e.target.value = date; };
@@ -126,6 +131,7 @@
       globe.dataset.key = key;
       globe.style.backgroundImage = 'url("' + (window.OLX_MAPS?.[key] || 'textures/'+key+'.jpg') + '")';
     }
+    $('.timeTab').disabled = date < '1800-01-02';
     $('[type=date]').value = date;
     const range = $('[type=range]');
     range.max = s.days-1; range.value = day; range.setAttribute('aria-valuetext', date);

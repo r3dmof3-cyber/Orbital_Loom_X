@@ -584,3 +584,81 @@ body:not(.story) .lbl { transition: opacity .14s ease; }
 @media (prefers-reduced-motion: reduce) {
   #echo.listening .readHead { animation: none; display: none; }
 }
+
+/* Interplanetary telescope. The dialog contains the annotations and controls.
+   The full-screen WebGL canvas remains underneath the transparent sky. */
+#timeLaunch { display:flex; gap:6px; justify-content:center; width:auto; padding:0 12px; border-radius:32px; font:14px var(--font); color:#ffdb9b; opacity:1; }
+#timeLaunch svg { width:18px; height:18px; }
+body.timeOpen :is(#labels,#hud,#tools,#openStories,#snd) { visibility:hidden; }
+#timeScope { color-scheme:dark; color:#f3f8ff; font:15px/1.5 var(--font); border:0; width:100vw; height:100dvh; max-width:none; max-height:none; margin:0; overflow:hidden; background:linear-gradient(#030916db,transparent 28%,transparent 70%,#020814ec); --pad:clamp(16px,3vw,60px); }
+#timeScope::backdrop { background:transparent; }
+#timeChart { position:absolute; inset:0; width:100%; height:100%; cursor:grab; touch-action:none; }
+#timeChart:active { cursor:grabbing; }
+#timeScope :is(header,.timeRoute,.timeControls,.timeCaption) { display:flex; align-items:center; gap:12px; }
+#timeScope header { position:absolute; top:calc(env(safe-area-inset-top,0px) + 22px); left:var(--pad); right:var(--pad); justify-content:space-between; }
+#timeScope small { display:block; font:12px var(--mono); letter-spacing:2px; color:#92dfff; }
+#timeScope h2 { font-weight:500; font-size:clamp(20px,2.2vw,36px); }
+#timeScope :is(select,button,input[type=date]) { font:inherit; color:#f2f7ff; border:1px solid #c1e3ff38; border-radius:12px; padding:8px 16px; background:#0c182be8; cursor:pointer; min-height:42px; }
+#timeScope :is(button:hover,select:hover,:focus-visible) { border-color:#9ce5ff; }
+#timeScope button:disabled { opacity:.4; cursor:default; }
+#timeScope #timeClose { border-radius:50%; font-size:25px; padding:0; width:44px; height:44px; }
+#timeScope .timeRoute { align-items:end; }
+#timeScope .timeRoute label { color:#bee3ff; font-size:13px; }
+#timeScope .timeRoute select { display:block; min-width:140px; font-size:16px; }
+#timeScope #timeSwap { font-size:22px; line-height:1; color:#a4eaff; }
+#timeScope aside { position:absolute; inset-inline-start:var(--pad); top:50%; transform:translateY(-50%); display:grid; gap:23px; border-inline-start:1px solid #98dfff61; padding:16px; color:#bcd1e8; font-size:14px; text-shadow:0 1px 4px #000; background:linear-gradient(90deg,#02091780,transparent); pointer-events:none; }
+#timeScope strong { display:block; font:500 clamp(18px,1.7vw,30px) var(--mono); color:white; margin-top:3px; }
+#timeScope #timeAge { color:#ffce85; }
+#timeScope .timeDeck { position:absolute; bottom:calc(env(safe-area-inset-bottom,0px) + 2.5vh); left:50%; transform:translateX(-50%); width:min(680px,94vw); padding:12px 20px; background:linear-gradient(125deg,#0c1c31e8,#060e1bee); border:1px solid #95d5ff36; border-radius:20px; }
+#timeScope .timeCaption { justify-content:space-between; }
+#timeScope .timeCaption b { font-size:18px; font-weight:500; }
+#timeScope #timeLens { padding:5px 12px; min-height:32px; color:#a8e7ff; font-size:14px; }
+#timeSeek { width:100%; accent-color:#93e4ff; height:32px; display:block; cursor:ew-resize; }
+#timeScope .timeControls { justify-content:space-between; gap:6px; }
+#timeScope #timePlay { background:#93e4ff; color:#031628; font-weight:600; flex:1; }
+#timeScope #timePlay[aria-pressed=true] { background:#ffce85; }
+#timeScope p { font-size:13px; text-align:center; color:#adbed6; margin-top:7px; }
+@media (max-width:1050px) {
+ #timeLaunch span { display:none; }
+ #timeLaunch { width:34px; padding:0; }
+}
+@media (max-width:760px) and (orientation:portrait) {
+ #timeScope header { flex-wrap:wrap; gap:8px; top:calc(env(safe-area-inset-top,0px) + 10px); }
+ #timeScope .timeRoute { order:3; flex-basis:100%; gap:6px; }
+ #timeScope .timeRoute label { flex:1; min-width:0; }
+ #timeScope .timeRoute select { font-size:14px; min-width:0; width:100%; }
+ #timeScope aside { top:calc(env(safe-area-inset-top,0px) + 147px); inset-inline:10px; transform:none; grid-template-columns:repeat(4,1fr); padding:5px 0; gap:0; font-size:10px; text-align:center; border:0; }
+ #timeScope strong { font-size:clamp(11px,3.35vw,16px); }
+ #timeScope .timeDeck { padding:8px; bottom:calc(env(safe-area-inset-bottom,0px) + 8px); }
+ #timeScope .timeCaption b { font-size:15px; }
+ #timeScope .timeControls :is(select,button,input[type=date]) { padding:5px; min-width:0; font-size:13px; }
+ #timeScope .timeControls { gap:4px; }
+ #timeScope p { font-size:11px; }
+ #echo .experiments button { padding:3px; font-size:12px; }
+}
+@media (max-height:650px) {
+ #timeScope .timeDeck { padding:6px 10px; bottom:4px; }
+ #timeScope p, #timeScope small { display:none; }
+ #timeScope header { top:4px; }
+ #timeScope aside { font-size:11px; gap:6px; }
+ #timeScope strong { font-size:14px; }
+ #timeScope .timeCaption b { font-size:14px; }
+ #timeScope #timeSeek { height:22px; }
+ #timeScope .timeControls :is(select,button,input[type=date]) { min-height:30px; padding:4px 6px; }
+}
+@media (max-height:520px) and (orientation:landscape) {
+ #timeScope .timeCaption { position:absolute; bottom:110%; right:0; flex-direction:column; gap:2px; }
+ #timeScope .timeCaption b { display:none; }
+ #timeScope .timeRoute select { min-width:100px; padding:1px; min-height:30px; font-size:13px; }
+ #timeScope .timeRoute { gap:4px; }
+ #timeScope #timeSwap { min-height:30px; padding:2px 7px; }
+ #timeScope aside { gap:1px; padding:0; }
+ #timeScope h2 { font-size:15px; }
+}
+#timeScope #timeClock { font-size:12px; letter-spacing:.06em; white-space:nowrap; }
+@media (max-width:540px) {
+ #timeScope .timeCaption { gap:4px; }
+ #timeScope #timeLens { font-size:12px; padding:4px 6px; }
+ #timeScope #timeClock { font-size:10px; }
+ #timeScope .timeCaption b { font-size:13px; }
+}
